@@ -30,6 +30,7 @@ All notable changes to this repository are recorded here. Each tool is versioned
 ### Unreleased
 
 - Exports Microsoft's migration waves, tasks, migration entities and entity groups as `Project_*` datasets (`migrateProjects` at `2026-06-01-preview`). The optional custom role now reads `Microsoft.Migrate/migrateProjects/*/read` so it covers them.
+- Exports business case summaries (overview, IaaS, PaaS and AVS), the totals the portal shows on a business case, and the App Service plans of group based web app assessments.
 - Exports project level assessments, the model the current portal creates: servers, AVS, SQL, web apps, AKS, Container Apps, cross workload and compound web app assessments, with their children, as `AssessmentV2_*` datasets. Group based assessments are still exported, so older projects are unaffected. GET only; Reader is still enough.
 - Help, prompts and log messages say Azure Catalyst, the new name for Azure Migrate. The API calls are unchanged.
 - `Get-Help -Full` now shows the script's help. A blank line was missing after `#Requires`, so PowerShell ignored the whole help block. A new test checks that help renders.

@@ -525,3 +525,45 @@ Describe 'Export-HCSWaveData' {
         @($script:manifest | Where-Object Status -ne 'NotAvailable').Count | Should -Be 0
     }
 }
+
+Describe 'Export-HCSAssessmentData business cases and web app service plans' {
+    BeforeAll {
+        $script:apId = "/subscriptions/$($script:sub)/resourceGroups/rg/providers/Microsoft.Migrate/assessmentProjects/ap1"
+    }
+    BeforeEach {
+        $script:datasets = [ordered]@{}
+        $script:manifest = [System.Collections.Generic.List[object]]::new()
+    }
+
+    It 'exports business case summaries and web app service plans with the preview API version' {
+        $script:paths = [System.Collections.Generic.List[string]]::new()
+        $groupId = "$($script:apId)/groups/g1"
+        $webId = "$groupId/webAppAssessments/w1"
+        $bcId = "$($script:apId)/businessCases/bc1"
+        Mock Invoke-AzRestMethod {
+            $script:paths.Add($Path)
+            $list = switch -Wildcard ($Path) {
+                '*/ap1/groups[?]*' { @(@{ id = $groupId }) }
+                '*/g1/webAppAssessments[?]*' { @(@{ id = $webId }) }
+                '*/ap1/businessCases[?]*' { @(@{ id = $bcId }) }
+                default { @(@{ id = 'item' }) }
+            }
+            New-ArmResponse -Body @{ value = $list }
+        }
+
+        Export-HCSAssessmentData -ResourceIds @($script:apId) -Project 'p'
+
+        $preview = $ApiVersions.AssessmentPreview
+        foreach ($expected in "$webId/webAppServicePlans?api-version=$preview",
+            "$bcId/overviewSummaries?api-version=$preview", "$bcId/iaasSummaries?api-version=$preview",
+            "$bcId/paasSummaries?api-version=$preview", "$bcId/avsSummaries?api-version=$preview") {
+            $script:paths | Should -Contain $expected
+        }
+        foreach ($name in 'Assessment_WebApp_ServicePlans', 'BusinessCase_OverviewSummaries', 'BusinessCase_IaasSummaries',
+            'BusinessCase_PaasSummaries', 'BusinessCase_AvsSummaries') {
+            "$name=$($script:datasets[$name].Count)" | Should -Be "$name=1"
+        }
+        $script:datasets['BusinessCase_OverviewSummaries'][0]._BusinessCase | Should -Be 'bc1'
+        $script:datasets['Assessment_WebApp_ServicePlans'][0]._Group | Should -Be 'g1'
+    }
+}

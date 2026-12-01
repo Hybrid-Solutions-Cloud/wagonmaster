@@ -145,11 +145,16 @@ These calls go to `Microsoft.Migrate/assessmentProjects`. They return results th
 | `Assessment_WebApp` | `{group}/webAppAssessments` | `AssessmentPreview` |
 | `Assessment_WebApp_AssessedWebApps` | `{webAppAssessment}/assessedWebApps` | `AssessmentPreview` |
 | `Assessment_WebApp_Summaries` | `{webAppAssessment}/summaries` | `AssessmentPreview` |
+| `Assessment_WebApp_ServicePlans` | `{webAppAssessment}/webAppServicePlans` | `AssessmentPreview` |
 | `BusinessCase` | `{assessmentProject}/businessCases` | `AssessmentPreview` |
 | `BusinessCase_EvaluatedMachines` | `{businessCase}/evaluatedMachines` | `AssessmentPreview` |
 | `BusinessCase_EvaluatedAvsMachines` | `{businessCase}/evaluatedAvsMachines` | `AssessmentPreview` |
 | `BusinessCase_EvaluatedSqlEntities` | `{businessCase}/evaluatedSqlEntities` | `AssessmentPreview` |
 | `BusinessCase_EvaluatedWebApps` | `{businessCase}/evaluatedWebApps` | `AssessmentPreview` |
+| `BusinessCase_OverviewSummaries` | `{businessCase}/overviewSummaries` | `AssessmentPreview` |
+| `BusinessCase_IaasSummaries` | `{businessCase}/iaasSummaries` | `AssessmentPreview` |
+| `BusinessCase_PaasSummaries` | `{businessCase}/paasSummaries` | `AssessmentPreview` |
+| `BusinessCase_AvsSummaries` | `{businessCase}/avsSummaries` | `AssessmentPreview` |
 
 Notes:
 
@@ -263,15 +268,13 @@ Every path in this doc was checked against the Microsoft Learn resource type ref
 | SQL discovery | `masterSites/sqlSites` with `sqlServers`, `sqlDatabases` and `sqlAvailabilityGroups` | `2023-06-06` |
 | Web app discovery | `masterSites/webAppSites` with `iisWebServers`, `iisWebApplications`, `tomcatWebServers` and `tomcatWebApplications` | `2023-06-06` |
 | Assessments | `assessmentProjects/machines`, `groups`, `assessments/assessedMachines`, `avsAssessments/avsAssessedMachines`, and `sqlAssessments` with `assessedSqlMachines`, `assessedSqlInstances`, `assessedSqlDatabases`, `recommendedAssessedEntities` and `summaries` | `2023-03-15` |
-| Web app assessments | `groups/webAppAssessments` with `assessedWebApps` and `summaries` | `2023-04-01-preview` |
-| Business cases | `businessCases` with `evaluatedMachines`, `evaluatedAvsMachines`, `evaluatedSqlEntities` and `evaluatedWebApps` | `2023-04-01-preview` |
+| Web app assessments | `groups/webAppAssessments` with `assessedWebApps`, `summaries` and `webAppServicePlans` | `2023-04-01-preview` |
+| Business cases | `businessCases` with `evaluatedMachines`, `evaluatedAvsMachines`, `evaluatedSqlEntities`, `evaluatedWebApps`, `overviewSummaries`, `iaasSummaries`, `paasSummaries` and `avsSummaries` | `2023-04-01-preview` |
 | Project level assessments | `assessments`, `avsAssessments`, `sqlAssessments`, `webAppAssessments`, `aksAssessments`, `heterogeneousAssessments`, `webAppCompoundAssessments` and their children, from the `ListByParent` operations in the REST API specs | `2024-03-03-preview` |
 | Project level Container Apps assessments | `containerAppsAssessments` and its children | `2025-09-09-preview` |
 | Recovery Services | Vault level lists of `replicationMigrationItems`, `replicationProtectedItems` and `replicationJobs` | `2024-04-01` |
 | Data Replication | `replicationVaults/protectedItems` and `replicationVaults/jobs` | `2021-02-16-preview` |
 | Resource Graph | The `migrateresources` table | Not versioned |
-
-Datasets Microsoft documents that the script does not export yet: business case summaries (`overviewSummaries`, `iaasSummaries`, `paasSummaries`, `avsSummaries`) and `webAppServicePlans` for group based web app assessments (the project level ones are exported).
 
 How to confirm after the first run: open `_CallLog.csv`. Each row shows one path and its status. A path that returns NotAvailable on a project that clearly has that data is a path to correct.
 
