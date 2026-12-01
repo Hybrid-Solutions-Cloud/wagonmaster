@@ -25,10 +25,11 @@ Last updated: 2026-12-01
 
 **Manifest first.** The owner decided on 2026-11-30 to finish Manifest completely before more Waypoint work. Manifest issues are in the "Manifest complete" milestone (epic #9).
 
-1. #24: move to stable API versions. Compare field names against the live run baseline (a full export is in the owner's export folder, outside the repo).
+1. #12: release Manifest 1.3.0. The version, changelog and doc pages are bumped. Still to do: regenerate the Word downloads with `bash tools/Build-WordDocs.sh` (needs pandoc, not on this machine), then the owner creates the GitHub release.
 2. #6: validate the optional custom role. Needs an identity that holds only that role.
 3. #5: close once the owner is satisfied; every dataset has now come back from a real project.
-4. #12: release Manifest. Bump the version in the script header, move the Unreleased changelog entries, and regenerate the Word downloads first: `bash tools/Build-WordDocs.sh` (needs pandoc).
+
+Done since the last update: #24 moved to stable API versions (`MigrateProject` 2020-05-01, `Assessment` and `WebAppAssessment` 2024-01-15). Microsoft Learn lists 2023-01-01 for Migrate projects but Azure rejects it.
 
 Then Waypoint (#7 first: build a report from a real export and fix field mapping, then #35 for `AssessmentV2_*`), then Trailboss. Started Waypoint work for #35 sits on the local branch `feat/waypoint-assessment-v2` (not pushed).
 
