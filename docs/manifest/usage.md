@@ -128,18 +128,33 @@ This reuses the existing Azure session. If there is none, the run stops with an 
 
 ## Understanding the output
 
-Each run creates a new timestamped folder, so earlier exports are never overwritten.
+Each run creates a new timestamped folder as soon as the project is confirmed, so earlier exports are never overwritten and progress is visible while the run is going.
 
 ```text
 WagonmasterManifest\
   <project>-<yyyyMMdd-HHmmss>\
     _Summary.csv      one row per dataset: record count and status
-    _CallLog.csv      one row per API call
+    _CallLog.csv      one row per API call: records, pages, status, seconds. Filled in live.
     _Manifest.json    who ran it, when, against what, API versions
-    export.log        full run log
+    export.log        full run log, written live: one line per call and loop progress
     csv\              one flattened CSV per dataset
     json\             one JSON file per dataset, full structure
+    .parts\           temporary working files, removed when the run finishes
 ```
+
+### Watching a run
+
+The console shows each stage. For detail, follow the log in another window:
+
+```powershell
+Get-Content -Path <run-folder>\export.log -Wait
+```
+
+The script prints the exact command when the run folder is created. The log has one line per API call, such as `Assessment_WebApp_AssessedWebApps: 280 records, 3 pages, OK, 4.2s`, progress through long loops, such as `assessment 5 of 113`, and a "still reading" line every five pages of a long list.
+
+Records are saved to the run folder as they arrive, not kept in memory, and each stage's CSV and JSON files are written as soon as the stage finishes: discovery, then assessments and business cases, waves, migration status and Resource Graph. If a run is stopped part way, the finished stages are complete on disk, `_CallLog.csv` shows every call made, and `.parts` holds the raw records of the stage that was running. `_Summary.csv` and `_Manifest.json` are written at the end.
+
+### Reading the results
 
 Start with `_Summary.csv`. The Status column means:
 
