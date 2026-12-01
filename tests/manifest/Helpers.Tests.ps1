@@ -661,3 +661,41 @@ Describe 'Live run folder, progress log and writing datasets as they finish' {
         $ok.Seconds | Should -Be 1.3
     }
 }
+
+Describe 'Run folder setup fixes from review' {
+    BeforeEach {
+        $script:datasets = [ordered]@{}
+        $script:manifest = [System.Collections.Generic.List[object]]::new()
+        $script:savedLog = $script:logFile
+        $script:logFile = Join-Path $TestDrive "start-$([guid]::NewGuid()).log"
+    }
+    AfterEach {
+        $script:output = $null
+        $script:logFile = $script:savedLog
+    }
+
+    It 'writes datasets read before the run folder existed, such as the project and its solutions' {
+        Mock Invoke-AzRestMethod { New-ArmResponse -Body @{ value = @(@{ id = 'p1'; name = 'p1' }) } }
+        [void](Add-HCSDataset -DatasetName 'Project_Solutions' -Path '/project/solutions?api-version=1')
+        $run = Initialize-HCSRunFolder -OutputRoot (Join-Path $TestDrive "out-$([guid]::NewGuid())") -Project 'p'
+        $script:datasets['Project_Solutions'].Count | Should -Be 0
+        Complete-HCSPendingDataset
+        @(Import-Csv (Join-Path $run.CsvFolder 'Project_Solutions.csv')).id | Should -Be @('p1')
+        Join-Path $run.JsonFolder 'Project_Solutions.json' | Should -Exist
+    }
+
+    It 'resolves a relative output path against the PowerShell location, not the process folder' {
+        $work = Join-Path $TestDrive "loc-$([guid]::NewGuid())"
+        New-Item -ItemType Directory -Path $work | Out-Null
+        Push-Location $work
+        try {
+            $run = Initialize-HCSRunFolder -OutputRoot 'relative-out' -Project 'p'
+            [System.IO.Path]::IsPathRooted($run.RunFolder) | Should -BeTrue
+            $run.RunFolder | Should -BeLike (Join-Path $work 'relative-out\p-*')
+            Save-HCSDatasetRecord -DatasetName 'Rel' -Records @([pscustomobject]@{ id = 1 })
+            Join-Path $run.PartsFolder 'Rel.jsonl' | Should -Exist
+        } finally {
+            Pop-Location
+        }
+    }
+}

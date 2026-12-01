@@ -788,7 +788,10 @@ function Initialize-HCSRunFolder {
     # be followed live in export.log and a stopped run keeps what it finished.
     param([Parameter(Mandatory)][string]$OutputRoot, [Parameter(Mandatory)][string]$Project)
     $safeProject = $Project -replace '[^\w\-]', '_'
-    $runFolder = Join-Path $OutputRoot "$safeProject-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
+    # .NET file APIs resolve relative paths against the process folder, not PowerShell's
+    # current location, so work with an absolute path from here on.
+    $absoluteRoot = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputRoot)
+    $runFolder = Join-Path $absoluteRoot "$safeProject-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
     $state = [pscustomobject]@{
         RunFolder   = $runFolder
         CsvFolder   = Join-Path $runFolder 'csv'
@@ -810,6 +813,13 @@ function Initialize-HCSRunFolder {
     $script:output = $state
     foreach ($row in $script:manifest) {
         $row | Export-Csv -Path $state.CallLogPath -Append -NoTypeInformation -Encoding utf8BOM
+    }
+    # Datasets read before the run folder existed (the project and its solutions) are still in
+    # memory. Move them to disk so they are written with the first stage.
+    foreach ($name in @($script:datasets.Keys)) {
+        $buffered = @($script:datasets[$name])
+        $script:datasets[$name] = [System.Collections.Generic.List[object]]::new()
+        if ($buffered.Count -gt 0) { Save-HCSDatasetRecord -DatasetName $name -Records $buffered }
     }
     Write-HCSLog "Export folder: $runFolder" 'PASS'
     Write-HCSLog "Follow progress with: Get-Content -Path '$liveLog' -Wait" 'INFO'
