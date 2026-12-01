@@ -100,18 +100,27 @@
     Client ID of a user-assigned managed identity. Leave empty for system-assigned.
     Config: managed_identity_client_id. Env: WAGONMASTER_MI_CLIENT_ID.
 
+.PARAMETER Include
+    Export only these areas: Discovery, Software, Assessments, BusinessCase, Waves,
+    Migration, ResourceGraph. Default: every area except Software. Software brings
+    Discovery with it. Config: include_areas. Env: WAGONMASTER_INCLUDE_AREAS (comma separated).
+
+.PARAMETER Exclude
+    Export every default area except these. An area cannot be in both -Include and -Exclude.
+    Config: exclude_areas. Env: WAGONMASTER_EXCLUDE_AREAS (comma separated).
+
 .PARAMETER UseDeviceCode
     Interactive sign-in with a device code instead of a browser (useful over SSH or RDP).
 
 .PARAMETER IncludeSoftwareInventory
     Also pull installed software for every discovered machine. One API call per machine,
-    so this is slow on large estates.
+    so this is slow on large estates. Same as adding Software to the areas.
 
 .PARAMETER SkipResourceGraph
-    Do not query the Azure Resource Graph MigrateResources table.
+    Do not query the Azure Resource Graph MigrateResources table. Same as -Exclude ResourceGraph.
 
 .PARAMETER SkipMigrationStatus
-    Do not query Recovery Services vaults for replication and migration status.
+    Do not query replication vaults for migration status. Same as -Exclude Migration.
 
 .PARAMETER NonInteractive
     Never prompt. Missing values cause an error. Detected automatically in pipelines,
@@ -130,6 +139,10 @@
 
 .EXAMPLE
     .\Export-WagonmasterManifest.ps1 -AuthMethod ManagedIdentity -ConfigPath .\config\wagonmaster-manifest.yml
+
+.EXAMPLE
+    .\Export-WagonmasterManifest.ps1 -SubscriptionId <sub-id> -ResourceGroupName rg-migrate -ProjectName SA-Migrate -Include Discovery, Assessments
+    Exports only discovery and assessments.
 
 .EXAMPLE
     $env:AZURE_CLIENT_SECRET = '<from your secret store>'
@@ -166,8 +179,6 @@
 [CmdletBinding()]
 [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingConvertToSecureStringWithPlainText', '',
     Justification = 'AZURE_CLIENT_SECRET is the standard environment variable for a service principal secret. It is converted in memory and never written to disk or logs.')]
-[Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSReviewUnusedParameter', 'IncludeSoftwareInventory',
-    Justification = 'Read through script scope inside the discovery helper, which the rule cannot see.')]
 param(
     [string]$ConfigPath = '',
 
@@ -183,6 +194,8 @@ param(
     [securestring]$ClientSecret,
     [string]$CertificateThumbprint = '',
     [string]$ManagedIdentityClientId = '',
+    [string[]]$Include = @(),
+    [string[]]$Exclude = @(),
 
     [switch]$UseDeviceCode,
     [switch]$IncludeSoftwareInventory,
@@ -333,6 +346,77 @@ function Import-HCSConfig {
     }
     Write-HCSLog "Loaded config file '$Path'." 'PASS'
     return $clean
+}
+
+function Get-HCSListSetting {
+    # A list setting from the parameter, else the config key (a YAML list or comma separated
+    # text), else the environment variable (comma separated). Returns an empty array if unset.
+    param([string[]]$ParameterValue, [string]$ConfigKey, [string]$EnvVarName)
+    $split = { param($items) @($items | ForEach-Object { ([string]$_) -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ }) }
+    $fromParameter = @(& $split $ParameterValue)
+    if ($fromParameter.Count -gt 0) { return , $fromParameter }
+    if ($ConfigKey -and $script:config.ContainsKey($ConfigKey)) {
+        $fromConfig = @(& $split $script:config[$ConfigKey])
+        if ($fromConfig.Count -gt 0) { return , $fromConfig }
+    }
+    if ($EnvVarName) {
+        $fromEnv = @(& $split ([Environment]::GetEnvironmentVariable($EnvVarName)))
+        if ($fromEnv.Count -gt 0) { return , $fromEnv }
+    }
+    return , @()
+}
+
+function Resolve-HCSExportArea {
+    <#
+        Works out which areas to export. Default: every area except Software. -Include limits
+        the run to the areas named; -Exclude removes areas. The older switches still work:
+        -IncludeSoftwareInventory adds Software, -SkipMigrationStatus and -SkipResourceGraph
+        exclude Migration and ResourceGraph. Software needs the discovered machine lists, so
+        it brings Discovery with it. Returns the areas in export order.
+    #>
+    param(
+        [string[]]$Include = @(),
+        [string[]]$Exclude = @(),
+        [switch]$IncludeSoftwareInventory,
+        [switch]$SkipMigrationStatus,
+        [switch]$SkipResourceGraph
+    )
+    $all = @('Discovery', 'Software', 'Assessments', 'BusinessCase', 'Waves', 'Migration', 'ResourceGraph')
+    $normalize = {
+        param($names, $source)
+        foreach ($name in @($names)) {
+            $match = $all | Where-Object { $_ -eq $name } | Select-Object -First 1
+            if (-not $match) { throw "Unknown export area '$name' in $source. Valid areas: $($all -join ', ')." }
+            $match
+        }
+    }
+    $includeSet = @(& $normalize $Include '-Include')
+    $excludeSet = @(& $normalize $Exclude '-Exclude')
+    $conflict = @($includeSet | Where-Object { $excludeSet -contains $_ })
+    if ($conflict.Count -gt 0) { throw "Area '$($conflict -join "', '")' is both included and excluded. Name each area in only one of -Include and -Exclude." }
+
+    if ($SkipMigrationStatus) { $excludeSet += 'Migration' }
+    if ($SkipResourceGraph) { $excludeSet += 'ResourceGraph' }
+    $chosen = if ($includeSet.Count -gt 0) { $includeSet } else { $all | Where-Object { $_ -ne 'Software' } }
+    if ($IncludeSoftwareInventory) { $chosen = @($chosen) + 'Software' }
+    $chosen = @($chosen | Where-Object { $excludeSet -notcontains $_ })
+    if ($chosen -contains 'Software' -and $chosen -notcontains 'Discovery') {
+        if ($excludeSet -contains 'Discovery') { throw "Software needs Discovery, which is excluded. Remove Discovery from -Exclude or Software from the areas." }
+        $chosen += 'Discovery'
+    }
+    $ordered = @($all | Where-Object { $chosen -contains $_ })
+    if ($ordered.Count -eq 0) { throw "No export areas left after -Include and -Exclude. Valid areas: $($all -join ', ')." }
+    return , $ordered
+}
+
+function Add-HCSSkippedArea {
+    # Records each area not chosen, so _Summary.csv shows it as Skipped rather than leaving it out.
+    param([Parameter(Mandatory)][string[]]$Areas)
+    $all = @('Discovery', 'Software', 'Assessments', 'BusinessCase', 'Waves', 'Migration', 'ResourceGraph')
+    foreach ($area in $all | Where-Object { $Areas -notcontains $_ }) {
+        Add-HCSCallLogRow -Row (ConvertTo-HCSCallLogRow -Dataset "Area: $area" -Source 'not selected' -Records 0 -Status 'Skipped' `
+            -Message "Not exported. Add it with -Include $area, or remove it from -Exclude.")
+    }
 }
 
 function Resolve-HCSSetting {
@@ -556,6 +640,8 @@ function ConvertTo-HCSSummary {
         $overall = if ($statuses -contains 'OK') { if ($failed) { 'Partial' } else { 'OK' } }
                    elseif ($statuses -contains 'AccessDenied') { 'AccessDenied' }
                    elseif ($statuses -contains 'Error') { 'Error' }
+                   elseif ($statuses -contains 'NotAvailable') { 'NotAvailable' }
+                   elseif ($statuses -contains 'Skipped') { 'Skipped' }
                    else { 'NotAvailable' }
         $records = ($_.Group | Measure-Object -Property Records -Sum).Sum
         [pscustomobject][ordered]@{
@@ -974,7 +1060,7 @@ function Get-HCSResourceName {
 }
 
 function Export-HCSDiscoveryData {
-    param([Parameter(Mandatory)][AllowEmptyCollection()][string[]]$ResourceIds, [string]$Project)
+    param([Parameter(Mandatory)][AllowEmptyCollection()][string[]]$ResourceIds, [string]$Project, [switch]$IncludeSoftware)
     $api = "api-version=$($ApiVersions.OffAzure)"
     $machineCollections = [System.Collections.Generic.List[object]]::new()
 
@@ -1036,8 +1122,8 @@ function Export-HCSDiscoveryData {
         }
     }
 
-    if ($IncludeSoftwareInventory) {
-        $total = ($machineCollections | ForEach-Object { $_.Records.Count } | Measure-Object -Sum).Sum
+    if ($IncludeSoftware) {
+        $total =($machineCollections | ForEach-Object { $_.Records.Count } | Measure-Object -Sum).Sum
         Write-HCSLog "Software inventory: querying $total machines (one call each)..." 'HEADER'
         $done = 0
         foreach ($collection in $machineCollections) {
@@ -1056,18 +1142,29 @@ function Export-HCSDiscoveryData {
 }
 
 function Export-HCSAssessmentData {
-    param([Parameter(Mandatory)][AllowEmptyCollection()][string[]]$ResourceIds, [string]$Project)
+    # Assessments and business cases both live under the assessment project. -Areas picks
+    # which of the two run; by default both do.
+    param(
+        [Parameter(Mandatory)][AllowEmptyCollection()][string[]]$ResourceIds,
+        [string]$Project,
+        [string[]]$Areas = @('Assessments', 'BusinessCase')
+    )
     $api = "api-version=$($ApiVersions.Assessment)"
     $previewApi = "api-version=$($ApiVersions.AssessmentPreview)"
+    $doAssessments = $Areas -contains 'Assessments'
+    $doBusinessCases = $Areas -contains 'BusinessCase'
 
     foreach ($assessmentProjectId in $ResourceIds | Where-Object { $_ -match '/providers/Microsoft\.Migrate/assessmentProjects/' }) {
         $assessmentProjectName = Get-HCSResourceName $assessmentProjectId
         Write-HCSLog "Assessments: assessment project '$assessmentProjectName'" 'HEADER'
         $context = [ordered]@{ Project = $Project; AssessmentProject = $assessmentProjectName }
 
-        [void](Add-HCSDataset -DatasetName 'Assessment_Projects' -Path "$($assessmentProjectId)?$api" -Context $context)
-        [void](Add-HCSDataset -DatasetName 'Assessment_ProjectMachines' -Path "$assessmentProjectId/machines?$api" -Context $context)
-        $groups = Add-HCSDataset -DatasetName 'Assessment_Groups' -Path "$assessmentProjectId/groups?$api" -Context $context
+        $groups = @()
+        if ($doAssessments) {
+            [void](Add-HCSDataset -DatasetName 'Assessment_Projects' -Path "$($assessmentProjectId)?$api" -Context $context)
+            [void](Add-HCSDataset -DatasetName 'Assessment_ProjectMachines' -Path "$assessmentProjectId/machines?$api" -Context $context)
+            $groups = Add-HCSDataset -DatasetName 'Assessment_Groups' -Path "$assessmentProjectId/groups?$api" -Context $context
+        }
 
         $groupIndex = 0
         foreach ($group in $groups) {
@@ -1117,7 +1214,8 @@ function Export-HCSAssessmentData {
             }
         }
 
-        Export-HCSProjectAssessmentData -AssessmentProjectId $assessmentProjectId -Project $Project
+        if ($doAssessments) { Export-HCSProjectAssessmentData -AssessmentProjectId $assessmentProjectId -Project $Project }
+        if (-not $doBusinessCases) { continue }
 
         # Business cases (preview API)
         $businessCases = Add-HCSDataset -DatasetName 'BusinessCase' -Path "$assessmentProjectId/businessCases?$previewApi" -Context $context
@@ -1309,12 +1407,19 @@ Write-HCSLog 'Azure Catalyst project export' 'HEADER'
 
 # Modules
 foreach ($moduleName in @('Az.Accounts', 'Az.Resources')) { Install-HCSModuleIfMissing -Name $moduleName }
-if (-not $SkipResourceGraph) { Install-HCSModuleIfMissing -Name 'Az.ResourceGraph' }
 
 # Config file (optional)
 $configRequested = -not [string]::IsNullOrWhiteSpace($ConfigPath)
 $resolvedConfigPath = if ($configRequested) { $ConfigPath } else { $DefaultConfigPath }
 $script:config = Import-HCSConfig -Path $resolvedConfigPath -WasRequested $configRequested
+
+# What to export
+$areas = Resolve-HCSExportArea `
+    -Include (Get-HCSListSetting -ParameterValue $Include -ConfigKey 'include_areas' -EnvVarName 'WAGONMASTER_INCLUDE_AREAS') `
+    -Exclude (Get-HCSListSetting -ParameterValue $Exclude -ConfigKey 'exclude_areas' -EnvVarName 'WAGONMASTER_EXCLUDE_AREAS') `
+    -IncludeSoftwareInventory:$IncludeSoftwareInventory -SkipMigrationStatus:$SkipMigrationStatus -SkipResourceGraph:$SkipResourceGraph
+Write-HCSLog "Areas to export: $($areas -join ', ')" 'INFO'
+if ($areas -contains 'ResourceGraph') { Install-HCSModuleIfMissing -Name 'Az.ResourceGraph' }
 
 # Sign-in method decides whether prompting is allowed
 $script:canPrompt = (-not $NonInteractive) -and (Test-HCSInteractiveHost)
@@ -1432,7 +1537,8 @@ if ($DryRun) {
     Write-Host ''
     Write-Host 'DRY RUN: these resources would be exported:' -ForegroundColor Yellow
     foreach ($id in ($linkedIds | Sort-Object)) { Write-Host "  $id" -ForegroundColor Yellow }
-    if (-not $SkipResourceGraph) { Write-Host "  Resource Graph: migrateresources in '$resourceGroupValue'" -ForegroundColor Yellow }
+    if ($areas -contains 'ResourceGraph') { Write-Host "  Resource Graph: migrateresources in '$resourceGroupValue'" -ForegroundColor Yellow }
+    Write-Host "DRY RUN: areas that would be exported: $($areas -join ', ')" -ForegroundColor Yellow
     Write-Host "DRY RUN: output would be written under '$outputRoot'. No data APIs called, no files written." -ForegroundColor Yellow
     Write-HCSLog "Log file: $script:logFile" 'INFO'
     return
@@ -1443,18 +1549,25 @@ if ($DryRun) {
 $run = Initialize-HCSRunFolder -OutputRoot $outputRoot -Project $projectNameValue
 $runFolder = $run.RunFolder
 
-# Collect
-Export-HCSDiscoveryData -ResourceIds $linkedIds -Project $projectNameValue
-Complete-HCSPendingDataset -Stage 'Discovery'
-Export-HCSAssessmentData -ResourceIds $linkedIds -Project $projectNameValue
-Complete-HCSPendingDataset -Stage 'Assessments and business cases'
-Export-HCSWaveData -ProjectId $projectId -Project $projectNameValue
-Complete-HCSPendingDataset -Stage 'Waves'
-if (-not $SkipMigrationStatus) {
+# Collect the chosen areas
+Add-HCSSkippedArea -Areas $areas
+if ($areas -contains 'Discovery') {
+    Export-HCSDiscoveryData -ResourceIds $linkedIds -Project $projectNameValue -IncludeSoftware:($areas -contains 'Software')
+    Complete-HCSPendingDataset -Stage 'Discovery'
+}
+if ($areas -contains 'Assessments' -or $areas -contains 'BusinessCase') {
+    Export-HCSAssessmentData -ResourceIds $linkedIds -Project $projectNameValue -Areas $areas
+    Complete-HCSPendingDataset -Stage 'Assessments and business cases'
+}
+if ($areas -contains 'Waves') {
+    Export-HCSWaveData -ProjectId $projectId -Project $projectNameValue
+    Complete-HCSPendingDataset -Stage 'Waves'
+}
+if ($areas -contains 'Migration') {
     Export-HCSMigrationData -ResourceIds $linkedIds -Project $projectNameValue
     Complete-HCSPendingDataset -Stage 'Migration status'
 }
-if (-not $SkipResourceGraph) {
+if ($areas -contains 'ResourceGraph') {
     Export-HCSResourceGraphData -Subscription $subscriptionIdValue -ResourceGroup $resourceGroupValue -Project $projectNameValue
     Complete-HCSPendingDataset -Stage 'Resource Graph'
 }
@@ -1476,6 +1589,8 @@ $script:manifest | Export-Csv -Path (Join-Path $runFolder '_CallLog.csv') -NoTyp
     AuthMethod      = $authMethodValue
     SignedInAs      = (Get-AzContext).Account.Id
     LinkedResources = @($linkedIds | Sort-Object)
+    Areas           = @($areas)
+    SkippedAreas    = @('Discovery', 'Software', 'Assessments', 'BusinessCase', 'Waves', 'Migration', 'ResourceGraph' | Where-Object { $areas -notcontains $_ })
     ApiVersions     = $ApiVersions
     Datasets        = @($summary)
     Notes           = 'Agentless dependency data is not available through a documented API. Export it from the portal: Manage Dependencies > Export dependencies.'

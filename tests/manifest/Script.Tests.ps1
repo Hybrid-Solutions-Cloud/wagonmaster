@@ -51,7 +51,7 @@ Describe 'Export-WagonmasterManifest.ps1 static checks' {
     It 'exposes the documented parameters' {
         $names = $script:ast.ParamBlock.Parameters.Name.VariablePath.UserPath
         foreach ($expected in 'ConfigPath', 'AuthMethod', 'TenantId', 'SubscriptionId', 'ResourceGroupName', 'ProjectName',
-            'OutputPath', 'ClientId', 'ClientSecret', 'CertificateThumbprint', 'ManagedIdentityClientId',
+            'OutputPath', 'ClientId', 'ClientSecret', 'CertificateThumbprint', 'ManagedIdentityClientId', 'Include', 'Exclude',
             'UseDeviceCode', 'IncludeSoftwareInventory', 'SkipResourceGraph', 'SkipMigrationStatus', 'NonInteractive', 'DryRun') {
             $names | Should -Contain $expected
         }

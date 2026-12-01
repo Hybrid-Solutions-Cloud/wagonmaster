@@ -78,6 +78,8 @@ In pipelines, Azure Automation, scheduled tasks, or with `-NonInteractive`, step
 | `-ClientSecret` | Not allowed | `AZURE_CLIENT_SECRET` |
 | `-CertificateThumbprint` | `certificate_thumbprint` | `AZURE_CLIENT_CERTIFICATE_THUMBPRINT` |
 | `-ManagedIdentityClientId` | `managed_identity_client_id` | `WAGONMASTER_MI_CLIENT_ID` |
+| `-Include` | `include_areas` | `WAGONMASTER_INCLUDE_AREAS` |
+| `-Exclude` | `exclude_areas` | `WAGONMASTER_EXCLUDE_AREAS` |
 
 To use a config file, copy `config\wagonmaster-manifest.example.yml` to `config\wagonmaster-manifest.yml` and fill in the values. Keep the real file out of source control.
 
@@ -86,14 +88,42 @@ To use a config file, copy `config\wagonmaster-manifest.example.yml` to `config\
 | Switch | What it does |
 | --- | --- |
 | `-DryRun` | Signs in, finds the project, lists what would be exported, then stops. Writes no files. |
-| `-IncludeSoftwareInventory` | Adds installed software for every machine. One call per machine, so it is slow on large estates. |
-| `-SkipResourceGraph` | Skips the Resource Graph `MigrateResources` query. |
-| `-SkipMigrationStatus` | Skips replication and migration status from linked vaults. |
+| `-IncludeSoftwareInventory` | Adds installed software for every machine. One call per machine, so it is slow on large estates. Same as adding `Software` to the areas. |
+| `-SkipResourceGraph` | Skips the Resource Graph `MigrateResources` query. Same as `-Exclude ResourceGraph`. |
+| `-SkipMigrationStatus` | Skips replication and migration status from linked vaults. Same as `-Exclude Migration`. |
 | `-UseDeviceCode` | Interactive sign in with a device code instead of a browser. |
 | `-NonInteractive` | Never prompts. A missing value is an error. |
 | `-ConfigPath <file>` | Uses a specific config file. If it does not exist, it is created from the example and the run stops. |
 
 `-AuthMethod` accepts `Interactive`, `ManagedIdentity` or `ServicePrincipal`.
+
+## Choosing what to export
+
+By default Manifest exports every area except Software. To export only part of a project, name areas with `-Include` or leave some out with `-Exclude`:
+
+| Area | Datasets |
+| --- | --- |
+| `Discovery` | `Discovery_*`: sites, machines, SQL Server, web servers and apps |
+| `Software` | `Discovery_SoftwareInventory`. Off unless chosen. Brings `Discovery` with it, since it needs the machine list. |
+| `Assessments` | `Assessment_*` and `AssessmentV2_*` |
+| `BusinessCase` | `BusinessCase*` |
+| `Waves` | `Project_Waves`, `Project_Tasks`, `Project_MigrationEntities` and `Project_MigrationEntityGroups` |
+| `Migration` | `Migration_*` |
+| `ResourceGraph` | `ResourceGraph_*` |
+
+```powershell
+# Inventory only
+.\Export-WagonmasterManifest.ps1 -Include Discovery
+# Everything except the slowest areas on a large project
+.\Export-WagonmasterManifest.ps1 -Exclude Assessments, ResourceGraph
+```
+
+In a config file use a YAML list, such as `include_areas: [Discovery, Assessments]`. In an environment variable separate areas with commas.
+
+- The project, its solutions and the linked resources are always read, because every area needs them.
+- An area named in both `-Include` and `-Exclude` stops the run with an error, as does an unknown area name.
+- `-DryRun` prints the areas that would be exported.
+- Areas not exported appear in `_Summary.csv` as `Area: <name>` with the status Skipped, and `_Manifest.json` lists them under `SkippedAreas`.
 
 ## Unattended runs
 
@@ -164,6 +194,7 @@ Start with `_Summary.csv`. The Status column means:
 | NotAvailable | The project does not use that feature, or the API does not offer it |
 | Error | The call failed. The Errors column says why. An API version Azure no longer accepts is reported here, not as NotAvailable. |
 | Partial | Some calls for that dataset worked and some failed. A `ResourceGraph_*` dataset is Partial when the Resource Graph query stopped part way. |
+| Skipped | An area that was not chosen. See [Choosing what to export](#choosing-what-to-export). |
 | AccessDenied | Azure refused the call with HTTP 403. The `MissingPermissions` column names the permission. See [When access is denied](./security#when-access-is-denied). |
 
 Other columns: `Calls` is the number of API calls made for the dataset, `Skipped` the calls not made because access was already denied, `Errors` the messages of failed calls, and `CsvFile` the dataset's CSV, when it has records. In `_CallLog.csv`, a call skipped after a denial has the status Skipped.

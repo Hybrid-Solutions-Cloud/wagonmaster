@@ -37,3 +37,11 @@ certificate_thumbprint: ""
 # ManagedIdentity only: client ID of a user-assigned identity.
 # Leave blank for the system-assigned identity.            (env: WAGONMASTER_MI_CLIENT_ID)
 managed_identity_client_id: ""
+
+# Areas to export. Leave both empty to export every area except Software.
+# Areas: Discovery, Software, Assessments, BusinessCase, Waves, Migration, ResourceGraph
+# Example: include_areas: [Discovery, Assessments]
+#                                                          (env: WAGONMASTER_INCLUDE_AREAS, comma separated)
+include_areas: []
+#                                                          (env: WAGONMASTER_EXCLUDE_AREAS, comma separated)
+exclude_areas: []
