@@ -1,19 +1,49 @@
 # Repo intent: Wagonmaster
 
-**Open source tools for planning and running Azure migrations.**
+**Free, open source tools for planning and running migrations to Azure and Azure Local.**
 
-## What this repo is
+## The problem
 
-Wagonmaster is a family of tools that work with any Azure Catalyst (formerly Azure Migrate) project, whatever the source platform. It is not specific to Azure Local or to any one company. Manifest exports all Azure Catalyst project data to CSV and JSON. Waypoint turns an export into a one file HTML dashboard, for migrations to Azure or to Azure Local. Wave planning (Muster) is planned on top of the same data.
+Azure Catalyst (formerly Azure Migrate) holds everything a migration team learns about an estate: discovered servers, databases and web apps, assessments, business cases and migration progress. Getting that data out means working through the Azure portal, exporting one view at a time, and then rebuilding it in your own tools before you can report on it for a customer or a project. Wagonmaster does that work for you, for free.
+
+## Who it is for
+
+Anyone in IT planning or running a migration: project managers, architects, administrators and consultants. No Wagonmaster tool needs more than read access, and every tool runs without a license or a server.
+
+## The tools
+
+| Tool | In one line | Does | Does not |
+| --- | --- | --- | --- |
+| **Manifest** | Gets the data out | Exports everything an Azure Catalyst project holds to CSV and JSON. Read only. | Analyse, judge readiness or size anything |
+| **Waypoint** | Shows the data | Turns a Manifest export into a one file HTML report: inventory, Microsoft's assessments, cost and migration progress | Calculate its own readiness or sizing |
+| **Trailboss** (planned) | Plans the move | Move groups and waves, target choice per workload, Azure Local migration readiness, and an import file for Azure Local Surveyor | Size Azure Local clusters |
+
+Every tool works for migrations to Azure and to Azure Local, from any source Azure Catalyst supports: VMware, Hyper-V, physical servers and other clouds. It is not specific to one company.
+
+Related tools outside this repo: [Azure Local Surveyor](https://azurelocal.cloud/azurelocal-surveyor/) sizes Azure Local clusters, and Azure Local Trailwright designs the deployment from Surveyor's sizing.
+
+## Order of work
+
+Manifest first, then Waypoint, then Trailboss. Each tool is finished before the next one grows, because each builds on the data the one before it produces.
+
+Manifest is finished when:
+
+1. It exports every documented read only dataset.
+2. It has run against a real project with no unexplained errors in `_Summary.csv` or `_CallLog.csv`.
+3. Its export functions have unit tests and CI is green.
+4. The website, README and Word downloads are accurate.
+5. It is released as a 1.x version on GitHub.
+
+The GitHub milestones track this: Manifest complete, Waypoint (after Manifest), Trailboss (after Waypoint).
 
 ## Shape
 
 - `src/<tool>/`: one folder per tool
-- `tests/<tool>/`: Pester tests per tool
+- `tests/<tool>/`: tests per tool
 - `docs/`: VitePress documentation, published at labs.hybridsolutions.cloud/wagonmaster/
 - `samples/`: fictional sample exports used by tests and the live demos
 - `tools/`: repo, docs and sample data helpers
 
 ## Status
 
-Early release. Manifest passes static checks but is not yet validated against a live project. Waypoint is a preview built on sample data and has not yet read a real export.
+Early release. Manifest passes static checks and unit tests but has not yet run against a live project. Waypoint is a preview built on sample data. Trailboss is planned.

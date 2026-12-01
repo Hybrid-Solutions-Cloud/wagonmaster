@@ -10,7 +10,7 @@ Wagonmaster Manifest is the script `Export-WagonmasterManifest.ps1`. It reads ev
 | --- | --- |
 | Discovery | Sites, vCenters, Hyper-V hosts and clusters, discovered machines, SQL Server instances, databases and availability groups, IIS and Tomcat web servers and apps |
 | Software (optional) | Installed software per machine, with `-IncludeSoftwareInventory` |
-| Assessments | Azure VM, AVS, SQL and web app assessments, with per machine results |
+| Assessments | Azure VM, AVS, SQL and web app assessments, with per machine results. Also the project level assessments the current portal creates: servers, AVS, SQL, web apps, AKS, Container Apps, cross workload and web app target comparisons, with their summaries |
 | Business case | Business cases and their evaluated machines and workloads |
 | Migration | Replication and migration items from linked vaults |
 | Resource Graph | Every project record in the `MigrateResources` table |

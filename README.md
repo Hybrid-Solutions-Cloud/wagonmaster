@@ -4,7 +4,9 @@
 
 # Wagonmaster
 
-Open source tools for planning and running Azure migrations. Wagonmaster works with any Azure Catalyst (formerly Azure Migrate) project, whatever the source platform: VMware, Hyper-V, physical servers or other clouds.
+Free, open source tools for planning and running migrations to Azure and Azure Local. Wagonmaster works with any Azure Catalyst (formerly Azure Migrate) project, whatever the source platform: VMware, Hyper-V, physical servers or other clouds.
+
+It is for anyone in IT planning a migration: project managers, architects, administrators and consultants. Instead of exporting views from the portal and rebuilding them in your own tools, you get the whole project as data, a report on it, and later a plan.
 
 **Documentation:** [labs.hybridsolutions.cloud/wagonmaster](https://labs.hybridsolutions.cloud/wagonmaster/)
 
@@ -12,9 +14,11 @@ Open source tools for planning and running Azure migrations. Wagonmaster works w
 
 | Tool | What it does | Status |
 | --- | --- | --- |
-| [Manifest](src/manifest/) | Exports all the data in an Azure Catalyst project to CSV and JSON | Available, early release |
-| [Waypoint](src/waypoint/) | One file HTML dashboard built from a Manifest export, for migrations to Azure or Azure Local | Preview, built on sample data |
-| Muster | Move group and wave planning | Planned |
+| [Manifest](src/manifest/) | Gets the data out: exports everything in an Azure Catalyst project to CSV and JSON | Available, early release |
+| [Waypoint](src/waypoint/) | Shows the data: a one file HTML report built from a Manifest export | Preview, built on sample data |
+| [Trailboss](docs/trailboss/index.md) | Plans the move: groups, waves, target choice and Azure Local readiness | Planned |
+
+Every tool works for migrations to Azure and to Azure Local. Azure Local cluster sizing is done by [Azure Local Surveyor](https://azurelocal.cloud/azurelocal-surveyor/), which Trailboss will feed.
 
 ## Quick start: Manifest
 
