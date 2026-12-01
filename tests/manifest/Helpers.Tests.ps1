@@ -353,7 +353,7 @@ Describe 'Get-HCSLinkedResourceId' {
         $script:rgPath = "/subscriptions/$($script:sub)/resourceGroups/rg/providers"
     }
 
-    It 'finds Azure Migrate resources in the solutions, ignores others and removes duplicates' {
+    It 'finds Azure Catalyst resources in the solutions, ignores others and removes duplicates' {
         Mock Get-AzResource { throw 'should not be called' }
         $solutions = @(
             [pscustomobject]@{ properties = [pscustomobject]@{ details = [pscustomobject]@{ extendedDetails = [pscustomobject]@{
@@ -372,7 +372,7 @@ Describe 'Get-HCSLinkedResourceId' {
         Should -Invoke Get-AzResource -Times 0 -Exactly
     }
 
-    It 'falls back to the Azure Migrate resources in the resource group when the solutions have none' {
+    It 'falls back to the Azure Catalyst resources in the resource group when the solutions have none' {
         Mock Get-AzResource {
             [pscustomobject]@{ ResourceType = 'Microsoft.OffAzure/HyperVSites'; ResourceId = "$($script:rgPath)/Microsoft.OffAzure/HyperVSites/hv1" }
             [pscustomobject]@{ ResourceType = 'Microsoft.RecoveryServices/vaults'; ResourceId = "$($script:rgPath)/Microsoft.RecoveryServices/vaults/v1" }

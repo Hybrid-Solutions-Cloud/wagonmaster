@@ -6,6 +6,7 @@ All notable changes to this repository are recorded here. Each tool is versioned
 
 ### Unreleased
 
+- Report text says Azure Catalyst, the new name for Azure Migrate.
 - `Get-Help -Full` now shows the script's help. A blank line was missing after `#Requires`, so PowerShell ignored the whole help block.
 - Fixed `ConvertTo-HCSEmbeddedJson`: it replaced U+2028 and U+2029 with the same characters instead of their JSON escapes. The script is now plain ASCII, which also clears the analyzer BOM warning.
 - New tests: help renders, and the script contains no non ASCII bytes.
@@ -28,6 +29,7 @@ All notable changes to this repository are recorded here. Each tool is versioned
 
 ### Unreleased
 
+- Help, prompts and log messages say Azure Catalyst, the new name for Azure Migrate. The API calls are unchanged.
 - `Get-Help -Full` now shows the script's help. A blank line was missing after `#Requires`, so PowerShell ignored the whole help block. A new test checks that help renders.
 - Analyzer review: only `PSAvoidUsingWriteHost` is still excluded repo wide. Helpers renamed to `Write-HCSLog`, `Add-HCSDatasetRecord` and `Get-HCSLinkedResourceId`; the unused `ProjectId` parameter of `Get-HCSLinkedResourceId` was removed; the script scope read of `IncludeSoftwareInventory` has a scoped suppression.
 - Dot-sourcing the script now loads its functions without running the export, so tests can call them. Running the script is unchanged.
@@ -58,6 +60,10 @@ All notable changes to this repository are recorded here. Each tool is versioned
 - Initial implementation.
 
 ## Repository
+
+### 2026-11-30
+
+- Docs and READMEs use Azure Catalyst, Microsoft's new name for Azure Migrate, with "formerly Azure Migrate" at the first mention on each page. Built in role names and API identifiers keep their Azure Migrate names, as Microsoft did.
 
 ### 2026-11-12
 

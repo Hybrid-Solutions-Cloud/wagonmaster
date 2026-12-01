@@ -4,7 +4,7 @@ Script version 1.2.1. Last updated 2026-11-12. [Download this page as a Word doc
 
 ## What it does
 
-Wagonmaster Manifest is the script `Export-WagonmasterManifest.ps1`. It reads everything an Azure Migrate project exposes through Azure APIs and writes each dataset twice: a flattened CSV for Excel or Power BI, and a JSON file with the full structure. It is read only and never changes anything in Azure.
+Wagonmaster Manifest is the script `Export-WagonmasterManifest.ps1`. It reads everything an Azure Catalyst (formerly Azure Migrate) project exposes through Azure APIs and writes each dataset twice: a flattened CSV for Excel or Power BI, and a JSON file with the full structure. It is read only and never changes anything in Azure.
 
 | Area | What you get |
 | --- | --- |
@@ -23,7 +23,7 @@ You need PowerShell 7 and Reader access to the project's resource group. Everyth
 
 - **PowerShell 7 or later** (`pwsh`). Windows PowerShell 5.1 is refused with a clear error.
 - **Modules:** `Az.Accounts`, `Az.Resources`, `Az.ResourceGraph`, and `powershell-yaml` when a config file is used. Missing modules are installed for the current user from the PowerShell Gallery.
-- **Access:** the Reader role on the resource group that holds the Azure Migrate project. See [Security and access](./security) for details.
+- **Access:** the Reader role on the resource group that holds the Azure Catalyst project. See [Security and access](./security) for details.
 - **Files:** clone or download the [repository](https://github.com/Hybrid-Solutions-Cloud/wagonmaster). The script and its `config` folder live in `src/manifest`. Keep them together.
 - **If Windows blocks the script** because it was downloaded, run `Unblock-File .\Export-WagonmasterManifest.ps1` once.
 
@@ -41,7 +41,7 @@ Run the script with no parameters and answer the prompts. No IDs are needed.
     ```
 
 3. Choose **Interactive** when asked how to sign in, then sign in through the browser.
-4. Pick the subscription and the Azure Migrate project from the numbered lists.
+4. Pick the subscription and the Azure Catalyst project from the numbered lists.
 5. Press Enter to accept the default output folder, or type another one.
 6. Check the list of resources the dry run prints. Then run the same command without `-DryRun`.
 7. Open `_Summary.csv` in the new output folder to see what was exported.
@@ -163,11 +163,11 @@ A failed dataset never stops the run. Check `_Summary.csv` first, then `export.l
 
 | Symptom | Likely cause | What to do |
 | --- | --- | --- |
-| "Cannot read Azure Migrate project" | Wrong project or resource group name, or no Reader access | Check the names. Confirm the Reader assignment on the resource group. |
+| "Cannot read Azure Catalyst project" | Wrong project or resource group name, or no Reader access | Check the names. Confirm the Reader assignment on the resource group. |
 | "Missing required value" | An unattended run has no value for that setting | Set the parameter, config key or environment variable the error names. |
 | "No existing Azure session to reuse" | Interactive was chosen where no one can sign in | Sign in first, or use ManagedIdentity or ServicePrincipal. |
 | Web app assessment or business case shows Error | Those use preview API versions that Microsoft can change | Update the version in the `$ApiVersions` block at the top of the script. |
-| SQL or web app datasets are empty | Not discovered, or the appliance lacks credentials | Fix discovery in the Azure Migrate portal, then export again. |
+| SQL or web app datasets are empty | Not discovered, or the appliance lacks credentials | Fix discovery in the Azure Catalyst portal, then export again. |
 | Assessment numbers look old | Assessments are point in time snapshots | Recalculate the assessment in the portal, then export again. |
 | Device code sign in is refused | Conditional Access blocks device code flow | Run without `-UseDeviceCode`. |
 | More data than expected | Several projects share one resource group and the fallback collected all of them | Filter on the `_Site` column, or keep one project per resource group. |

@@ -584,17 +584,17 @@ function isMigrated(g) {
 // ---------------------------------------------------------------------------
 // Azure Local
 //
-// Azure Migrate has no assessment type for Azure Local, so Waypoint works out
+// Azure Catalyst has no assessment type for Azure Local, so Waypoint works out
 // readiness and a cluster sizing estimate itself from the discovery data.
 // The rules follow Microsoft's published requirements for migrating VMware and
-// Hyper-V VMs to Azure Local with Azure Migrate.
+// Hyper-V VMs to Azure Local with Azure Catalyst.
 // ---------------------------------------------------------------------------
 var azlMigrations = migrations.filter(function (g) { return g.azureLocal; });
 var azlTarget = azlMigrations.length > 0;
 function azlCheck(m) {
   var level = 'good', reasons = [], notes = [], os = lower(m.osName);
   function raise(l, why) { var rank = { good: 0, unknown: 1, warning: 2, critical: 3 }; if (rank[l] > rank[level]) level = l; reasons.push(why); }
-  if (m.source !== 'VMware' && m.source !== 'Hyper-V') raise('critical', 'Azure Migrate moves only VMware and Hyper-V VMs to Azure Local');
+  if (m.source !== 'VMware' && m.source !== 'Hyper-V') raise('critical', 'Azure Catalyst moves only VMware and Hyper-V VMs to Azure Local');
   if (!os || os === 'unknown') raise('unknown', 'Operating system was not discovered');
   else if (/windows server 2008 r2/.test(os)) raise('warning', 'Windows Server 2008 R2 needs SP1 and update KB3138612 before migration');
   else if (/windows server (2008|2003)/.test(os)) raise('warning', 'Old Windows Server release: confirm it is a supported Hyper-V guest');
@@ -660,7 +660,7 @@ function viewOverview() {
   var totalCores = sumBy(machines, function (m) { return m.cores; }), totalMem = sumBy(machines, function (m) { return m.memoryGb; }), totalDisk = sumBy(machines, function (m) { return m.diskGb; });
   var migrated = migrations.filter(isMigrated).length;
   var root = h('div', null, h('h2', { text: 'Overview' }),
-    h('p', { class: 'lead', text: 'A summary of everything discovered, assessed and migrated in this Azure Migrate project. Use the tabs for detail, or the Data explorer to see every field of every dataset.' }));
+    h('p', { class: 'lead', text: 'A summary of everything discovered, assessed and migrated in this Azure Catalyst project. Use the tabs for detail, or the Data explorer to see every field of every dataset.' }));
   root.appendChild(h('div', { class: 'tiles' },
     tile('Servers discovered', fmtInt(machines.length), countBy(machines, function (m) { return m.source; }).length + ' source types'),
     tile('Cores', fmtInt(totalCores)), tile('Memory', fmtInt(totalMem) + ' GB'), tile('Disk allocated', fmt1(totalDisk / 1024) + ' TB'),
@@ -729,7 +729,7 @@ function viewServers() {
 function viewAssessments() {
   var root = h('div', null, h('h2', { text: 'Assessments' }));
   if (!assessments.length && !ds('Assessment_AVS').length) { root.appendChild(h('div', { class: 'card empty', text: 'This export contains no Azure VM or AVS assessments.' })); return root; }
-  root.appendChild(h('p', { class: 'lead', text: 'Sizing, readiness and cost as calculated by Azure Migrate. Assessments are point in time snapshots: recalculate in the portal and export again for fresh numbers.' }));
+  root.appendChild(h('p', { class: 'lead', text: 'Sizing, readiness and cost as calculated by Azure Catalyst. Assessments are point in time snapshots: recalculate in the portal and export again for fresh numbers.' }));
   var body = h('div');
   if (assessments.length) {
     var sel = h('select', { 'aria-label': 'Assessment' });
@@ -882,7 +882,7 @@ function viewMigration() {
 
 function viewAzureLocal() {
   var root = h('div', null, h('h2', { text: 'Azure Local' }),
-    h('p', { class: 'lead', text: 'Readiness and a cluster sizing estimate for moving this estate to Azure Local. Azure Migrate has no assessment for Azure Local, so these numbers are worked out by Waypoint from the discovery data. Treat them as a planning estimate, not a validated design.' }));
+    h('p', { class: 'lead', text: 'Readiness and a cluster sizing estimate for moving this estate to Azure Local. Azure Catalyst has no assessment for Azure Local, so these numbers are worked out by Waypoint from the discovery data. Treat them as a planning estimate, not a validated design.' }));
   var opt = {}; for (var k in AZL_DEFAULTS) opt[k] = AZL_DEFAULTS[k];
   var first = azlSize(opt), out = h('div');
   function field(label, key, attrs) {
@@ -916,7 +916,7 @@ function viewAzureLocal() {
       tile('Memory needed', fmtInt(z.needMem) + ' GB', fmtInt(z.mem) + ' GB today'),
       tile('Usable storage needed', fmt1(z.needUsableTb) + ' TB', fmt1(z.needRawTb) + ' TB raw')));
     out.appendChild(card('Nodes needed by resource', barList([{ label: 'CPU', value: z.byCpu }, { label: 'Memory', value: z.byMem }, { label: 'Storage', value: z.bySto }], { limit: 3 }),
-      h('p', { class: 'note', text: 'The largest of the three sets the node count, before the spare node. Three way mirror needs at least 3 nodes, two way mirror at least 2. Servers that Azure Migrate cannot move to Azure Local are left out.' })));
+      h('p', { class: 'note', text: 'The largest of the three sets the node count, before the spare node. Three way mirror needs at least 3 nodes, two way mirror at least 2. Servers that Azure Catalyst cannot move to Azure Local are left out.' })));
   }
   root.appendChild(h('div', { class: 'grid' },
     card('Azure Local readiness (Waypoint estimate)', stackBar(azlSegments(machines))),
@@ -924,7 +924,7 @@ function viewAzureLocal() {
     card('Check by hand before migration', h('ul', { style: 'margin:0;padding-left:18px;color:var(--text-secondary)' },
       h('li', { text: 'BitLocker must be turned off on Windows VMs' }), h('li', { text: 'Encrypted disks and volumes are not supported' }),
       h('li', { text: 'VMs with shared disks are not supported' }), h('li', { text: 'Linux VMs need Hyper-V drivers in the boot image' }),
-      h('li', { text: 'One source appliance and one target appliance per Azure Migrate project' }),
+      h('li', { text: 'One source appliance and one target appliance per Azure Catalyst project' }),
       h('li', { text: 'Discovery data cannot show these, so Waypoint cannot check them' })))));
   root.appendChild(card('Cluster sizing estimate', inputs, out));
   draw();
@@ -966,7 +966,7 @@ function viewExplorer() {
 
 function viewOther() {
   var root = h('div', null, h('h2', { text: 'Project and business case' }),
-    h('p', { class: 'lead', text: 'The Azure Migrate project, its registered tools, discovery sites and business cases, as returned by Azure.' }));
+    h('p', { class: 'lead', text: 'The Azure Catalyst project, its registered tools, discovery sites and business cases, as returned by Azure.' }));
   [['Project', 'Project'], ['Project_Solutions', 'Registered tools'], ['Discovery_Sites', 'Discovery sites'], ['Discovery_VMware_vCenters', 'vCenter servers'],
     ['Discovery_HyperV_Hosts', 'Hyper-V hosts'], ['Discovery_HyperV_Clusters', 'Hyper-V clusters'], ['BusinessCase', 'Business cases'],
     ['BusinessCase_EvaluatedMachines', 'Business case: evaluated servers'], ['BusinessCase_EvaluatedAvsMachines', 'Business case: evaluated AVS servers'],
@@ -1036,7 +1036,7 @@ function start() {
     h('div', { class: 'grow' }, h('h1', { text: title }),
       h('div', { class: 'meta', text: [man.Project ? 'Project ' + man.Project : '', azlTarget ? 'target Azure Local' : '', man.ExportedAtUtc ? 'exported ' + fmtDate(man.ExportedAtUtc) : '', fmtInt(machines.length) + ' servers'].filter(Boolean).join('  ·  ') })),
     themeBtn, h('button', { type: 'button', text: 'Print', onclick: function () { window.print(); } })));
-  if (man.SampleData) app.appendChild(h('div', { class: 'banner', text: 'Sample data. This report shows a fictional estate, not a real Azure Migrate project.' }));
+  if (man.SampleData) app.appendChild(h('div', { class: 'banner', text: 'Sample data. This report shows a fictional estate, not a real Azure Catalyst project.' }));
   if (DATA.loadError) app.appendChild(h('div', { class: 'banner', text: 'The embedded data could not be read: ' + DATA.loadError }));
   var nav = h('nav', { class: 'tabs', role: 'tablist', 'aria-label': 'Report sections' }), main = h('main', { role: 'tabpanel' }), built = {};
   function show(id) {

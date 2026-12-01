@@ -4,7 +4,7 @@
 
 ## What this repo is
 
-Wagonmaster is a family of tools that work with any Azure Migrate project, whatever the source platform. It is not specific to Azure Local or to any one company. Manifest exports all Azure Migrate project data to CSV and JSON. Waypoint turns an export into a one file HTML dashboard, for migrations to Azure or to Azure Local. Wave planning (Muster) is planned on top of the same data.
+Wagonmaster is a family of tools that work with any Azure Catalyst (formerly Azure Migrate) project, whatever the source platform. It is not specific to Azure Local or to any one company. Manifest exports all Azure Catalyst project data to CSV and JSON. Waypoint turns an export into a one file HTML dashboard, for migrations to Azure or to Azure Local. Wave planning (Muster) is planned on top of the same data.
 
 ## Shape
 

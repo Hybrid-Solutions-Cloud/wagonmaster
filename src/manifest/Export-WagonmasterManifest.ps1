@@ -2,10 +2,14 @@
 
 <#
 .SYNOPSIS
-    Exports all available data from an Azure Migrate project to CSV and JSON.
+    Exports all available data from an Azure Catalyst project to CSV and JSON.
 
 .DESCRIPTION
-    Pulls discovery, assessment, business case, and migration data from an Azure Migrate
+    Azure Catalyst was called Azure Migrate until November 2026. The rename did not change
+    the APIs: projects are still Microsoft.Migrate resources and the portal may still show
+    the old name.
+
+    Pulls discovery, assessment, business case, and migration data from an Azure Catalyst
     project through the Azure Resource Manager REST APIs and Azure Resource Graph. Every
     dataset is written twice: a flattened CSV (one row per record, ready for Excel or
     Power BI) and a JSON file that keeps the full nested structure.
@@ -37,7 +41,7 @@
                      assessments, assessed machines, SQL instances and databases
         Business     Business cases and their evaluated machines and workloads
         Migration    Replication and migration items in linked Recovery Services vaults
-        Graph        Every Azure Migrate record in the MigrateResources Resource Graph table
+        Graph        Every Azure Catalyst record in the MigrateResources Resource Graph table
 
     Not collected: agentless dependency data. Microsoft does not expose a documented API
     for it; export it from the portal (Manage Dependencies > Export dependencies).
@@ -59,15 +63,15 @@
     Config: tenant_id. Env: AZURE_TENANT_ID.
 
 .PARAMETER SubscriptionId
-    Subscription that holds the Azure Migrate project. Interactive runs show a picker.
+    Subscription that holds the Azure Catalyst project. Interactive runs show a picker.
     Config: subscription_id. Env: AZURE_SUBSCRIPTION_ID.
 
 .PARAMETER ResourceGroupName
-    Resource group of the Azure Migrate project. Interactive runs show a picker.
+    Resource group of the Azure Catalyst project. Interactive runs show a picker.
     Config: resource_group_name. Env: WAGONMASTER_RESOURCE_GROUP.
 
 .PARAMETER ProjectName
-    Azure Migrate project name. Interactive runs show a picker.
+    Azure Catalyst project name. Interactive runs show a picker.
     Config: project_name. Env: WAGONMASTER_PROJECT_NAME.
 
 .PARAMETER OutputPath
@@ -144,7 +148,7 @@
         "1.0.0 - 2026-11-12 - Initial implementation"
     )
 
-    Required permissions: Reader on the resource group that holds the Azure Migrate
+    Required permissions: Reader on the resource group that holds the Azure Catalyst
     project (and on any linked Recovery Services vault if it lives elsewhere).
 
     Parameters are intentionally not marked Mandatory. Mandatory would force PowerShell's
@@ -670,7 +674,7 @@ function Get-HCSLinkedResourceId {
     <#
         Finds the discovery sites, assessment projects and vaults that belong to the Migrate
         project by reading the resource IDs registered in its solutions. Falls back to every
-        Azure Migrate resource in the resource group when none are found.
+        Azure Catalyst resource in the resource group when none are found.
     #>
     param([object[]]$Solutions, [Parameter(Mandatory)][string]$ResourceGroup)
 
@@ -684,7 +688,7 @@ function Get-HCSLinkedResourceId {
     if ($ids.Count -gt 0) {
         Write-HCSLog "Found $($ids.Count) resources linked to the project through its solutions." 'PASS'
     } else {
-        Write-HCSLog "No linked resource IDs in the project solutions. Using all Azure Migrate resources in '$ResourceGroup'." 'WARN'
+        Write-HCSLog "No linked resource IDs in the project solutions. Using all Azure Catalyst resources in '$ResourceGroup'." 'WARN'
         $typePattern = '^(Microsoft\.OffAzure/[A-Za-z]+Sites|Microsoft\.Migrate/assessmentProjects|Microsoft\.RecoveryServices/vaults|Microsoft\.DataReplication/replicationVaults)$'
         try {
             Get-AzResource -ResourceGroupName $ResourceGroup -ErrorAction Stop |
@@ -694,7 +698,7 @@ function Get-HCSLinkedResourceId {
             Write-HCSLog "Could not list resources in '$ResourceGroup': $($_.Exception.Message)" 'FAIL'
             throw
         }
-        Write-HCSLog "Found $($ids.Count) Azure Migrate resources in the resource group." 'PASS'
+        Write-HCSLog "Found $($ids.Count) Azure Catalyst resources in the resource group." 'PASS'
     }
 
     # Master sites list the VMware, Hyper-V and server sites they aggregate.
@@ -926,7 +930,7 @@ if ($MyInvocation.InvocationName -eq '.') { return }
 
 # === Main ===
 
-Write-HCSLog 'Azure Migrate project export' 'HEADER'
+Write-HCSLog 'Azure Catalyst project export' 'HEADER'
 
 # Modules
 foreach ($moduleName in @('Az.Accounts', 'Az.Resources')) { Install-HCSModuleIfMissing -Name $moduleName }
@@ -999,7 +1003,7 @@ if (-not $subscriptionIdValue) {
     if ($subscriptions.Count -eq 1) {
         $subscriptionIdValue = $subscriptions[0].Id
     } elseif ($script:canPrompt) {
-        $chosen = Select-HCSFromList -Title 'Select the subscription that holds the Azure Migrate project:' -Items $subscriptions -Label { param($s) "$($s.Name)  ($($s.Id))" }
+        $chosen = Select-HCSFromList -Title 'Select the subscription that holds the Azure Catalyst project:' -Items $subscriptions -Label { param($s) "$($s.Name)  ($($s.Id))" }
         $subscriptionIdValue = $chosen.Id
     } else {
         throw "Missing required value 'SubscriptionId'. Use -SubscriptionId, config key 'subscription_id', or environment variable 'AZURE_SUBSCRIPTION_ID'."
@@ -1022,12 +1026,12 @@ if (-not ($resourceGroupValue -and $projectNameValue)) {
     $projects = @(Get-AzResource @projectQuery | Sort-Object ResourceGroupName, Name)
     if ($projectNameValue) { $projects = @($projects | Where-Object { $_.Name -eq $projectNameValue }) }
     if ($projects.Count -eq 0) {
-        throw "No Azure Migrate project found in subscription '$subscriptionIdValue'$(if ($resourceGroupValue) { " resource group '$resourceGroupValue'" })$(if ($projectNameValue) { " named '$projectNameValue'" })."
+        throw "No Azure Catalyst project found in subscription '$subscriptionIdValue'$(if ($resourceGroupValue) { " resource group '$resourceGroupValue'" })$(if ($projectNameValue) { " named '$projectNameValue'" })."
     }
     if ($projects.Count -gt 1 -and -not $script:canPrompt) {
-        throw "Found $($projects.Count) Azure Migrate projects. Set -ProjectName and -ResourceGroupName (or config/environment values) to choose one."
+        throw "Found $($projects.Count) Azure Catalyst projects. Set -ProjectName and -ResourceGroupName (or config/environment values) to choose one."
     }
-    $chosenProject = Select-HCSFromList -Title 'Select the Azure Migrate project:' -Items $projects -Label { param($p) "$($p.Name)  (resource group: $($p.ResourceGroupName))" }
+    $chosenProject = Select-HCSFromList -Title 'Select the Azure Catalyst project:' -Items $projects -Label { param($p) "$($p.Name)  (resource group: $($p.ResourceGroupName))" }
     $resourceGroupValue = $chosenProject.ResourceGroupName
     $projectNameValue = $chosenProject.Name
 }
@@ -1044,7 +1048,7 @@ $projectApi = "api-version=$($ApiVersions.MigrateProject)"
 $projectRecords = Add-HCSDataset -DatasetName 'Project' -Path "$($projectId)?$projectApi" -Context ([ordered]@{ Project = $projectNameValue })
 if ($projectRecords.Count -eq 0) {
     $reason = ($script:manifest | Where-Object Dataset -eq 'Project' | Select-Object -Last 1).Message
-    throw "Cannot read Azure Migrate project '$projectNameValue' in resource group '$resourceGroupValue'. Check the names and that this identity has Reader on the resource group. Detail: $reason"
+    throw "Cannot read Azure Catalyst project '$projectNameValue' in resource group '$resourceGroupValue'. Check the names and that this identity has Reader on the resource group. Detail: $reason"
 }
 $solutions = Add-HCSDataset -DatasetName 'Project_Solutions' -Path "$projectId/solutions?$projectApi" -Context ([ordered]@{ Project = $projectNameValue })
 $linkedIds = Get-HCSLinkedResourceId -Solutions @($solutions) -ResourceGroup $resourceGroupValue
