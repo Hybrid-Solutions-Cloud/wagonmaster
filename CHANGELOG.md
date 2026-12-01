@@ -29,6 +29,7 @@ All notable changes to this repository are recorded here. Each tool is versioned
 
 ### Unreleased
 
+- Security and access lists the newer built in migration roles (Azure Local Migrate Owner and Execute Expert, Azure Migrate Service Reader, Migrate Arc Discovery Reader) and says none is needed: Reader is enough.
 - Exports Microsoft's migration waves, tasks, migration entities and entity groups as `Project_*` datasets (`migrateProjects` at `2026-06-01-preview`). The optional custom role now reads `Microsoft.Migrate/migrateProjects/*/read` so it covers them.
 - Exports business case summaries (overview, IaaS, PaaS and AVS), the totals the portal shows on a business case, and the App Service plans of group based web app assessments.
 - Exports project level assessments, the model the current portal creates: servers, AVS, SQL, web apps, AKS, Container Apps, cross workload and compound web app assessments, with their children, as `AssessmentV2_*` datasets. Group based assessments are still exported, so older projects are unaffected. GET only; Reader is still enough.
