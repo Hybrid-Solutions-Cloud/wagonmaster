@@ -1,0 +1,435 @@
+#Requires -Version 7.0
+<#
+.SYNOPSIS
+    Unit tests for the helper functions in Export-WagonmasterManifest.ps1. Every Az cmdlet is
+    replaced with a stub or a mock, so nothing signs in to or calls Azure.
+#>
+
+BeforeAll {
+    $script:scriptPath = (Resolve-Path (Join-Path $PSScriptRoot '../../src/manifest/Export-WagonmasterManifest.ps1')).Path
+
+    # Stubs shadow the real Az cmdlets, so a missing mock fails loudly instead of calling Azure.
+    function Invoke-AzRestMethod { param([string]$Path, [string]$Uri, [string]$Method) throw 'Invoke-AzRestMethod was not mocked.' }
+    function Get-AzResource { param([string]$ResourceGroupName) throw 'Get-AzResource was not mocked.' }
+
+    # Dot-sourcing loads the functions and settings; the script returns before its main block.
+    . $script:scriptPath
+
+    $script:logFile = Join-Path $TestDrive 'manifest-test.log'
+    $script:sub = '00000000-0000-0000-0000-000000000000'
+
+    function New-ArmResponse {
+        param([int]$StatusCode = 200, $Body)
+        $content = if ($null -eq $Body) { '' } elseif ($Body -is [string]) { $Body } else { $Body | ConvertTo-Json -Depth 20 -Compress }
+        [pscustomobject]@{ StatusCode = $StatusCode; Content = $content }
+    }
+
+    Mock Write-HCSLog { }
+    Mock Start-Sleep { }
+}
+
+Describe 'Resolve-HCSSetting' {
+    BeforeEach {
+        $script:config = @{}
+        $script:canPrompt = $false
+        $env:WAGONMASTER_UNIT_TEST = $null
+    }
+    AfterAll { $env:WAGONMASTER_UNIT_TEST = $null }
+
+    It 'prefers the parameter over config, environment and default, and trims it' {
+        $script:config = @{ key = 'from-config' }
+        $env:WAGONMASTER_UNIT_TEST = 'from-env'
+        Resolve-HCSSetting -Name 'X' -ParameterValue '  from-param ' -ConfigKey 'key' -EnvVarName 'WAGONMASTER_UNIT_TEST' -DefaultValue 'default' |
+            Should -Be 'from-param'
+    }
+
+    It 'uses the config key when there is no parameter' {
+        $script:config = @{ key = ' from-config ' }
+        $env:WAGONMASTER_UNIT_TEST = 'from-env'
+        Resolve-HCSSetting -Name 'X' -ConfigKey 'key' -EnvVarName 'WAGONMASTER_UNIT_TEST' -DefaultValue 'default' |
+            Should -Be 'from-config'
+    }
+
+    It 'uses the environment variable when parameter and config are empty or blank' {
+        $script:config = @{ key = '   ' }
+        $env:WAGONMASTER_UNIT_TEST = 'from-env'
+        Resolve-HCSSetting -Name 'X' -ParameterValue ' ' -ConfigKey 'key' -EnvVarName 'WAGONMASTER_UNIT_TEST' -DefaultValue 'default' |
+            Should -Be 'from-env'
+    }
+
+    It 'falls back to the default without prompting when prompts are not allowed' {
+        Mock Read-Host { 'typed' }
+        Resolve-HCSSetting -Name 'X' -PromptText 'Value' -DefaultValue 'default' | Should -Be 'default'
+        Should -Invoke Read-Host -Times 0 -Exactly
+    }
+
+    It 'uses the prompt answer when prompts are allowed' {
+        $script:canPrompt = $true
+        Mock Read-Host { ' typed ' }
+        Resolve-HCSSetting -Name 'X' -PromptText 'Value' -DefaultValue 'default' | Should -Be 'typed'
+    }
+
+    It 'uses the default when the prompt answer is blank' {
+        $script:canPrompt = $true
+        Mock Read-Host { '' }
+        Resolve-HCSSetting -Name 'X' -PromptText 'Value' -DefaultValue 'default' | Should -Be 'default'
+    }
+
+    It 'returns an empty string for an optional setting with no value' {
+        Resolve-HCSSetting -Name 'X' -ConfigKey 'key' -Optional | Should -BeExactly ''
+    }
+
+    It 'throws for a required setting and names every place it could come from' {
+        { Resolve-HCSSetting -Name 'ProjectName' -ConfigKey 'project_name' -EnvVarName 'WAGONMASTER_PROJECT_NAME' } |
+            Should -Throw "Missing required value 'ProjectName'. Provide it with -ProjectName, or config key 'project_name', or environment variable 'WAGONMASTER_PROJECT_NAME'."
+    }
+}
+
+Describe 'ConvertTo-HCSFlatRecord' {
+    BeforeEach { $script:flat = [ordered]@{} }
+
+    It 'flattens nested objects into dotted column names' {
+        $record = [pscustomobject]@{ name = 'vm1'; properties = [pscustomobject]@{ cpu = 4; os = [pscustomobject]@{ type = 'Windows' } } }
+        ConvertTo-HCSFlatRecord -InputObject $record -Target $script:flat
+        @($script:flat.Keys) | Should -Be @('name', 'properties.cpu', 'properties.os.type')
+        $script:flat['properties.os.type'] | Should -Be 'Windows'
+    }
+
+    It 'flattens hashtables the same way' {
+        ConvertTo-HCSFlatRecord -InputObject ([ordered]@{ a = [ordered]@{ b = 1 } }) -Target $script:flat
+        $script:flat['a.b'] | Should -Be 1
+    }
+
+    It 'joins lists of simple values with a semicolon' {
+        ConvertTo-HCSFlatRecord -InputObject ([pscustomobject]@{ ips = @('10.0.0.1', '10.0.0.2'); sizes = @(1, 2) }) -Target $script:flat
+        $script:flat['ips'] | Should -BeExactly '10.0.0.1; 10.0.0.2'
+        $script:flat['sizes'] | Should -BeExactly '1; 2'
+    }
+
+    It 'keeps lists of objects as compact JSON in one cell' {
+        ConvertTo-HCSFlatRecord -InputObject ([pscustomobject]@{ disks = @([pscustomobject]@{ gb = 10 }, [pscustomobject]@{ gb = 20 }) }) -Target $script:flat
+        $script:flat['disks'] | Should -BeExactly '[{"gb":10},{"gb":20}]'
+    }
+
+    It 'writes an empty list as an empty string and null as null' {
+        ConvertTo-HCSFlatRecord -InputObject ([pscustomobject]@{ tags = @(); owner = $null }) -Target $script:flat
+        $script:flat['tags'] | Should -BeExactly ''
+        $script:flat.Contains('owner') | Should -BeTrue
+        $script:flat['owner'] | Should -BeNullOrEmpty
+    }
+
+    It 'writes dates as UTC ISO 8601' {
+        $when = [datetime]::new(2026, 11, 30, 12, 0, 0, [System.DateTimeKind]::Utc)
+        ConvertTo-HCSFlatRecord -InputObject ([pscustomobject]@{ seen = $when }) -Target $script:flat
+        $script:flat['seen'] | Should -BeExactly '2026-11-30T12:00:00.0000000Z'
+    }
+
+    It 'stores objects nested 8 levels deep as JSON instead of more columns' {
+        $node = 'leaf'
+        foreach ($level in 1..10) { $node = [pscustomobject]@{ n = $node } }
+        ConvertTo-HCSFlatRecord -InputObject $node -Target $script:flat
+        @($script:flat.Keys) | Should -Be @('n.n.n.n.n.n.n.n')
+        $script:flat['n.n.n.n.n.n.n.n'] | Should -BeExactly '{"n":{"n":"leaf"}}'
+    }
+}
+
+Describe 'Export-HCSDataset' {
+    BeforeEach {
+        $script:csvFolder = Join-Path $TestDrive "csv-$([guid]::NewGuid())"
+        $script:jsonFolder = Join-Path $TestDrive "json-$([guid]::NewGuid())"
+        New-Item -ItemType Directory -Path $script:csvFolder, $script:jsonFolder | Out-Null
+    }
+
+    It 'drops the properties prefix from column names' {
+        $records = @([pscustomobject]@{ id = 'a'; properties = [pscustomobject]@{ displayName = 'vm1'; cpu = 2 } })
+        Export-HCSDataset -DatasetName 'Test' -Records $records -CsvFolder $script:csvFolder -JsonFolder $script:jsonFolder
+        Get-Content (Join-Path $script:csvFolder 'Test.csv') -First 1 | Should -BeExactly '"id","displayName","cpu"'
+    }
+
+    It 'keeps the long name when the short one would collide with a top level column' {
+        $records = @([pscustomobject]@{ name = 'top'; properties = [pscustomobject]@{ name = 'inner'; size = 3 } })
+        Export-HCSDataset -DatasetName 'Test' -Records $records -CsvFolder $script:csvFolder -JsonFolder $script:jsonFolder
+        $row = Import-Csv (Join-Path $script:csvFolder 'Test.csv')
+        $row.name | Should -Be 'top'
+        $row.'properties.name' | Should -Be 'inner'
+        $row.size | Should -Be '3'
+    }
+
+    It 'uses the union of columns across records' {
+        $records = @([pscustomobject]@{ a = 1 }, [pscustomobject]@{ b = 2 })
+        Export-HCSDataset -DatasetName 'Test' -Records $records -CsvFolder $script:csvFolder -JsonFolder $script:jsonFolder
+        $rows = @(Import-Csv (Join-Path $script:csvFolder 'Test.csv'))
+        $rows.Count | Should -Be 2
+        $rows[0].b | Should -BeExactly ''
+        $rows[1].b | Should -Be '2'
+    }
+
+    It 'truncates text longer than an Excel cell and keeps the full value in JSON' {
+        $long = 'x' * ($ExcelCellLimit + 1)
+        Export-HCSDataset -DatasetName 'Test' -Records @([pscustomobject]@{ text = $long }) -CsvFolder $script:csvFolder -JsonFolder $script:jsonFolder
+        $cell = (Import-Csv (Join-Path $script:csvFolder 'Test.csv')).text
+        $cell | Should -BeExactly (('x' * $ExcelCellLimit) + ' ...[truncated, see JSON]')
+        (Get-Content (Join-Path $script:jsonFolder 'Test.json') -Raw | ConvertFrom-Json)[0].text.Length | Should -Be ($ExcelCellLimit + 1)
+    }
+
+    It 'stops text that starts with <Start> from running as a formula' -TestCases @(
+        @{ Start = '='; Value = '=1+1' }
+        @{ Start = '+'; Value = '+1' }
+        @{ Start = '-'; Value = '-cmd' }
+        @{ Start = '@'; Value = '@SUM(A1)' }
+        @{ Start = 'tab'; Value = "`tx" }
+    ) {
+        Export-HCSDataset -DatasetName 'Test' -Records @([pscustomobject]@{ v = $Value }) -CsvFolder $script:csvFolder -JsonFolder $script:jsonFolder
+        (Import-Csv (Join-Path $script:csvFolder 'Test.csv')).v | Should -BeExactly ("'" + $Value)
+        (Get-Content (Join-Path $script:jsonFolder 'Test.json') -Raw | ConvertFrom-Json)[0].v | Should -BeExactly $Value
+    }
+
+    It 'leaves numbers and ordinary text alone' {
+        Export-HCSDataset -DatasetName 'Test' -Records @([pscustomobject]@{ n = -5; t = 'a=b' }) -CsvFolder $script:csvFolder -JsonFolder $script:jsonFolder
+        $row = Import-Csv (Join-Path $script:csvFolder 'Test.csv')
+        $row.n | Should -BeExactly '-5'
+        $row.t | Should -BeExactly 'a=b'
+    }
+
+    It 'writes the CSV with a UTF-8 byte order mark' {
+        Export-HCSDataset -DatasetName 'Test' -Records @([pscustomobject]@{ a = [string][char]0xE9 }) -CsvFolder $script:csvFolder -JsonFolder $script:jsonFolder
+        $bytes = [System.IO.File]::ReadAllBytes((Join-Path $script:csvFolder 'Test.csv'))
+        $bytes[0..2] | Should -Be @(0xEF, 0xBB, 0xBF)
+    }
+
+    It 'makes the dataset name safe for a file name' {
+        Export-HCSDataset -DatasetName 'A/B C' -Records @([pscustomobject]@{ a = 1 }) -CsvFolder $script:csvFolder -JsonFolder $script:jsonFolder
+        Join-Path $script:csvFolder 'A_B_C.csv' | Should -Exist
+        Join-Path $script:jsonFolder 'A_B_C.json' | Should -Exist
+    }
+
+    It 'writes an empty CSV and an empty JSON array for a dataset with no records' {
+        Export-HCSDataset -DatasetName 'Empty' -Records @() -CsvFolder $script:csvFolder -JsonFolder $script:jsonFolder
+        (Get-Content (Join-Path $script:csvFolder 'Empty.csv') -Raw).Trim() | Should -BeExactly ''
+        (Get-Content (Join-Path $script:jsonFolder 'Empty.json') -Raw).Trim() | Should -BeExactly '[]'
+    }
+}
+
+Describe 'Invoke-HCSArmRequest' {
+    It 'sends a GET with -Path for a relative path and returns the parsed body' {
+        Mock Invoke-AzRestMethod { New-ArmResponse -Body @{ name = 'p1' } }
+        (Invoke-HCSArmRequest -Path '/subscriptions/x?api-version=1').name | Should -Be 'p1'
+        Should -Invoke Invoke-AzRestMethod -Times 1 -Exactly -ParameterFilter { $Path -eq '/subscriptions/x?api-version=1' -and -not $Uri -and $Method -eq 'GET' }
+    }
+
+    It 'sends a GET with -Uri for a full https link' {
+        Mock Invoke-AzRestMethod { New-ArmResponse -Body @{ ok = $true } }
+        [void](Invoke-HCSArmRequest -Path 'https://management.azure.com/next?page=2')
+        Should -Invoke Invoke-AzRestMethod -Times 1 -Exactly -ParameterFilter { $Uri -eq 'https://management.azure.com/next?page=2' -and -not $Path -and $Method -eq 'GET' }
+    }
+
+    It 'returns null for an empty success body' {
+        Mock Invoke-AzRestMethod { New-ArmResponse -StatusCode 204 }
+        Invoke-HCSArmRequest -Path '/x' | Should -BeNullOrEmpty
+    }
+
+    It 'retries throttling (<Status>) and returns the later success' -TestCases @(
+        @{ Status = 429 }, @{ Status = 500 }, @{ Status = 502 }, @{ Status = 503 }, @{ Status = 504 }
+    ) {
+        $script:calls = 0
+        Mock Invoke-AzRestMethod {
+            $script:calls++
+            if ($script:calls -eq 1) { New-ArmResponse -StatusCode $Status } else { New-ArmResponse -Body @{ ok = 'yes' } }
+        }
+        (Invoke-HCSArmRequest -Path '/x').ok | Should -Be 'yes'
+        Should -Invoke Invoke-AzRestMethod -Times 2 -Exactly
+        Should -Invoke Start-Sleep -Times 1 -Exactly -ParameterFilter { $Seconds -eq 4 }
+    }
+
+    It 'gives up after six attempts with growing delays capped at 60 seconds' {
+        Mock Invoke-AzRestMethod { New-ArmResponse -StatusCode 503 -Body 'busy' }
+        $script:delays = [System.Collections.Generic.List[int]]::new()
+        Mock Start-Sleep { $script:delays.Add($Seconds) }
+        { Invoke-HCSArmRequest -Path '/x' } | Should -Throw 'HTTP 503 busy'
+        Should -Invoke Invoke-AzRestMethod -Times 6 -Exactly
+        @($script:delays) | Should -Be @(4, 8, 16, 32, 60)
+    }
+
+    It 'does not retry a client error and puts the status code and ARM error on the exception' {
+        Mock Invoke-AzRestMethod { New-ArmResponse -StatusCode 404 -Body @{ error = @{ code = 'ResourceNotFound'; message = 'Not here.' } } }
+        $thrown = { Invoke-HCSArmRequest -Path '/x' } | Should -Throw -PassThru
+        $thrown.Exception.Message | Should -BeExactly 'HTTP 404 ResourceNotFound: Not here.'
+        $thrown.Exception.Data['StatusCode'] | Should -Be 404
+        Should -Invoke Invoke-AzRestMethod -Times 1 -Exactly
+        Should -Invoke Start-Sleep -Times 0 -Exactly
+    }
+
+    It 'shortens a long error body to 400 characters' {
+        Mock Invoke-AzRestMethod { New-ArmResponse -StatusCode 400 -Body ('e' * 1000) }
+        $thrown = { Invoke-HCSArmRequest -Path '/x' } | Should -Throw -PassThru
+        $thrown.Exception.Message | Should -BeExactly ('HTTP 400 ' + ('e' * 400) + '...')
+    }
+}
+
+Describe 'Get-HCSArmCollection' {
+    It 'follows nextLink across pages and skips null entries' {
+        Mock Invoke-AzRestMethod -ParameterFilter { $Path } {
+            New-ArmResponse -Body @{ value = @(@{ id = 1 }, $null, @{ id = 2 }); nextLink = 'https://management.azure.com/page2' }
+        }
+        Mock Invoke-AzRestMethod -ParameterFilter { $Uri -eq 'https://management.azure.com/page2' } {
+            New-ArmResponse -Body @{ value = @(@{ id = 3 }); nextLink = $null }
+        }
+        $items = Get-HCSArmCollection -Path '/list'
+        $items.Count | Should -Be 3
+        @($items | ForEach-Object id) | Should -Be @(1, 2, 3)
+    }
+
+    It 'returns a single object response as one item' {
+        Mock Invoke-AzRestMethod { New-ArmResponse -Body @{ id = 'only' } }
+        $items = Get-HCSArmCollection -Path '/one'
+        $items.Count | Should -Be 1
+        $items[0].id | Should -Be 'only'
+    }
+
+    It 'returns an empty list for an empty body or an empty value array' -TestCases @(
+        @{ Body = $null }, @{ Body = @{ value = @() } }
+    ) {
+        Mock Invoke-AzRestMethod { New-ArmResponse -StatusCode 200 -Body $Body }
+        (Get-HCSArmCollection -Path '/none').Count | Should -Be 0
+    }
+}
+
+Describe 'Add-HCSDataset' {
+    BeforeEach {
+        $script:datasets = [ordered]@{}
+        $script:manifest = [System.Collections.Generic.List[object]]::new()
+    }
+
+    It 'stores records with context columns first and logs the source without the query' {
+        Mock Invoke-AzRestMethod { New-ArmResponse -Body @{ value = @([ordered]@{ id = 'm1'; name = 'vm1' }) } }
+        $records = Add-HCSDataset -DatasetName 'Machines' -Path '/sites/s1/machines?api-version=1' -Context ([ordered]@{ Project = 'p'; Site = 's1' })
+        @($records[0].PSObject.Properties.Name) | Should -Be @('_Project', '_Site', 'id', 'name')
+        $script:datasets['Machines'].Count | Should -Be 1
+        $script:manifest[0].Source | Should -BeExactly '/sites/s1/machines'
+        $script:manifest[0].Status | Should -Be 'OK'
+        $script:manifest[0].Records | Should -Be 1
+    }
+
+    It 'records HTTP <Status> as NotAvailable without failing the run' -TestCases @(@{ Status = 400 }, @{ Status = 404 }) {
+        # Add-HCSDataset has its own $status, which a mock body would see instead of $Status.
+        $script:httpStatus = $Status
+        Mock Invoke-AzRestMethod { New-ArmResponse -StatusCode $script:httpStatus -Body @{ error = @{ code = 'X'; message = 'missing' } } }
+        $records = Add-HCSDataset -DatasetName 'Jobs' -Path '/jobs?api-version=1'
+        $records.Count | Should -Be 0
+        $script:manifest[0].Status | Should -Be 'NotAvailable'
+        $script:manifest[0].Message | Should -BeExactly "HTTP $Status X: missing"
+        $script:datasets.Contains('Jobs') | Should -BeTrue
+    }
+
+    It 'records other failures as Error and logs a warning' {
+        Mock Invoke-AzRestMethod { New-ArmResponse -StatusCode 403 -Body @{ error = @{ code = 'AuthorizationFailed'; message = 'no' } } }
+        [void](Add-HCSDataset -DatasetName 'Vaults' -Path '/vaults')
+        $script:manifest[0].Status | Should -Be 'Error'
+        Should -Invoke Write-HCSLog -ParameterFilter { $Level -eq 'WARN' } -Times 1 -Exactly
+    }
+}
+
+Describe 'Join-HCSContext and Get-HCSPropertyValue' {
+    It 'never lets an API field overwrite a context column' {
+        $joined = Join-HCSContext -Item ([pscustomobject]@{ _Site = 'api'; id = 1 }) -Context ([ordered]@{ Site = 'ctx' })
+        $joined._Site | Should -Be 'ctx'
+        $joined.id | Should -Be 1
+    }
+
+    It 'wraps a plain value in a value column' {
+        (Join-HCSContext -Item 'text' -Context ([ordered]@{})).value | Should -Be 'text'
+    }
+
+    It 'reads dotted paths through objects and hashtables and returns null for missing ones' {
+        $object = [pscustomobject]@{ properties = @{ sites = @('a', 'b') } }
+        Get-HCSPropertyValue -InputObject $object -Name 'properties.sites' | Should -Be @('a', 'b')
+        Get-HCSPropertyValue -InputObject $object -Name 'properties.missing.deeper' | Should -BeNullOrEmpty
+        Get-HCSPropertyValue -InputObject $null -Name 'x' | Should -BeNullOrEmpty
+    }
+}
+
+Describe 'Get-HCSLinkedResourceId' {
+    BeforeAll {
+        $script:rgPath = "/subscriptions/$($script:sub)/resourceGroups/rg/providers"
+    }
+
+    It 'finds Azure Migrate resources in the solutions, ignores others and removes duplicates' {
+        Mock Get-AzResource { throw 'should not be called' }
+        $solutions = @(
+            [pscustomobject]@{ properties = [pscustomobject]@{ details = [pscustomobject]@{ extendedDetails = [pscustomobject]@{
+                siteId = "$($script:rgPath)/Microsoft.OffAzure/VMwareSites/site1"
+                vm     = "$($script:rgPath)/Microsoft.Compute/virtualMachines/vm1" } } } }
+            [pscustomobject]@{ properties = [pscustomobject]@{ details = [pscustomobject]@{ extendedDetails = [pscustomobject]@{
+                projectId = "$($script:rgPath)/Microsoft.Migrate/assessmentProjects/ap1"
+                again     = "$($script:rgPath)/microsoft.offazure/vmwaresites/SITE1"
+                vault     = "$($script:rgPath)/Microsoft.DataReplication/replicationVaults/rv1" } } } }
+        )
+        $ids = Get-HCSLinkedResourceId -Solutions $solutions -ResourceGroup 'rg'
+        $ids.Count | Should -Be 3
+        $ids | Should -Contain "$($script:rgPath)/Microsoft.OffAzure/VMwareSites/site1"
+        $ids | Should -Contain "$($script:rgPath)/Microsoft.Migrate/assessmentProjects/ap1"
+        $ids | Should -Contain "$($script:rgPath)/Microsoft.DataReplication/replicationVaults/rv1"
+        Should -Invoke Get-AzResource -Times 0 -Exactly
+    }
+
+    It 'falls back to the Azure Migrate resources in the resource group when the solutions have none' {
+        Mock Get-AzResource {
+            [pscustomobject]@{ ResourceType = 'Microsoft.OffAzure/HyperVSites'; ResourceId = "$($script:rgPath)/Microsoft.OffAzure/HyperVSites/hv1" }
+            [pscustomobject]@{ ResourceType = 'Microsoft.RecoveryServices/vaults'; ResourceId = "$($script:rgPath)/Microsoft.RecoveryServices/vaults/v1" }
+            [pscustomobject]@{ ResourceType = 'Microsoft.Storage/storageAccounts'; ResourceId = "$($script:rgPath)/Microsoft.Storage/storageAccounts/sa1" }
+        }
+        $ids = Get-HCSLinkedResourceId -Solutions @() -ResourceGroup 'rg'
+        $ids.Count | Should -Be 2
+        $ids | Should -Not -Contain "$($script:rgPath)/Microsoft.Storage/storageAccounts/sa1"
+        Should -Invoke Get-AzResource -Times 1 -Exactly -ParameterFilter { $ResourceGroupName -eq 'rg' }
+    }
+
+    It 'stops when the resource group cannot be listed' {
+        Mock Get-AzResource { throw 'denied' }
+        { Get-HCSLinkedResourceId -Solutions @() -ResourceGroup 'rg' } | Should -Throw 'denied'
+    }
+
+    It 'adds the sites a master site aggregates' {
+        $master = "$($script:rgPath)/Microsoft.OffAzure/MasterSites/ms1"
+        $child = "$($script:rgPath)/Microsoft.OffAzure/VMwareSites/vm-site"
+        Mock Invoke-HCSArmRequest { [pscustomobject]@{ properties = [pscustomobject]@{ sites = @($child) } } }
+        $ids = Get-HCSLinkedResourceId -Solutions @([pscustomobject]@{ id = $master }) -ResourceGroup 'rg'
+        $ids | Should -Contain $master
+        $ids | Should -Contain $child
+        Should -Invoke Invoke-HCSArmRequest -Times 1 -Exactly -ParameterFilter { $Path -eq "$($master)?api-version=$($ApiVersions.OffAzure)" }
+    }
+
+    It 'keeps going with a warning when a master site cannot be read' {
+        $master = "$($script:rgPath)/Microsoft.OffAzure/MasterSites/ms1"
+        Mock Invoke-HCSArmRequest { throw 'HTTP 500 boom' }
+        $ids = Get-HCSLinkedResourceId -Solutions @([pscustomobject]@{ id = $master }) -ResourceGroup 'rg'
+        @($ids) | Should -Be @($master)
+        Should -Invoke Write-HCSLog -ParameterFilter { $Level -eq 'WARN' -and $Message -like '*ms1*' } -Times 1 -Exactly
+    }
+}
+
+Describe 'Test-HCSInteractiveHost' {
+    BeforeAll {
+        $script:ciVariables = 'TF_BUILD', 'GITHUB_ACTIONS', 'AUTOMATION_ASSET_ACCOUNTID'
+        $script:savedEnv = @{}
+        foreach ($name in $script:ciVariables) { $script:savedEnv[$name] = [Environment]::GetEnvironmentVariable($name) }
+    }
+    AfterEach {
+        foreach ($name in $script:ciVariables) { [Environment]::SetEnvironmentVariable($name, $script:savedEnv[$name]) }
+    }
+
+    It 'returns false when <Name> shows a pipeline or Automation run' -TestCases @(
+        @{ Name = 'TF_BUILD' }, @{ Name = 'GITHUB_ACTIONS' }, @{ Name = 'AUTOMATION_ASSET_ACCOUNTID' }
+    ) {
+        foreach ($other in $script:ciVariables) { [Environment]::SetEnvironmentVariable($other, $null) }
+        [Environment]::SetEnvironmentVariable($Name, 'true')
+        Test-HCSInteractiveHost | Should -BeFalse
+    }
+
+    It 'returns false in a session started with -NonInteractive, and dot-sourcing does not run the export' {
+        $pwsh = (Get-Process -Id $PID).Path
+        $output = & $pwsh -NoProfile -NonInteractive -Command ". '$($script:scriptPath)'; Test-HCSInteractiveHost" 2>&1
+        $LASTEXITCODE | Should -Be 0
+        ($output | Out-String).Trim() | Should -BeExactly 'False'
+    }
+}
