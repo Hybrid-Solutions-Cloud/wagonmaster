@@ -6,6 +6,7 @@ All notable changes to this repository are recorded here. Each tool is versioned
 
 ### Unreleased
 
+- Finding the project: one Resource Graph query lists every Azure Catalyst project the identity can read, across all its subscriptions, in a single picker with subscription, resource group and region. No separate subscription step; a single visible project is used without asking; values already given narrow the list; an interactive account in several tenants picks the tenant first. If the search fails, the old subscription then project picker is used. New `-ListProjects` prints the projects (and writes `projects-<time>.csv` when an output folder is set) and stops, for every sign in method (#46).
 - Report text says Azure Catalyst, the new name for Azure Migrate.
 - `Get-Help -Full` now shows the script's help. A blank line was missing after `#Requires`, so PowerShell ignored the whole help block.
 - Fixed `ConvertTo-HCSEmbeddedJson`: it replaced U+2028 and U+2029 with the same characters instead of their JSON escapes. The script is now plain ASCII, which also clears the analyzer BOM warning.

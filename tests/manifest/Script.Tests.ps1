@@ -52,7 +52,7 @@ Describe 'Export-WagonmasterManifest.ps1 static checks' {
         $names = $script:ast.ParamBlock.Parameters.Name.VariablePath.UserPath
         foreach ($expected in 'ConfigPath', 'AuthMethod', 'TenantId', 'SubscriptionId', 'ResourceGroupName', 'ProjectName',
             'OutputPath', 'ClientId', 'ClientSecret', 'CertificateThumbprint', 'ManagedIdentityClientId', 'Include', 'Exclude',
-            'UseDeviceCode', 'IncludeSoftwareInventory', 'SkipResourceGraph', 'SkipMigrationStatus', 'NonInteractive', 'DryRun') {
+            'UseDeviceCode', 'IncludeSoftwareInventory', 'SkipResourceGraph', 'SkipMigrationStatus', 'NonInteractive', 'DryRun', 'ListProjects') {
             $names | Should -Contain $expected
         }
     }

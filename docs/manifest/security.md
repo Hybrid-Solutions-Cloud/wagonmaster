@@ -13,8 +13,8 @@ The script only makes read (GET) calls to Azure Resource Manager and Azure Resou
 | `Microsoft.Migrate` | The project, its solutions, assessment projects, groups, assessments, business cases |
 | `Microsoft.OffAzure` | Discovery sites, machines, SQL and web app inventory, software inventory |
 | `Microsoft.RecoveryServices`, `Microsoft.DataReplication` | Replication and migration status in linked vaults |
-| `Microsoft.Resources` | Subscription list, resource group contents (project picker and fallback) |
-| `Microsoft.ResourceGraph` | The `MigrateResources` table, filtered to the resource group |
+| `Microsoft.Resources` | Subscription list and resource group contents, used only when the project search fails, and the linked resource fallback |
+| `Microsoft.ResourceGraph` | The project search across subscriptions and the `migrateresources` query. Resource Graph returns only what the identity can already read, so Reader is enough. |
 
 ## Required Azure RBAC
 
@@ -61,7 +61,7 @@ New-AzRoleDefinition -InputFile .\wagonmaster-manifest-reader.json
 
 `Microsoft.Migrate/migrateProjects/*/read` covers the project's solutions and Microsoft's waves, tasks, migration entities and entity groups. Every action in the role is a read.
 
-Validate a custom role with `-DryRun` and then one full run. Any dataset that the role blocks shows as AccessDenied in `_Summary.csv`, with the permission it lacks in the `MissingPermissions` column. With the custom role, pass `-ResourceGroupName` and `-ProjectName` explicitly, because the project picker may not list anything.
+Validate a custom role with `-DryRun` and then one full run. Any dataset that the role blocks shows as AccessDenied in `_Summary.csv`, with the permission it lacks in the `MissingPermissions` column. With the custom role, the project search lists only projects the role can read. If it lists nothing, pass `-ResourceGroupName` and `-ProjectName` explicitly.
 
 ### When access is denied
 
