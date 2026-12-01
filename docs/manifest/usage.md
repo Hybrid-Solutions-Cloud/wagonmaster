@@ -121,7 +121,8 @@ DRY RUN: 14 resources linked to the project:
 
 - **Exported directly**: Manifest calls the resource's own API in that stage.
 - **Resource Graph only**: newer site types that a master site lists, such as Oracle, Mongo, PostgreSQL and storage sites, discovery hubs and dependency maps. Manifest has no direct calls for them, so their records come only from the Resource Graph query. If the ResourceGraph area is not chosen, they are listed as not exported.
-- **Not exported: area not selected**: the resource belongs to an area left out with `-Include` or `-Exclude`.
+- **Resource Graph only: its own area is not selected**: the resource belongs to an area left out with `-Include` or `-Exclude`, but it sits in the project's resource group, so the Resource Graph query still returns its records. A vault in another resource group is not covered and shows as not exported.
+- **Not exported: area not selected**: the resource belongs to an area left out, and ResourceGraph is not selected either.
 
 The log line "Found N resources linked to the project through its solutions" counts what the solutions name. When a master site lists more sites, a second line gives the total, which matches the dry run count.
 

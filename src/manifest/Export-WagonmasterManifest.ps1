@@ -261,9 +261,10 @@ $script:manifest = [System.Collections.Generic.List[object]]::new()
 # Set by Initialize-HCSRunFolder. While null (dry runs, unit tests), records stay in memory.
 $script:output = $null
 $script:lastPageCount = 0
-# Datasets whose calls Azure refused with 403, and the action it named. Later calls for the
-# same dataset are skipped, since one AKS child type can otherwise be denied once per assessment.
-$script:deniedDatasets = [ordered]@{}
+# Calls Azure refused with 403, keyed by dataset and top-level resource, with the action it
+# named. Later calls for the same dataset under the same resource are skipped, since one AKS
+# child type can otherwise be denied once per assessment. Another site or vault is still tried.
+$script:deniedScopes = [ordered]@{}
 
 # === Functions ===
 
@@ -626,6 +627,14 @@ function ConvertTo-HCSSafeMessage {
     return ($safe -replace "(?i)object id '[^']*'", 'its object ID')
 }
 
+function Get-HCSTopLevelResourceId {
+    # The first resource under the provider in an ARM path, such as an assessment project,
+    # a site or a vault. Child paths share their parent's role assignments in practice.
+    param([Parameter(Mandatory)][string]$Path)
+    if ($Path -match '(?i)^(/subscriptions/[^/]+/resourceGroups/[^/]+/providers/[^/]+/[^/]+/[^/?]+)') { return $Matches[1] }
+    return ($Path -replace '\?.*$', '')
+}
+
 function Get-HCSDeniedAction {
     # The permission Azure named in a 403 AuthorizationFailed message, or an empty string.
     param([AllowEmptyString()][string]$Message)
@@ -718,12 +727,13 @@ function Add-HCSDataset {
     )
     $records = [System.Collections.Generic.List[object]]::new()
     $source = $Path -replace '\?.*$', ''
-    if ($script:deniedDatasets.Contains($DatasetName)) {
-        # Azure already refused this dataset once; the same call for another parent would be refused too.
-        $deniedAction = $script:deniedDatasets[$DatasetName]
+    $denyKey = "$DatasetName|$(Get-HCSTopLevelResourceId -Path $source)"
+    if ($script:deniedScopes.Contains($denyKey)) {
+        # Azure already refused this dataset under the same resource; the call for another child would be refused too.
+        $deniedAction = $script:deniedScopes[$denyKey]
         Save-HCSDatasetRecord -DatasetName $DatasetName -Records @()
         Add-HCSCallLogRow -Row (ConvertTo-HCSCallLogRow -Dataset $DatasetName -Source $source -Records 0 -Status 'Skipped' -Action $deniedAction `
-            -Message 'Skipped: access was denied for this dataset on an earlier call.')
+            -Message 'Skipped: access was denied for this dataset under the same resource on an earlier call.')
         return , $records
     }
     $status = 'OK'
@@ -742,9 +752,9 @@ function Add-HCSDataset {
         if ($statusCode -eq 403) {
             $status = 'AccessDenied'
             $action = Get-HCSDeniedAction -Message $message
-            $script:deniedDatasets[$DatasetName] = $action
+            $script:deniedScopes[$denyKey] = $action
             $needs = if ($action) { "needs $action" } else { 'Azure did not name the permission' }
-            Write-HCSLog "$DatasetName`: access denied ($needs). Later calls for this dataset are skipped." 'WARN'
+            Write-HCSLog "$DatasetName`: access denied ($needs). Later calls for this dataset under the same resource are skipped." 'WARN'
         } elseif ($statusCode -eq 400 -and $message -match 'UnsupportedApiVersion|InvalidApiVersion|NoRegisteredProviderFound') {
             # A retired or unknown api-version is a script problem, not a missing feature.
             $status = 'Error'
@@ -1069,7 +1079,14 @@ function Get-HCSExportPlan {
         sites list (application sites, discovery hubs, dependency maps) have no direct calls;
         their records come only through Resource Graph.
     #>
-    param([Parameter(Mandatory)][AllowEmptyCollection()][string[]]$ResourceIds, [string[]]$Areas = @())
+    param(
+        [Parameter(Mandatory)][AllowEmptyCollection()][string[]]$ResourceIds,
+        [string[]]$Areas = @(),
+        [string]$Subscription = '',
+        [string]$ResourceGroup = ''
+    )
+    # The Resource Graph query covers only the project's subscription and resource group.
+    $graphScope = if ($Subscription -and $ResourceGroup) { "/subscriptions/$Subscription/resourceGroups/$ResourceGroup/" } else { '' }
     $direct = @(
         @{ Pattern = '/providers/Microsoft\.OffAzure/(VMwareSites|HyperVSites|ServerSites|ImportSites|MasterSites)/'; Stage = 'Discovery'; Needs = @('Discovery') }
         @{ Pattern = '/providers/Microsoft\.Migrate/assessmentProjects/'; Stage = 'Assessments and business cases'; Needs = @('Assessments', 'BusinessCase') }
@@ -1078,10 +1095,19 @@ function Get-HCSExportPlan {
     foreach ($id in $ResourceIds | Sort-Object) {
         $type = if ($id -match '(?i)/providers/([^/]+/[^/]+)/') { $Matches[1] } else { 'unknown' }
         $rule = $direct | Where-Object { $id -match "(?i)$($_.Pattern)" } | Select-Object -First 1
-        $handling = if ($rule) {
-            if (@($rule.Needs | Where-Object { $Areas -contains $_ }).Count -gt 0) { "Exported directly: $($rule.Stage)" } else { 'Not exported: area not selected' }
-        } elseif ($Areas -contains 'ResourceGraph') {
+        # Resource Graph returns every Azure Catalyst record in the project's resource group,
+        # whatever areas are chosen, so it covers any resource there that its direct stage does not.
+        $inGraph = ($Areas -contains 'ResourceGraph') -and (-not $graphScope -or $id.StartsWith($graphScope, [System.StringComparison]::OrdinalIgnoreCase))
+        $handling = if ($rule -and @($rule.Needs | Where-Object { $Areas -contains $_ }).Count -gt 0) {
+            "Exported directly: $($rule.Stage)"
+        } elseif ($rule -and $inGraph) {
+            'Resource Graph only: its own area is not selected'
+        } elseif ($rule) {
+            'Not exported: area not selected'
+        } elseif ($inGraph) {
             'Resource Graph only'
+        } elseif ($Areas -contains 'ResourceGraph') {
+            'Not exported: no direct calls, and outside the resource group Resource Graph queries'
         } else {
             'Not exported: no direct calls, and ResourceGraph is not selected'
         }
@@ -1415,14 +1441,15 @@ function Export-HCSResourceGraphData {
         if ($reason -match 'Forbidden|AuthorizationFailed') {
             $action = 'Microsoft.ResourceGraph/resources/read'
             $reason = "Resource Graph refused the query. The identity needs Reader on the resource group, which includes $action. $reason"
-            Write-HCSLog "Resource Graph: access denied. $reason" 'WARN'
+            Write-HCSLog "Resource Graph: access denied after $total records. $reason" 'WARN'
             Add-HCSCallLogRow -Row (ConvertTo-HCSCallLogRow -Dataset 'ResourceGraph' -Source 'migrateresources' -Records 0 -Status 'AccessDenied' -Message $reason -Pages $pages -Action $action)
-            return
+        } else {
+            Write-HCSLog "Resource Graph query failed after $total records: $reason" 'WARN'
+            Add-HCSCallLogRow -Row (ConvertTo-HCSCallLogRow -Dataset 'ResourceGraph' -Source 'migrateresources' -Records 0 -Status 'Error' -Message $reason -Pages $pages)
         }
-        Write-HCSLog "Resource Graph query failed after $total records: $reason" 'WARN'
-        Add-HCSCallLogRow -Row (ConvertTo-HCSCallLogRow -Dataset 'ResourceGraph' -Source 'migrateresources' -Records 0 -Status 'Error' -Message $reason -Pages $pages)
-        # The per type datasets already written hold only the pages read so far. An Error row
-        # next to their OK rows makes _Summary.csv show them as Partial.
+        # The per type datasets already written hold only the pages read so far, for example
+        # when a PIM activation expires part way. An Error row next to their OK rows makes
+        # _Summary.csv show them as Partial.
         foreach ($typeTail in $types) {
             Add-HCSCallLogRow -Row (ConvertTo-HCSCallLogRow -Dataset "ResourceGraph_$typeTail" -Source 'migrateresources' -Records 0 -Status 'Error' `
                 -Message "Incomplete: the Resource Graph query stopped after $total records. $reason")
@@ -1572,7 +1599,7 @@ if ($DryRun) {
     Write-Host ''
     Write-Host "DRY RUN: areas that would be exported: $($areas -join ', ')" -ForegroundColor Yellow
     Write-Host "DRY RUN: $(@($linkedIds).Count) resources linked to the project:" -ForegroundColor Yellow
-    foreach ($group in (Get-HCSExportPlan -ResourceIds @($linkedIds) -Areas $areas | Group-Object Handling | Sort-Object Name)) {
+    foreach ($group in (Get-HCSExportPlan -ResourceIds @($linkedIds) -Areas $areas -Subscription $subscriptionIdValue -ResourceGroup $resourceGroupValue | Group-Object Handling | Sort-Object Name)) {
         Write-Host "  $($group.Name) ($($group.Count))" -ForegroundColor Yellow
         foreach ($item in $group.Group) { Write-Host "    $($item.Type)  $($item.Name)" -ForegroundColor Yellow }
     }

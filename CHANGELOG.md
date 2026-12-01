@@ -29,6 +29,7 @@ All notable changes to this repository are recorded here. Each tool is versioned
 
 ### Unreleased
 
+- Fixes from review of #57 and #59: a Resource Graph 403 part way through paging now marks the datasets already written as Partial; a remembered denial only skips calls under the same top-level resource, so another site or vault is still tried; and the dry run shows resources whose own area is not selected as covered by Resource Graph when that area runs.
 - The dry run groups linked resources by how they will be exported: directly in a named stage, through Resource Graph only, or not at all because their area is not selected. A second log line counts the sites a master site adds, so the counts agree (#53).
 - Start up imports each Az module once and hides the "Loaded Module" lines Az writes, which pipelines and Automation showed about ten times. `Export-Csv` no longer passes the obsolete `-NoTypeInformation`, which printed a warning for every API call on PowerShell 7.7 (#53).
 - `-Include` and `-Exclude` choose which areas to export: Discovery, Software, Assessments, BusinessCase, Waves, Migration and ResourceGraph. Also settable as `include_areas` and `exclude_areas` in the config file or `WAGONMASTER_INCLUDE_AREAS` and `WAGONMASTER_EXCLUDE_AREAS`. The older `-IncludeSoftwareInventory`, `-SkipMigrationStatus` and `-SkipResourceGraph` switches still work. `-DryRun` shows the areas, `_Manifest.json` records them, and areas not exported show as Skipped in `_Summary.csv` (#47).

@@ -763,7 +763,7 @@ Describe 'Access denied reporting' {
     BeforeEach {
         $script:datasets = [ordered]@{}
         $script:manifest = [System.Collections.Generic.List[object]]::new()
-        $script:deniedDatasets = [ordered]@{}
+        $script:deniedScopes = [ordered]@{}
     }
 
     It 'removes the account name and object ID from Azure messages' {
@@ -781,21 +781,53 @@ Describe 'Access denied reporting' {
 
     It 'records a 403 as AccessDenied with the action and skips later calls for the dataset' {
         Mock Invoke-AzRestMethod { New-ArmResponse -StatusCode 403 -Body @{ error = @{ code = 'AuthorizationFailed'; message = $script:denyText } } }
-        foreach ($n in 1..3) { [void](Add-HCSDataset -DatasetName 'AssessmentV2_AKS_Clusters' -Path "/aks/a$n/clusters?api-version=1") }
+        $ap = "/subscriptions/$($script:sub)/resourceGroups/rg/providers/Microsoft.Migrate/assessmentProjects/ap1"
+        foreach ($n in 1..3) { [void](Add-HCSDataset -DatasetName 'AssessmentV2_AKS_Clusters' -Path "$ap/aksAssessments/a$n/clusters?api-version=1") }
         Should -Invoke Invoke-AzRestMethod -Times 1 -Exactly
         @($script:manifest.Status) | Should -Be @('AccessDenied', 'Skipped', 'Skipped')
         $script:manifest[0].Action | Should -BeExactly 'Microsoft.Migrate/assessmentprojects/aksAssessments/clusters/read'
         $script:manifest[0].Message | Should -Not -BeLike '*someone@example.com*'
         $script:manifest[1].Action | Should -BeExactly $script:manifest[0].Action
-        $script:manifest[2].Source | Should -BeExactly '/aks/a3/clusters'
+        $script:manifest[2].Source | Should -BeExactly "$ap/aksAssessments/a3/clusters"
         $script:datasets.Contains('AssessmentV2_AKS_Clusters') | Should -BeTrue
     }
 
+    It 'still calls the same dataset under another site or vault after a denial' {
+        $rg = "/subscriptions/$($script:sub)/resourceGroups/rg/providers"
+        Mock Invoke-AzRestMethod { New-ArmResponse -StatusCode 403 -Body @{ error = @{ code = 'AuthorizationFailed'; message = $script:denyText } } } -ParameterFilter { $Path -like '*VMwareSites*' }
+        Mock Invoke-AzRestMethod { New-ArmResponse -Body @{ id = 'hv1' } } -ParameterFilter { $Path -like '*HyperVSites*' }
+        [void](Add-HCSDataset -DatasetName 'Discovery_Sites' -Path "$rg/Microsoft.OffAzure/VMwareSites/vm1?api-version=1")
+        [void](Add-HCSDataset -DatasetName 'Discovery_Sites' -Path "$rg/Microsoft.OffAzure/HyperVSites/hv1?api-version=1")
+        @($script:manifest.Status) | Should -Be @('AccessDenied', 'OK')
+        $script:datasets['Discovery_Sites'].Count | Should -Be 1
+    }
+
     It 'still calls other datasets after one is denied' {
-        $script:deniedDatasets['Other'] = 'x/read'
+        $script:deniedScopes['Other|/x'] = 'x/read'
         Mock Invoke-AzRestMethod { New-ArmResponse -Body @{ value = @(@{ id = 'a' }) } }
         [void](Add-HCSDataset -DatasetName 'Machines' -Path '/machines?api-version=1')
         $script:manifest[0].Status | Should -Be 'OK'
+    }
+
+    It 'finds the top-level resource of an ARM path' {
+        $ap = "/subscriptions/$($script:sub)/resourceGroups/rg/providers/Microsoft.Migrate/assessmentProjects/ap1"
+        Get-HCSTopLevelResourceId -Path "$ap/aksAssessments/a1/clusters?api-version=1" | Should -BeExactly $ap
+        Get-HCSTopLevelResourceId -Path '/other/path?x=1' | Should -BeExactly '/other/path'
+    }
+
+    It 'marks Resource Graph datasets Partial when access is denied part way' {
+        $script:graphCalls = 0
+        Mock Search-AzGraph {
+            $script:graphCalls++
+            if ($script:graphCalls -eq 1) {
+                return [pscustomobject]@{ Data = @([pscustomobject]@{ type = 'microsoft.offazure/vmwaresites/machines'; id = 'm1' }); SkipToken = 'next' }
+            }
+            throw "Operation returned an invalid status code 'Forbidden'"
+        }
+        Export-HCSResourceGraphData -Subscription $script:sub -ResourceGroup 'rg' -Project 'p'
+        ($script:manifest | Where-Object Dataset -eq 'ResourceGraph').Status | Should -Be 'AccessDenied'
+        $summary = @(ConvertTo-HCSSummary -CallLog @($script:manifest))
+        ($summary | Where-Object Dataset -eq 'ResourceGraph_vmwaresites_machines').Status | Should -Be 'Partial'
     }
 
     It 'summarizes <Statuses> as <Expected>' -TestCases @(
@@ -862,7 +894,7 @@ Describe 'Choosing export areas' {
     BeforeEach {
         $script:datasets = [ordered]@{}
         $script:manifest = [System.Collections.Generic.List[object]]::new()
-        $script:deniedDatasets = [ordered]@{}
+        $script:deniedScopes = [ordered]@{}
         $script:config = @{}
     }
     AfterEach {
@@ -985,6 +1017,22 @@ Describe 'Dry run plan and start up output' {
         ($plan | Where-Object Name -eq 'vm1').Handling | Should -Be 'Exported directly: Discovery'
         ($plan | Where-Object Name -eq 'v1').Handling | Should -Be 'Not exported: area not selected'
         ($plan | Where-Object Name -eq 'or1').Handling | Should -BeLike 'Not exported: no direct calls*'
+    }
+
+    It 'counts Resource Graph coverage for resources whose own area is not selected' {
+        $plan = @(Get-HCSExportPlan -ResourceIds $script:planIds -Areas @('ResourceGraph'))
+        ($plan | Where-Object Name -eq 'vm1').Handling | Should -Be 'Resource Graph only: its own area is not selected'
+        ($plan | Where-Object Name -eq 'v1').Handling | Should -Be 'Resource Graph only: its own area is not selected'
+        ($plan | Where-Object Name -eq 'or1').Handling | Should -Be 'Resource Graph only'
+    }
+
+    It 'claims Resource Graph coverage only inside the queried resource group' {
+        $outside = "/subscriptions/$($script:sub)/resourceGroups/other-rg/providers/Microsoft.RecoveryServices/vaults/far"
+        $outsideSite = "/subscriptions/$($script:sub)/resourceGroups/other-rg/providers/Microsoft.ApplicationMigration/oracleSites/far-or"
+        $plan = @(Get-HCSExportPlan -ResourceIds (@($script:planIds) + $outside + $outsideSite) -Areas @('Discovery', 'ResourceGraph') -Subscription $script:sub -ResourceGroup 'RG')
+        ($plan | Where-Object Name -eq 'v1').Handling | Should -Be 'Resource Graph only: its own area is not selected'
+        ($plan | Where-Object Name -eq 'far').Handling | Should -Be 'Not exported: area not selected'
+        ($plan | Where-Object Name -eq 'far-or').Handling | Should -BeLike 'Not exported: no direct calls, and outside the resource group*'
     }
 
     It 'counts the sites a master site adds' {

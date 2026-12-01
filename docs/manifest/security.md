@@ -68,7 +68,7 @@ Validate a custom role with `-DryRun` and then one full run. Any dataset that th
 When Azure refuses a call with HTTP 403, Manifest:
 
 - records the dataset as **AccessDenied**, not Error, with the permission Azure named, such as `Microsoft.Migrate/migrateProjects/waves/read`
-- skips the rest of the calls for that dataset, recorded as Skipped in `_CallLog.csv`, because Azure would refuse them too
+- skips the rest of the calls for that dataset under the same resource, such as the same assessment project, recorded as Skipped in `_CallLog.csv`, because Azure would refuse them too. Another site or vault is still tried, since access can differ between resources.
 - lists every missing permission once at the end of the run, in the console and in `export.log`
 - removes the account name and object ID that Azure puts in its error text before writing it to the log or the summary files
 
