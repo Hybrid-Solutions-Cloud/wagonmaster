@@ -42,7 +42,8 @@
                      Also the project level assessments the current portal creates:
                      servers, AVS, SQL, web apps, AKS, Container Apps, cross workload
                      and compound web app assessments, with their summaries
-        Business     Business cases and their evaluated machines and workloads
+        Business     Business cases and their evaluated machines and workloads,
+                     and their overview, IaaS, PaaS and AVS cost summaries
         Migration    Replication and migration items in linked Recovery Services vaults
         Graph        Every Azure Catalyst record in the MigrateResources Resource Graph table
 
@@ -885,6 +886,7 @@ function Export-HCSAssessmentData {
                 $ctx = [ordered]@{ Project = $Project; AssessmentProject = $assessmentProjectName; Group = $groupName; Assessment = (Get-HCSResourceName $assessmentId) }
                 [void](Add-HCSDataset -DatasetName 'Assessment_WebApp_AssessedWebApps' -Path "$assessmentId/assessedWebApps?$previewApi" -Context $ctx)
                 [void](Add-HCSDataset -DatasetName 'Assessment_WebApp_Summaries' -Path "$assessmentId/summaries?$previewApi" -Context $ctx)
+                [void](Add-HCSDataset -DatasetName 'Assessment_WebApp_ServicePlans' -Path "$assessmentId/webAppServicePlans?$previewApi" -Context $ctx)
             }
         }
 
@@ -899,6 +901,11 @@ function Export-HCSAssessmentData {
             [void](Add-HCSDataset -DatasetName 'BusinessCase_EvaluatedAvsMachines' -Path "$businessCaseId/evaluatedAvsMachines?$previewApi" -Context $ctx)
             [void](Add-HCSDataset -DatasetName 'BusinessCase_EvaluatedSqlEntities' -Path "$businessCaseId/evaluatedSqlEntities?$previewApi" -Context $ctx)
             [void](Add-HCSDataset -DatasetName 'BusinessCase_EvaluatedWebApps' -Path "$businessCaseId/evaluatedWebApps?$previewApi" -Context $ctx)
+            # Summaries hold the totals shown on the business case overview in the portal.
+            [void](Add-HCSDataset -DatasetName 'BusinessCase_OverviewSummaries' -Path "$businessCaseId/overviewSummaries?$previewApi" -Context $ctx)
+            [void](Add-HCSDataset -DatasetName 'BusinessCase_IaasSummaries' -Path "$businessCaseId/iaasSummaries?$previewApi" -Context $ctx)
+            [void](Add-HCSDataset -DatasetName 'BusinessCase_PaasSummaries' -Path "$businessCaseId/paasSummaries?$previewApi" -Context $ctx)
+            [void](Add-HCSDataset -DatasetName 'BusinessCase_AvsSummaries' -Path "$businessCaseId/avsSummaries?$previewApi" -Context $ctx)
         }
     }
 }
