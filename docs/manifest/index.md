@@ -14,6 +14,7 @@ Manifest has been code reviewed but has not yet been run against a live Azure Ca
 | Software (optional) | Installed software per machine |
 | Assessments | Azure VM, AVS, SQL and web app assessments, with per machine results. Also the project level assessments the current portal creates: servers, AVS, SQL, web apps, AKS, Container Apps, cross workload and web app target comparisons, with their summaries |
 | Business case | Business cases and their evaluated workloads |
+| Waves | Microsoft's migration waves, their tasks, and the workloads and applications assigned to them |
 | Migration | Replication and migration status from linked vaults |
 | Resource Graph | Every project record in the `MigrateResources` table |
 

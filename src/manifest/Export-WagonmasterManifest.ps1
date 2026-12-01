@@ -32,7 +32,8 @@
     instead of hanging.
 
     What is collected (best effort; anything the project does not use is skipped):
-        Project      Migrate project, solutions (tools registered to the project)
+        Project      Migrate project, solutions (tools registered to the project),
+                     and Microsoft's waves, tasks, migration entities and entity groups
         Discovery    VMware, Hyper-V, physical/other-cloud and import sites, vCenters,
                      Hyper-V hosts and clusters, discovered machines, SQL Server instances,
                      databases and availability groups, IIS and Tomcat web servers and apps,
@@ -208,6 +209,7 @@ $ApiVersions = @{
     DataReplication  = '2021-02-16-preview'
     ProjectAssessment = '2024-03-03-preview'
     ContainerAppsAssessment = '2025-09-09-preview'
+    MigrateProjectWaves = '2026-06-01-preview'
 }
 
 # Project level assessments: the model the current portal creates. They sit directly under
@@ -924,6 +926,21 @@ function Export-HCSProjectAssessmentData {
     }
 }
 
+function Export-HCSWaveData {
+    # Microsoft's own migration planning: waves, the tasks inside them, and the migration
+    # entities (workloads) and entity groups (applications) assigned to them. These types
+    # exist only at the newer migrateProjects preview versions. A project that does not
+    # use waves returns empty lists or NotAvailable.
+    param([Parameter(Mandatory)][string]$ProjectId, [string]$Project)
+    $api = "api-version=$($ApiVersions.MigrateProjectWaves)"
+    $context = [ordered]@{ Project = $Project }
+    Write-HCSLog 'Waves and migration entities' 'HEADER'
+    [void](Add-HCSDataset -DatasetName 'Project_Waves' -Path "$ProjectId/waves?$api" -Context $context)
+    [void](Add-HCSDataset -DatasetName 'Project_Tasks' -Path "$ProjectId/tasks?$api" -Context $context)
+    [void](Add-HCSDataset -DatasetName 'Project_MigrationEntities' -Path "$ProjectId/migrationEntities?$api" -Context $context)
+    [void](Add-HCSDataset -DatasetName 'Project_MigrationEntityGroups' -Path "$ProjectId/migrationEntityGroups?$api" -Context $context)
+}
+
 function Export-HCSMigrationData {
     param([Parameter(Mandatory)][AllowEmptyCollection()][string[]]$ResourceIds, [string]$Project)
     foreach ($vaultId in $ResourceIds | Where-Object { $_ -match '/providers/Microsoft\.RecoveryServices/vaults/' }) {
@@ -1117,6 +1134,7 @@ if ($DryRun) {
 # Collect
 Export-HCSDiscoveryData -ResourceIds $linkedIds -Project $projectNameValue
 Export-HCSAssessmentData -ResourceIds $linkedIds -Project $projectNameValue
+Export-HCSWaveData -ProjectId $projectId -Project $projectNameValue
 if (-not $SkipMigrationStatus) { Export-HCSMigrationData -ResourceIds $linkedIds -Project $projectNameValue }
 if (-not $SkipResourceGraph) { Export-HCSResourceGraphData -Subscription $subscriptionIdValue -ResourceGroup $resourceGroupValue -Project $projectNameValue }
 

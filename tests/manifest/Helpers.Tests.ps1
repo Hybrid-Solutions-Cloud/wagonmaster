@@ -499,3 +499,29 @@ Describe 'Export-HCSProjectAssessmentData' {
         $script:paths | Should -Contain "$($script:apId)/containerAppsAssessments?api-version=2025-09-09-preview"
     }
 }
+
+Describe 'Export-HCSWaveData' {
+    It 'lists waves, tasks, migration entities and entity groups on the project with the waves API version' {
+        $script:datasets = [ordered]@{}
+        $script:manifest = [System.Collections.Generic.List[object]]::new()
+        $script:paths = [System.Collections.Generic.List[string]]::new()
+        $projectId = "/subscriptions/$($script:sub)/resourceGroups/rg/providers/Microsoft.Migrate/migrateProjects/p1"
+        Mock Invoke-AzRestMethod { $script:paths.Add($Path); New-ArmResponse -Body @{ value = @(@{ id = 'w'; name = 'w' }) } }
+
+        Export-HCSWaveData -ProjectId $projectId -Project 'p1'
+
+        $api = "api-version=$($ApiVersions.MigrateProjectWaves)"
+        @($script:paths) | Should -Be @("$projectId/waves?$api", "$projectId/tasks?$api", "$projectId/migrationEntities?$api", "$projectId/migrationEntityGroups?$api")
+        Should -Invoke Invoke-AzRestMethod -Times 4 -Exactly -ParameterFilter { $Method -eq 'GET' }
+        $script:datasets['Project_Waves'][0]._Project | Should -Be 'p1'
+        @($script:manifest.Dataset) | Should -Be @('Project_Waves', 'Project_Tasks', 'Project_MigrationEntities', 'Project_MigrationEntityGroups')
+    }
+
+    It 'records waves as NotAvailable when the project or region does not support them' {
+        $script:datasets = [ordered]@{}
+        $script:manifest = [System.Collections.Generic.List[object]]::new()
+        Mock Invoke-AzRestMethod { New-ArmResponse -StatusCode 404 -Body @{ error = @{ code = 'NotFound'; message = 'no' } } }
+        Export-HCSWaveData -ProjectId '/p' -Project 'p'
+        @($script:manifest | Where-Object Status -ne 'NotAvailable').Count | Should -Be 0
+    }
+}
