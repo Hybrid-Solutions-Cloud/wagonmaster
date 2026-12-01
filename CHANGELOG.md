@@ -29,6 +29,7 @@ All notable changes to this repository are recorded here. Each tool is versioned
 
 ### Unreleased
 
+- HTTP 403 is reported as a new `AccessDenied` status, separate from Error, with the permission Azure named. Later calls for a denied dataset are skipped (one AKS child type was refused 81 times in a live run), the end of the run lists every missing permission once, and the account name and object ID are removed from Azure's error text. `_Summary.csv` gains `Skipped` and `MissingPermissions` columns; `_CallLog.csv` gains `Action` (#52).
 - Data Replication vault calls (migration status for moves to Azure Local) use `2024-09-01`. Azure no longer accepts `2021-02-16-preview`, and the first live runs got no data from those vaults (#54).
 - A call rejected for an unsupported API version is recorded as Error with a message saying to update `$ApiVersions`, instead of NotAvailable, which hid it (#54).
 - Resource Graph: a page that fails with BadRequest is retried with smaller pages, and throttling or server errors are retried with a wait. A failure now logs the code and details from the error body. If the query still stops part way, the `ResourceGraph_*` datasets already written show Partial instead of OK (#55).

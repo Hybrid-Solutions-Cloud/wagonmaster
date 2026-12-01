@@ -332,7 +332,7 @@ Describe 'Add-HCSDataset' {
     }
 
     It 'records other failures as Error and logs a warning' {
-        Mock Invoke-AzRestMethod { New-ArmResponse -StatusCode 403 -Body @{ error = @{ code = 'AuthorizationFailed'; message = 'no' } } }
+        Mock Invoke-AzRestMethod { New-ArmResponse -StatusCode 409 -Body @{ error = @{ code = 'Conflict'; message = 'no' } } }
         [void](Add-HCSDataset -DatasetName 'Vaults' -Path '/vaults')
         $script:manifest[0].Status | Should -Be 'Error'
         Should -Invoke Write-HCSLog -ParameterFilter { $Level -eq 'WARN' } -Times 1 -Exactly
@@ -666,7 +666,7 @@ Describe 'Live run folder, progress log and writing datasets as they finish' {
         $ok = ConvertTo-HCSCallLogRow -Dataset 'A' -Source 's' -Records 3 -Status 'OK' -Pages 2 -Seconds 1.26
         $err = ConvertTo-HCSCallLogRow -Dataset 'ResourceGraph' -Source 'migrateresources' -Records 0 -Status 'Error' -Message 'boom'
         @($ok.PSObject.Properties.Name) | Should -Be @($err.PSObject.Properties.Name)
-        @($ok.PSObject.Properties.Name) | Should -Be @('Dataset', 'Source', 'Records', 'Status', 'Pages', 'Seconds', 'Message')
+        @($ok.PSObject.Properties.Name) | Should -Be @('Dataset', 'Source', 'Records', 'Status', 'Pages', 'Seconds', 'Action', 'Message')
         $ok.Seconds | Should -Be 1.3
     }
 }
@@ -753,6 +753,108 @@ namespace WagonmasterTest {
         @($rows.Status) | Should -Be @('OK', 'Error')
         $rows[1].Message | Should -BeLike 'Incomplete: the Resource Graph query stopped after 1 records.*ResponsePayloadTooLarge*'
         ($script:manifest | Where-Object Dataset -eq 'ResourceGraph').Message | Should -BeLike '*ResponsePayloadTooLarge*'
+    }
+}
+
+Describe 'Access denied reporting' {
+    BeforeAll {
+        $script:denyText = "The client 'someone@example.com' with object id '11111111-2222-3333-4444-555555555555' does not have authorization to perform action 'Microsoft.Migrate/assessmentprojects/aksAssessments/clusters/read' over scope '/subscriptions/x' or the scope is invalid."
+    }
+    BeforeEach {
+        $script:datasets = [ordered]@{}
+        $script:manifest = [System.Collections.Generic.List[object]]::new()
+        $script:deniedDatasets = [ordered]@{}
+    }
+
+    It 'removes the account name and object ID from Azure messages' {
+        $safe = ConvertTo-HCSSafeMessage -Message $script:denyText
+        $safe | Should -Not -BeLike '*someone@example.com*'
+        $safe | Should -Not -BeLike '*11111111-2222*'
+        $safe | Should -BeLike 'The signed in identity does not have authorization*'
+        ConvertTo-HCSSafeMessage -Message '' | Should -BeExactly ''
+    }
+
+    It 'reads the denied action from the message' {
+        Get-HCSDeniedAction -Message $script:denyText | Should -BeExactly 'Microsoft.Migrate/assessmentprojects/aksAssessments/clusters/read'
+        Get-HCSDeniedAction -Message 'no action here' | Should -BeExactly ''
+    }
+
+    It 'records a 403 as AccessDenied with the action and skips later calls for the dataset' {
+        Mock Invoke-AzRestMethod { New-ArmResponse -StatusCode 403 -Body @{ error = @{ code = 'AuthorizationFailed'; message = $script:denyText } } }
+        foreach ($n in 1..3) { [void](Add-HCSDataset -DatasetName 'AssessmentV2_AKS_Clusters' -Path "/aks/a$n/clusters?api-version=1") }
+        Should -Invoke Invoke-AzRestMethod -Times 1 -Exactly
+        @($script:manifest.Status) | Should -Be @('AccessDenied', 'Skipped', 'Skipped')
+        $script:manifest[0].Action | Should -BeExactly 'Microsoft.Migrate/assessmentprojects/aksAssessments/clusters/read'
+        $script:manifest[0].Message | Should -Not -BeLike '*someone@example.com*'
+        $script:manifest[1].Action | Should -BeExactly $script:manifest[0].Action
+        $script:manifest[2].Source | Should -BeExactly '/aks/a3/clusters'
+        $script:datasets.Contains('AssessmentV2_AKS_Clusters') | Should -BeTrue
+    }
+
+    It 'still calls other datasets after one is denied' {
+        $script:deniedDatasets['Other'] = 'x/read'
+        Mock Invoke-AzRestMethod { New-ArmResponse -Body @{ value = @(@{ id = 'a' }) } }
+        [void](Add-HCSDataset -DatasetName 'Machines' -Path '/machines?api-version=1')
+        $script:manifest[0].Status | Should -Be 'OK'
+    }
+
+    It 'summarizes <Statuses> as <Expected>' -TestCases @(
+        @{ Statuses = @('OK'); Expected = 'OK' }
+        @{ Statuses = @('OK', 'Error'); Expected = 'Partial' }
+        @{ Statuses = @('OK', 'AccessDenied', 'Skipped'); Expected = 'Partial' }
+        @{ Statuses = @('AccessDenied', 'Skipped', 'Skipped'); Expected = 'AccessDenied' }
+        @{ Statuses = @('Error', 'AccessDenied'); Expected = 'AccessDenied' }
+        @{ Statuses = @('Error'); Expected = 'Error' }
+        @{ Statuses = @('NotAvailable'); Expected = 'NotAvailable' }
+    ) {
+        $rows = foreach ($s in $Statuses) {
+            $act = if ($s -in 'AccessDenied', 'Skipped') { 'a/read' } else { '' }
+            ConvertTo-HCSCallLogRow -Dataset 'D' -Source 's' -Records ([int]($s -eq 'OK')) -Status $s -Action $act -Message "m-$s"
+        }
+        $row = @(ConvertTo-HCSSummary -CallLog @($rows))[0]
+        $row.Status | Should -Be $Expected
+    }
+
+    It 'counts calls and skips and lists the missing permission once' {
+        $rows = @(
+            ConvertTo-HCSCallLogRow -Dataset 'D' -Source 's' -Records 0 -Status 'AccessDenied' -Action 'a/read' -Message 'denied'
+            ConvertTo-HCSCallLogRow -Dataset 'D' -Source 's' -Records 0 -Status 'Skipped' -Action 'a/read'
+            ConvertTo-HCSCallLogRow -Dataset 'D' -Source 's' -Records 0 -Status 'Skipped' -Action 'a/read'
+        )
+        $row = @(ConvertTo-HCSSummary -CallLog $rows)[0]
+        $row.Calls | Should -Be 1
+        $row.Skipped | Should -Be 2
+        $row.MissingPermissions | Should -BeExactly 'a/read'
+        $row.Errors | Should -BeExactly ''
+        $row.CsvFile | Should -BeExactly ''
+    }
+
+    It 'lists each missing permission once at the end of the run' {
+        $rows = @(
+            ConvertTo-HCSCallLogRow -Dataset 'A' -Source 's' -Records 0 -Status 'AccessDenied' -Action 'x/read'
+            ConvertTo-HCSCallLogRow -Dataset 'A' -Source 's' -Records 0 -Status 'Skipped' -Action 'x/read'
+            ConvertTo-HCSCallLogRow -Dataset 'B' -Source 's' -Records 0 -Status 'AccessDenied' -Action 'y/read'
+            ConvertTo-HCSCallLogRow -Dataset 'C' -Source 's' -Records 1 -Status 'OK'
+        )
+        Write-HCSAccessReport -CallLog $rows
+        Should -Invoke Write-HCSLog -ParameterFilter { $Message -like 'Access denied for 2 datasets (1 further calls skipped)*' } -Times 1 -Exactly
+        Should -Invoke Write-HCSLog -ParameterFilter { $Message -like '  x/read  (A)' } -Times 1 -Exactly
+        Should -Invoke Write-HCSLog -ParameterFilter { $Message -like '  y/read  (B)' } -Times 1 -Exactly
+        Should -Invoke Write-HCSLog -ParameterFilter { $Message -like 'Reader on the resource group*security.md*' } -Times 1 -Exactly
+    }
+
+    It 'writes nothing when no access was denied' {
+        Write-HCSAccessReport -CallLog @(ConvertTo-HCSCallLogRow -Dataset 'C' -Source 's' -Records 1 -Status 'OK')
+        Should -Invoke Write-HCSLog -Times 0 -Exactly
+    }
+
+    It 'reports a Resource Graph 403 as AccessDenied with the permission it needs' {
+        Mock Search-AzGraph { throw "Operation returned an invalid status code 'Forbidden'" }
+        Export-HCSResourceGraphData -Subscription $script:sub -ResourceGroup 'rg' -Project 'p'
+        $script:manifest[0].Dataset | Should -Be 'ResourceGraph'
+        $script:manifest[0].Status | Should -Be 'AccessDenied'
+        $script:manifest[0].Action | Should -BeExactly 'Microsoft.ResourceGraph/resources/read'
+        $script:manifest[0].Message | Should -BeLike '*Reader on the resource group*'
     }
 }
 
