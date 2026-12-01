@@ -177,5 +177,5 @@ Other limits:
 
 - Dependency data is not exported. Use the portal.
 - Software inventory makes one call per machine. Expect a long run on estates with thousands of servers.
-- The replication job dataset for the newer replication vault type uses an unverified API path. It may show NotAvailable.
+- Every API path was checked against Microsoft Learn, but none has been run against a live project yet. See [Verification status](./api-reference#verification-status).
 - Exports contain server names, IP addresses and software lists. Treat the output folder as confidential. See [Security and access](./security).
