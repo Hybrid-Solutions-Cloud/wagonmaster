@@ -25,6 +25,9 @@ Assign Reader at the resource group that holds the Azure Catalyst project, never
 | **Reader** (built in) | Default. Recommended. | Read only on everything in the resource group. Cannot read secrets, keys or blob contents. |
 | **Custom role** (below) | Policy forbids broad Reader | Limits reads to Azure Catalyst resource types. Not yet tested against a live project. |
 | Azure Migrate Owner, Decide and Plan Expert, Execute Expert | Not for this script | Microsoft kept the Azure Migrate name on these roles after the rename. These [built in roles](https://learn.microsoft.com/azure/migrate/prepare-azure-accounts?view=migrate) allow discovery, assessment creation or migration. That is more than an export needs. |
+| Azure Local Migrate Owner, Azure Local Migrate Execute Expert | Not for this script | Built in roles for projects that migrate to Azure Local. They allow project creation, replication and migration. That is more than an export needs. |
+| Azure Migrate Service Reader | Not for people | Microsoft grants it to the project's own system assigned managed identity. Do not assign it to the identity that runs Manifest. |
+| Migrate Arc Discovery Reader (preview) | Not for this script | Needed on the Arc scope by people who create projects that discover Azure Arc enabled servers. Manifest does not read Arc resources. |
 
 Optional custom role, scoped to the one resource group:
 
@@ -255,6 +258,7 @@ Where runs are recorded:
 ## Sources
 
 - [Prepare Azure accounts for Azure Catalyst using built in roles](https://learn.microsoft.com/azure/migrate/prepare-azure-accounts?view=migrate)
+- [Built in roles for migration](https://learn.microsoft.com/azure/role-based-access-control/built-in-roles/migration)
 - [Create an Azure service principal with Azure PowerShell](https://learn.microsoft.com/powershell/azure/create-azure-service-principal-azureps)
 - [Use Azure PowerShell to create a service principal with a certificate](https://learn.microsoft.com/entra/identity-platform/howto-authenticate-service-principal-powershell)
 - [What's new in Azure Catalyst](https://learn.microsoft.com/azure/migrate/whats-new?view=migrate)
