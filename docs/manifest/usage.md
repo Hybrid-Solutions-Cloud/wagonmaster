@@ -28,7 +28,7 @@ You need PowerShell 7 and Reader access to the project's resource group. Everyth
 - **Files:** clone or download the [repository](https://github.com/Hybrid-Solutions-Cloud/wagonmaster). The script and its `config` folder live in `src/manifest`. Keep them together.
 - **If Windows blocks the script** because it was downloaded, run `Unblock-File .\Export-WagonmasterManifest.ps1` once.
 
-Status: this script has been reviewed but not yet run against a live project. Run it with `-DryRun` first.
+Status: early release. The script has been run against a real project with every dataset returned. Run it with `-DryRun` first.
 
 ## Quick start
 
@@ -260,5 +260,5 @@ Other limits:
 
 - Dependency data is not exported. Use the portal.
 - Software inventory makes one call per machine. Expect a long run on estates with thousands of servers.
-- Every API path was checked against Microsoft Learn, but none has been run against a live project yet. See [Verification status](./api-reference#verification-status).
+- Every API path was checked against Microsoft Learn and run against a real project. Preview API versions can still change. See [Verification status](./api-reference#verification-status).
 - Exports contain server names, IP addresses and software lists. Treat the output folder as confidential. See [Security and access](./security).

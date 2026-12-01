@@ -32,7 +32,7 @@ cd wagonmaster/src/manifest
 
 The script prompts for anything it needs. When the dry run looks right, run it again without `-DryRun`.
 
-> **Early release.** Manifest has been code reviewed but has not yet been run against a live Azure Catalyst project. Start with `-DryRun` and check `_Summary.csv` after the first full export. Waypoint is a preview built on sample data: check its Data quality tab after your first report on real data.
+> **Early release.** Manifest has been run against a real Azure Catalyst project, and every dataset came back without an error. Start with `-DryRun` and check `_Summary.csv` after your first full export. Waypoint is a preview built on sample data: check its Data quality tab after your first report on real data.
 
 - [How to use](docs/manifest/usage.md)
 - [Security and access](docs/manifest/security.md): the RBAC needed for interactive, managed identity and service principal runs, and how to create each identity

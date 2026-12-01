@@ -3,7 +3,7 @@
 Manifest exports everything an Azure Catalyst (formerly Azure Migrate) project exposes through Azure APIs. Each dataset is written twice: a flattened CSV for Excel or Power BI, and a JSON file with the full structure. A wagon train's manifest lists everything loaded on the wagons, and this is the same list for a migration.
 
 ::: warning Early release
-Manifest has been code reviewed but has not yet been run against a live Azure Catalyst project. Run it with `-DryRun` first.
+Manifest has been run against a real Azure Catalyst project, and every dataset came back without an error. It is still an early release: run it with `-DryRun` first.
 :::
 
 ## What you get

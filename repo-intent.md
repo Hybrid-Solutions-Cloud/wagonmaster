@@ -46,4 +46,4 @@ The GitHub milestones track this: Manifest complete, Waypoint (after Manifest), 
 
 ## Status
 
-Early release. Manifest passes static checks and unit tests but has not yet run against a live project. Waypoint is a preview built on sample data. Trailboss is planned.
+Early release. Manifest has been run against a real project, and every dataset came back without an error. Waypoint is a preview built on sample data. Trailboss is planned.
