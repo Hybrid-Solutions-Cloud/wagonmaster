@@ -248,6 +248,9 @@ $script:manifest = [System.Collections.Generic.List[object]]::new()
 # Set by Initialize-HCSRunFolder. While null (dry runs, unit tests), records stay in memory.
 $script:output = $null
 $script:lastPageCount = 0
+# Datasets whose calls Azure refused with 403, and the action it named. Later calls for the
+# same dataset are skipped, since one AKS child type can otherwise be denied once per assessment.
+$script:deniedDatasets = [ordered]@{}
 
 # === Functions ===
 
@@ -520,11 +523,66 @@ function Get-HCSArmCollection {
 
 function ConvertTo-HCSCallLogRow {
     # One row of _CallLog.csv. Every row has the same columns so the file can be appended to.
-    param([string]$Dataset, [string]$Source, [int]$Records, [string]$Status, [string]$Message = '', [int]$Pages = 0, [double]$Seconds = 0)
+    param([string]$Dataset, [string]$Source, [int]$Records, [string]$Status, [string]$Message = '', [int]$Pages = 0, [double]$Seconds = 0, [string]$Action = '')
     [pscustomobject][ordered]@{
         Dataset = $Dataset; Source = $Source; Records = $Records; Status = $Status
-        Pages = $Pages; Seconds = [math]::Round($Seconds, 1); Message = $Message
+        Pages = $Pages; Seconds = [math]::Round($Seconds, 1); Action = $Action; Message = $Message
     }
+}
+
+function ConvertTo-HCSSafeMessage {
+    # Azure's 403 text names the signed in account and its object ID. Exports are shared, so
+    # replace them before the message reaches the log or the summary files.
+    param([AllowEmptyString()][string]$Message)
+    if (-not $Message) { return '' }
+    $safe = $Message -replace "(?i)The client '[^']*' with object id '[^']*'", 'The signed in identity'
+    $safe = $safe -replace "(?i)client '[^']*'", 'the signed in identity'
+    return ($safe -replace "(?i)object id '[^']*'", 'its object ID')
+}
+
+function Get-HCSDeniedAction {
+    # The permission Azure named in a 403 AuthorizationFailed message, or an empty string.
+    param([AllowEmptyString()][string]$Message)
+    if ($Message -match "(?i)perform action '([^']+)'") { return $Matches[1] }
+    return ''
+}
+
+function ConvertTo-HCSSummary {
+    # One row per dataset for _Summary.csv, from the call log rows.
+    param([Parameter(Mandatory)][AllowEmptyCollection()][object[]]$CallLog)
+    $CallLog | Group-Object Dataset | ForEach-Object {
+        $statuses = @($_.Group | Select-Object -ExpandProperty Status -Unique)
+        $failed = $statuses -contains 'Error' -or $statuses -contains 'AccessDenied'
+        $overall = if ($statuses -contains 'OK') { if ($failed) { 'Partial' } else { 'OK' } }
+                   elseif ($statuses -contains 'AccessDenied') { 'AccessDenied' }
+                   elseif ($statuses -contains 'Error') { 'Error' }
+                   else { 'NotAvailable' }
+        $records = ($_.Group | Measure-Object -Property Records -Sum).Sum
+        [pscustomobject][ordered]@{
+            Dataset            = $_.Name
+            Records            = $records
+            Status             = $overall
+            Calls              = @($_.Group | Where-Object Status -ne 'Skipped').Count
+            Skipped            = @($_.Group | Where-Object Status -eq 'Skipped').Count
+            MissingPermissions = (@($_.Group | Where-Object { $_.Status -eq 'AccessDenied' -and $_.Action } | Select-Object -ExpandProperty Action -Unique) -join '; ')
+            Errors             = (@($_.Group | Where-Object Status -eq 'Error' | Select-Object -ExpandProperty Message -Unique) -join ' | ')
+            CsvFile            = if ($records -gt 0) { "csv/$($_.Name -replace '[^\w\-]', '_').csv" } else { '' }
+        }
+    } | Sort-Object Dataset
+}
+
+function Write-HCSAccessReport {
+    # Lists each permission Azure refused, once, at the end of the run.
+    param([Parameter(Mandatory)][AllowEmptyCollection()][object[]]$CallLog)
+    $denied = @($CallLog | Where-Object Status -eq 'AccessDenied')
+    if ($denied.Count -eq 0) { return }
+    $datasets = @($denied | Select-Object -ExpandProperty Dataset -Unique)
+    $skipped = @($CallLog | Where-Object Status -eq 'Skipped').Count
+    Write-HCSLog "Access denied for $($datasets.Count) datasets ($skipped further calls skipped). Missing permissions:" 'WARN'
+    foreach ($group in ($denied | Group-Object { if ($_.Action) { $_.Action } else { 'not named by Azure' } } | Sort-Object Name)) {
+        Write-HCSLog "  $($group.Name)  ($(@($group.Group.Dataset | Select-Object -Unique) -join ', '))" 'WARN'
+    }
+    Write-HCSLog 'Reader on the resource group that holds the project covers all of these. If Reader comes from PIM, check that the activation has not expired. See docs/manifest/security.md.' 'WARN'
 }
 
 function Add-HCSCallLogRow {
@@ -571,8 +629,18 @@ function Add-HCSDataset {
         [System.Collections.Specialized.OrderedDictionary]$Context = [ordered]@{}
     )
     $records = [System.Collections.Generic.List[object]]::new()
+    $source = $Path -replace '\?.*$', ''
+    if ($script:deniedDatasets.Contains($DatasetName)) {
+        # Azure already refused this dataset once; the same call for another parent would be refused too.
+        $deniedAction = $script:deniedDatasets[$DatasetName]
+        Save-HCSDatasetRecord -DatasetName $DatasetName -Records @()
+        Add-HCSCallLogRow -Row (ConvertTo-HCSCallLogRow -Dataset $DatasetName -Source $source -Records 0 -Status 'Skipped' -Action $deniedAction `
+            -Message 'Skipped: access was denied for this dataset on an earlier call.')
+        return , $records
+    }
     $status = 'OK'
     $message = ''
+    $action = ''
     $timer = [System.Diagnostics.Stopwatch]::StartNew()
     $script:lastPageCount = 0
     try {
@@ -582,8 +650,14 @@ function Add-HCSDataset {
         }
     } catch {
         $statusCode = if ($_.Exception.Data.Contains('StatusCode')) { [int]$_.Exception.Data['StatusCode'] } else { 0 }
-        $message = $_.Exception.Message
-        if ($statusCode -eq 400 -and $message -match 'UnsupportedApiVersion|InvalidApiVersion|NoRegisteredProviderFound') {
+        $message = ConvertTo-HCSSafeMessage -Message $_.Exception.Message
+        if ($statusCode -eq 403) {
+            $status = 'AccessDenied'
+            $action = Get-HCSDeniedAction -Message $message
+            $script:deniedDatasets[$DatasetName] = $action
+            $needs = if ($action) { "needs $action" } else { 'Azure did not name the permission' }
+            Write-HCSLog "$DatasetName`: access denied ($needs). Later calls for this dataset are skipped." 'WARN'
+        } elseif ($statusCode -eq 400 -and $message -match 'UnsupportedApiVersion|InvalidApiVersion|NoRegisteredProviderFound') {
             # A retired or unknown api-version is a script problem, not a missing feature.
             $status = 'Error'
             $message = "The API version in the script is not supported by Azure. Update `$ApiVersions at the top of the script. $message"
@@ -599,8 +673,8 @@ function Add-HCSDataset {
     $timer.Stop()
     Save-HCSDatasetRecord -DatasetName $DatasetName -Records $records.ToArray()
     Write-HCSLog ('{0}: {1} records, {2} pages, {3}, {4:N1}s' -f $DatasetName, $records.Count, $script:lastPageCount, $status, $timer.Elapsed.TotalSeconds) 'TRACE'
-    Add-HCSCallLogRow -Row (ConvertTo-HCSCallLogRow -Dataset $DatasetName -Source ($Path -replace '\?.*$', '') -Records $records.Count -Status $status `
-        -Message $message -Pages $script:lastPageCount -Seconds $timer.Elapsed.TotalSeconds)
+    Add-HCSCallLogRow -Row (ConvertTo-HCSCallLogRow -Dataset $DatasetName -Source $source -Records $records.Count -Status $status `
+        -Message $message -Pages $script:lastPageCount -Seconds $timer.Elapsed.TotalSeconds -Action $action)
     return , $records
 }
 
@@ -1204,7 +1278,14 @@ function Export-HCSResourceGraphData {
             $skipToken = if ($result.PSObject.Properties['SkipToken']) { $result.SkipToken } else { $null }
         } while ($skipToken)
     } catch {
-        $reason = Get-HCSGraphErrorText -ErrorRecord $_
+        $reason = ConvertTo-HCSSafeMessage -Message (Get-HCSGraphErrorText -ErrorRecord $_)
+        if ($reason -match 'Forbidden|AuthorizationFailed') {
+            $action = 'Microsoft.ResourceGraph/resources/read'
+            $reason = "Resource Graph refused the query. The identity needs Reader on the resource group, which includes $action. $reason"
+            Write-HCSLog "Resource Graph: access denied. $reason" 'WARN'
+            Add-HCSCallLogRow -Row (ConvertTo-HCSCallLogRow -Dataset 'ResourceGraph' -Source 'migrateresources' -Records 0 -Status 'AccessDenied' -Message $reason -Pages $pages -Action $action)
+            return
+        }
         Write-HCSLog "Resource Graph query failed after $total records: $reason" 'WARN'
         Add-HCSCallLogRow -Row (ConvertTo-HCSCallLogRow -Dataset 'ResourceGraph' -Source 'migrateresources' -Records 0 -Status 'Error' -Message $reason -Pages $pages)
         # The per type datasets already written hold only the pages read so far. An Error row
@@ -1382,20 +1463,7 @@ $exported = $run.Written.Count
 Remove-Item -Path $run.PartsFolder -Recurse -Force -ErrorAction SilentlyContinue
 
 # Manifest: one row per dataset, so a PM can see what was found at a glance
-$summary = $script:manifest | Group-Object Dataset | ForEach-Object {
-    $statuses = @($_.Group | Select-Object -ExpandProperty Status -Unique)
-    $overall = if ($statuses -contains 'OK') { if ($statuses -contains 'Error') { 'Partial' } else { 'OK' } }
-               elseif ($statuses -contains 'Error') { 'Error' } else { 'NotAvailable' }
-    $errorMessages = @($_.Group | Where-Object Status -eq 'Error' | Select-Object -ExpandProperty Message -Unique)
-    [pscustomobject]@{
-        Dataset   = $_.Name
-        Records   = ($_.Group | Measure-Object -Property Records -Sum).Sum
-        Status    = $overall
-        Calls     = $_.Count
-        Errors    = ($errorMessages -join ' | ')
-        CsvFile   = if (($_.Group | Measure-Object -Property Records -Sum).Sum -gt 0) { "csv/$($_.Name -replace '[^\w\-]', '_').csv" } else { '' }
-    }
-} | Sort-Object Dataset
+$summary = @(ConvertTo-HCSSummary -CallLog @($script:manifest))
 
 $summary | Export-Csv -Path (Join-Path $runFolder '_Summary.csv') -NoTypeInformation -Encoding utf8BOM
 $script:manifest | Export-Csv -Path (Join-Path $runFolder '_CallLog.csv') -NoTypeInformation -Encoding utf8BOM
@@ -1420,5 +1488,6 @@ $errorCount = @($summary | Where-Object Status -in 'Error', 'Partial').Count
 if ($errorCount -gt 0) {
     Write-HCSLog "$errorCount datasets had errors. See _Summary.csv for details." 'WARN'
 }
+Write-HCSAccessReport -CallLog @($script:manifest)
 Write-HCSLog "Done. $exported datasets exported to '$runFolder'." 'PASS'
 Write-HCSLog 'Reminder: export dependency data from the portal (Manage Dependencies > Export dependencies); it has no public API.' 'INFO'

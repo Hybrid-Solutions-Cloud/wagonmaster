@@ -164,6 +164,9 @@ Start with `_Summary.csv`. The Status column means:
 | NotAvailable | The project does not use that feature, or the API does not offer it |
 | Error | The call failed. The Errors column says why. An API version Azure no longer accepts is reported here, not as NotAvailable. |
 | Partial | Some calls for that dataset worked and some failed. A `ResourceGraph_*` dataset is Partial when the Resource Graph query stopped part way. |
+| AccessDenied | Azure refused the call with HTTP 403. The `MissingPermissions` column names the permission. See [When access is denied](./security#when-access-is-denied). |
+
+Other columns: `Calls` is the number of API calls made for the dataset, `Skipped` the calls not made because access was already denied, `Errors` the messages of failed calls, and `CsvFile` the dataset's CSV, when it has records. In `_CallLog.csv`, a call skipped after a denial has the status Skipped.
 
 Reading the CSV files:
 
@@ -180,6 +183,7 @@ A failed dataset never stops the run. Check `_Summary.csv` first, then `export.l
 | Symptom | Likely cause | What to do |
 | --- | --- | --- |
 | "Cannot read Azure Catalyst project" | Wrong project or resource group name, or no Reader access | Check the names. Confirm the Reader assignment on the resource group. |
+| Datasets show AccessDenied | The identity lacks Reader on the resource group, or a PIM activation expired during the run | The end of `export.log` lists the missing permissions. Assign or activate Reader on the resource group, then export again. |
 | "Missing required value" | An unattended run has no value for that setting | Set the parameter, config key or environment variable the error names. |
 | "No existing Azure session to reuse" | Interactive was chosen where no one can sign in | Sign in first, or use ManagedIdentity or ServicePrincipal. |
 | Web app assessment or business case shows Error | Those use preview API versions that Microsoft can change | Update the version in the `$ApiVersions` block at the top of the script. |

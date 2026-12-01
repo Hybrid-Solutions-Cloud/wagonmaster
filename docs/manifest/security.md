@@ -61,7 +61,18 @@ New-AzRoleDefinition -InputFile .\wagonmaster-manifest-reader.json
 
 `Microsoft.Migrate/migrateProjects/*/read` covers the project's solutions and Microsoft's waves, tasks, migration entities and entity groups. Every action in the role is a read.
 
-Validate a custom role with `-DryRun` and then one full run. Any dataset that the role blocks shows as Error in `_Summary.csv`. With the custom role, pass `-ResourceGroupName` and `-ProjectName` explicitly, because the project picker may not list anything.
+Validate a custom role with `-DryRun` and then one full run. Any dataset that the role blocks shows as AccessDenied in `_Summary.csv`, with the permission it lacks in the `MissingPermissions` column. With the custom role, pass `-ResourceGroupName` and `-ProjectName` explicitly, because the project picker may not list anything.
+
+### When access is denied
+
+When Azure refuses a call with HTTP 403, Manifest:
+
+- records the dataset as **AccessDenied**, not Error, with the permission Azure named, such as `Microsoft.Migrate/migrateProjects/waves/read`
+- skips the rest of the calls for that dataset, recorded as Skipped in `_CallLog.csv`, because Azure would refuse them too
+- lists every missing permission once at the end of the run, in the console and in `export.log`
+- removes the account name and object ID that Azure puts in its error text before writing it to the log or the summary files
+
+Reader on the resource group covers every permission Manifest needs. If the identity holds Reader through Privileged Identity Management (PIM), the activation must stay active for the whole run. A large project can take over an hour to export, so activate for long enough or the later stages are refused.
 
 ## Access by sign in method
 
