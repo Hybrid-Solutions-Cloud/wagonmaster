@@ -52,6 +52,10 @@ The Azure Local tab is always present, so it also works as a what if for an esta
 
 The sizing estimate is for planning conversations. It does not replace a validated Azure Local design or the hardware vendor's sizing tool.
 
+::: info Sizing is moving to Azure Local Surveyor
+Waypoint is the reporting tool, so the sizing estimate will be removed when Waypoint work resumes. For cluster sizing use [Azure Local Surveyor](https://azurelocal.cloud/azurelocal-surveyor/), which imports VM inventory and performance data. [Trailboss](/trailboss/) will write those import files from a Manifest export, and will take over the readiness checks.
+:::
+
 Sources for the rules: [VMware migration requirements](https://learn.microsoft.com/azure/azure-local/migrate/migrate-vmware-requirements), [VMware migration prerequisites](https://learn.microsoft.com/azure/azure-local/migrate/migrate-vmware-prerequisites), [Hyper-V migration requirements](https://learn.microsoft.com/azure/azure-local/migrate/migrate-hyperv-requirements) and the [migration FAQ](https://learn.microsoft.com/azure/azure-local/migrate/migrate-faq).
 
 ## Create a report

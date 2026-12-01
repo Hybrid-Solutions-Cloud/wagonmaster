@@ -1,10 +1,26 @@
 # About Wagonmaster
 
-Wagonmaster is a family of open source tools for Azure migrations, published by Hybrid Solutions Cloud. A wagonmaster plans the route, loads the wagons and leads the train to its new home. These tools do the same for workloads moving to Azure.
+Wagonmaster is a family of free, open source tools for migrations to Azure and Azure Local, published by Hybrid Solutions Cloud. A wagonmaster plans the route, loads the wagons and leads the train to its new home. These tools do the same for workloads on the move.
+
+## Why it exists
+
+Azure Catalyst (formerly Azure Migrate) holds everything a migration team learns about an estate, but getting it out means working through the portal one view at a time and rebuilding the data in your own tools before you can report on it. Wagonmaster gets the whole project out as data, reports on it, and helps plan the move, at no cost.
+
+It is for anyone in IT planning or running a migration: project managers, architects, administrators and consultants.
+
+## The tools
+
+| Tool | In one line |
+| --- | --- |
+| [Manifest](/manifest/) | Gets the data out: exports everything in an Azure Catalyst project to CSV and JSON |
+| [Waypoint](/waypoint/) | Shows the data: a one file HTML report built from a Manifest export |
+| [Trailboss](/trailboss/) (planned) | Plans the move: groups, waves, target choice and Azure Local readiness |
+
+They are built in that order, and each works for migrations to Azure and to Azure Local. Azure Local cluster sizing is done by [Azure Local Surveyor](https://azurelocal.cloud/azurelocal-surveyor/).
 
 ## Principles
 
-- **Any source.** The tools work with any Azure Catalyst (formerly Azure Migrate) project: VMware, Hyper-V, physical servers and other clouds.
+- **Any source, any target.** The tools work with any Azure Catalyst project, from VMware, Hyper-V, physical servers and other clouds, for migrations to Azure or Azure Local.
 - **Read only first.** Tools that only report never change anything in Azure.
 - **Least privilege.** Every tool documents the exact access it needs and how to grant it.
 - **Usable by project managers.** A tool should run with no parameters and ask for what it needs.

@@ -64,6 +64,8 @@ All notable changes to this repository are recorded here. Each tool is versioned
 
 ### 2026-11-30
 
+- Three products, defined the same way everywhere: Manifest gets the data out, Waypoint shows it, Trailboss (planned, formerly Muster) plans the move. New Trailboss page, Trailboss on the home page, menu and roadmap. Repo intent now says who Wagonmaster is for, the problem it solves and when Manifest is finished. Azure Local sizing points to Azure Local Surveyor.
+- Manifest pages list the project level assessments.
 - Docs and READMEs use Azure Catalyst, Microsoft's new name for Azure Migrate, with "formerly Azure Migrate" at the first mention on each page. Built in role names and API identifiers keep their Azure Migrate names, as Microsoft did.
 
 ### 2026-11-12

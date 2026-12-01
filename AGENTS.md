@@ -1,6 +1,14 @@
 # Wagonmaster: agent instructions
 
-Open source tools for Azure migrations. See `repo-intent.md` for scope and `README.md` for layout.
+Free, open source tools for migrations to Azure and Azure Local. See `repo-intent.md` for scope and `README.md` for layout.
+
+Three tools, built in this order. Keep each inside its line:
+
+- **Manifest** gets the data out: exports an Azure Catalyst project to CSV and JSON. No analysis.
+- **Waypoint** shows the data: an HTML report on an export. No readiness or sizing calculations of its own.
+- **Trailboss** (planned) plans the move: groups, waves, target choice, Azure Local readiness, and import files for Azure Local Surveyor. Azure Local cluster sizing belongs to Surveyor, not this repo.
+
+Manifest first: finish the "Manifest complete" milestone before Waypoint work, then Waypoint before Trailboss.
 
 ## Session start
 

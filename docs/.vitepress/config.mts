@@ -43,6 +43,15 @@ const waypointSidebar = [
   },
 ]
 
+const trailbossSidebar = [
+  {
+    text: 'Wagonmaster Trailboss',
+    items: [
+      { text: 'Overview (planned)', link: '/trailboss/' },
+    ],
+  },
+]
+
 const projectSidebar = [
   {
     text: 'Project',
@@ -58,7 +67,7 @@ const projectSidebar = [
 export default defineConfig({
   base,
   title: 'Wagonmaster',
-  description: 'Open tools for Azure migrations, starting with a full data export of an Azure Catalyst project.',
+  description: 'Free, open source tools for migrations to Azure and Azure Local: get the data out of Azure Catalyst, report on it, and plan the move.',
   lang: 'en-US',
   cleanUrls: true,
   lastUpdated: true,
@@ -91,10 +100,11 @@ export default defineConfig({
         text: 'Tools',
         items: [
           { text: 'Manifest: project data export', link: '/manifest/' },
-          { text: 'Waypoint: dashboard report', link: '/waypoint/' },
+          { text: 'Waypoint: report', link: '/waypoint/' },
+          { text: 'Trailboss: migration planning (planned)', link: '/trailboss/' },
           { text: 'Demo: migrating to Azure', link: '/waypoint-demo/index.html', target: '_blank' },
           { text: 'Demo: migrating to Azure Local', link: '/waypoint-demo-azure-local/index.html', target: '_blank' },
-          { text: 'Planned tools', link: '/project/roadmap' },
+          { text: 'Roadmap', link: '/project/roadmap' },
         ],
       },
       { text: 'Project', link: '/project/about' },
@@ -103,6 +113,7 @@ export default defineConfig({
     sidebar: {
       '/manifest/': manifestSidebar,
       '/waypoint/': waypointSidebar,
+      '/trailboss/': trailbossSidebar,
       '/project/': projectSidebar,
     },
 

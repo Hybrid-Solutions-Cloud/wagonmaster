@@ -12,7 +12,7 @@ Manifest has been code reviewed but has not yet been run against a live Azure Ca
 | --- | --- |
 | Discovery | Sites, vCenters, Hyper-V hosts and clusters, machines, SQL Server instances and databases, IIS and Tomcat web apps |
 | Software (optional) | Installed software per machine |
-| Assessments | Azure VM, AVS, SQL and web app assessments, with per machine results |
+| Assessments | Azure VM, AVS, SQL and web app assessments, with per machine results. Also the project level assessments the current portal creates: servers, AVS, SQL, web apps, AKS, Container Apps, cross workload and web app target comparisons, with their summaries |
 | Business case | Business cases and their evaluated workloads |
 | Migration | Replication and migration status from linked vaults |
 | Resource Graph | Every project record in the `MigrateResources` table |
@@ -31,9 +31,10 @@ Agentless dependency data is not included. Export it from the Azure portal.
 
 Manifest exports any Azure Catalyst project. For projects that migrate VMware or Hyper-V VMs to Azure Local, replication status comes from the project's replication vault and is written to the `Migration_DataReplication_ProtectedItems` dataset. Azure Catalyst has no assessment for Azure Local, so those projects have no assessment datasets.
 
-## Next step: a dashboard
+## Next steps
 
-[Wagonmaster Waypoint](/waypoint/) turns the export into one HTML dashboard with readiness, cost, sizing and migration progress.
+- [Wagonmaster Waypoint](/waypoint/) shows the export as one HTML report: inventory, readiness, cost and migration progress.
+- [Wagonmaster Trailboss](/trailboss/) (planned) will plan the move from the export.
 
 ## Documentation
 
