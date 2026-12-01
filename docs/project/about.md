@@ -4,7 +4,7 @@ Wagonmaster is a family of open source tools for Azure migrations, published by 
 
 ## Principles
 
-- **Any source.** The tools work with any Azure Migrate project: VMware, Hyper-V, physical servers and other clouds.
+- **Any source.** The tools work with any Azure Catalyst (formerly Azure Migrate) project: VMware, Hyper-V, physical servers and other clouds.
 - **Read only first.** Tools that only report never change anything in Azure.
 - **Least privilege.** Every tool documents the exact access it needs and how to grant it.
 - **Usable by project managers.** A tool should run with no parameters and ask for what it needs.

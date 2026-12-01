@@ -2,6 +2,8 @@
 
 Script version 1.2.1. Last updated 2026-11-30. [Download this page as a Word document](/downloads/wagonmaster-manifest-api-reference.docx){target="_self"}.
 
+Azure Catalyst was called Azure Migrate until November 2026. The rename did not change the APIs: projects, sites and assessments keep their `Microsoft.Migrate`, `Microsoft.OffAzure` and `Microsoft.DataReplication` resource types, and the Resource Graph table is still `migrateresources`. See [Microsoft's announcement](https://learn.microsoft.com/azure/migrate/whats-new?view=migrate).
+
 ## How the script calls Azure
 
 Every data call is an HTTP GET to Azure Resource Manager at `https://management.azure.com`, sent with `Invoke-AzRestMethod`. The one exception is Azure Resource Graph, which is queried with `Search-AzGraph`. The script sends no PUT, POST, PATCH or DELETE of its own.
@@ -50,7 +52,7 @@ Calls run in a fixed order, and each stage uses resource IDs returned by the sta
 1. **Sign in and context.** `Connect-AzAccount`, then `Get-AzSubscription` and `Get-AzResource` only if the subscription or project has to be picked from a list.
 2. **Project.** GET the project. If it returns nothing, the run stops.
 3. **Solutions.** GET the project's solutions. The script scans the response for resource IDs of discovery sites, assessment projects and vaults.
-4. **Fallback.** If the solutions hold no IDs, `Get-AzResource` lists every Azure Migrate resource in the resource group instead.
+4. **Fallback.** If the solutions hold no IDs, `Get-AzResource` lists every Azure Catalyst resource in the resource group instead.
 5. **Master sites.** GET each master site and add the VMware, Hyper-V and server sites it lists.
 6. **Discovery.** For each site: the site, its hosts or vCenters, then its machines. For each master site: SQL sites and web app sites, then their servers, databases and apps.
 7. **Software inventory.** Only with `-IncludeSoftwareInventory`: one GET per discovered machine.
@@ -115,7 +117,7 @@ Notes:
 
 ## Assessment and business case calls
 
-These calls go to `Microsoft.Migrate/assessmentProjects`. They return results that Azure Migrate already calculated. The script never creates or recalculates an assessment.
+These calls go to `Microsoft.Migrate/assessmentProjects`. They return results that Azure Catalyst already calculated. The script never creates or recalculates an assessment.
 
 | Dataset | GET path | Version key |
 | --- | --- | --- |
@@ -167,7 +169,7 @@ Notes:
 
 ## Resource Graph query
 
-One Kusto query pulls every Azure Migrate record that Resource Graph indexes for the resource group. Skip it with `-SkipResourceGraph`.
+One Kusto query pulls every Azure Catalyst record that Resource Graph indexes for the resource group. Skip it with `-SkipResourceGraph`.
 
 ```kusto
 migrateresources
@@ -241,7 +243,7 @@ $response.Content | ConvertFrom-Json | ConvertTo-Json -Depth 20
 
 ## Sources
 
-- [Azure Migrate REST API](https://learn.microsoft.com/rest/api/migrate/)
+- [Azure Catalyst REST API](https://learn.microsoft.com/rest/api/migrate/)
 - [Microsoft.OffAzure vmwareSites/machines reference](https://learn.microsoft.com/azure/templates/microsoft.offazure/vmwaresites/machines)
 - [Microsoft.OffAzure softwareInventories reference](https://learn.microsoft.com/azure/templates/microsoft.offazure/vmwaresites/machines/softwareinventories)
 - [Microsoft.Migrate assessmentProjects/machines reference](https://learn.microsoft.com/azure/templates/microsoft.migrate/2023-03-15/assessmentprojects/machines)

@@ -2,13 +2,13 @@
 """Generates a fictional Wagonmaster Manifest export for tests and the Waypoint demo.
 
 The data is invented (Infinite Improbability Corp). Record shapes follow the
-published Azure Migrate REST API schemas, in the folder layout Manifest writes.
+published Azure Catalyst REST API schemas, in the folder layout Manifest writes.
 Deterministic: the same seed always produces the same export.
 
 Usage: python3 tools/New-SampleExport.py [output-folder] [azure|azure-local]
 
   azure        Mixed estate being assessed for and migrated to Azure (default).
-  azure-local  VMware estate being migrated to Azure Local. Azure Migrate has no
+  azure-local  VMware estate being migrated to Azure Local. Azure Catalyst has no
                assessment for Azure Local, so that export has none.
 """
 import csv, json, os, random, sys

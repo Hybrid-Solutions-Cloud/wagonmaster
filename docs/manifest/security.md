@@ -4,7 +4,7 @@ Script version 1.2.1. Last updated 2026-11-12. [Download this page as a Word doc
 
 ## Summary
 
-Every identity that runs `Export-WagonmasterManifest.ps1` needs one thing: the Azure RBAC **Reader** role on the resource group that holds the Azure Migrate project. It needs no Microsoft Entra directory role, no Microsoft Graph permission and no admin consent. This is the same for an interactive user, a managed identity and a service principal.
+Every identity that runs `Export-WagonmasterManifest.ps1` needs one thing: the Azure RBAC **Reader** role on the resource group that holds the Azure Catalyst (formerly Azure Migrate) project. It needs no Microsoft Entra directory role, no Microsoft Graph permission and no admin consent. This is the same for an interactive user, a managed identity and a service principal.
 
 The script only makes read (GET) calls to Azure Resource Manager and Azure Resource Graph. It does not touch any data plane: no Key Vault secrets, no storage blobs, no appliance credentials.
 
@@ -18,20 +18,20 @@ The script only makes read (GET) calls to Azure Resource Manager and Azure Resou
 
 ## Required Azure RBAC
 
-Assign Reader at the resource group that holds the Azure Migrate project, never at the subscription. If a linked Recovery Services vault lives in another resource group, add Reader there too, or run with `-SkipMigrationStatus`.
+Assign Reader at the resource group that holds the Azure Catalyst project, never at the subscription. If a linked Recovery Services vault lives in another resource group, add Reader there too, or run with `-SkipMigrationStatus`.
 
 | Role option | Use it when | Notes |
 | --- | --- | --- |
 | **Reader** (built in) | Default. Recommended. | Read only on everything in the resource group. Cannot read secrets, keys or blob contents. |
-| **Custom role** (below) | Policy forbids broad Reader | Limits reads to Azure Migrate resource types. Not yet tested against a live project. |
-| Azure Migrate Owner, Decide and Plan Expert, Execute Expert | Not for this script | These [built in roles](https://learn.microsoft.com/azure/migrate/prepare-azure-accounts?view=migrate) allow discovery, assessment creation or migration. That is more than an export needs. |
+| **Custom role** (below) | Policy forbids broad Reader | Limits reads to Azure Catalyst resource types. Not yet tested against a live project. |
+| Azure Migrate Owner, Decide and Plan Expert, Execute Expert | Not for this script | Microsoft kept the Azure Migrate name on these roles after the rename. These [built in roles](https://learn.microsoft.com/azure/migrate/prepare-azure-accounts?view=migrate) allow discovery, assessment creation or migration. That is more than an export needs. |
 
 Optional custom role, scoped to the one resource group:
 
 ```json
 {
   "Name": "Wagonmaster Manifest Reader",
-  "Description": "Read only access to Azure Migrate project data for export.",
+  "Description": "Read only access to Azure Catalyst project data for export.",
   "Actions": [
     "Microsoft.Migrate/migrateProjects/read",
     "Microsoft.Migrate/migrateProjects/solutions/read",
@@ -254,7 +254,7 @@ Where runs are recorded:
 
 ## Sources
 
-- [Prepare Azure accounts for Azure Migrate using built in roles](https://learn.microsoft.com/azure/migrate/prepare-azure-accounts?view=migrate)
+- [Prepare Azure accounts for Azure Catalyst using built in roles](https://learn.microsoft.com/azure/migrate/prepare-azure-accounts?view=migrate)
 - [Create an Azure service principal with Azure PowerShell](https://learn.microsoft.com/powershell/azure/create-azure-service-principal-azureps)
 - [Use Azure PowerShell to create a service principal with a certificate](https://learn.microsoft.com/entra/identity-platform/howto-authenticate-service-principal-powershell)
-- [What's new in Azure Migrate](https://learn.microsoft.com/azure/migrate/whats-new?view=migrate)
+- [What's new in Azure Catalyst](https://learn.microsoft.com/azure/migrate/whats-new?view=migrate)

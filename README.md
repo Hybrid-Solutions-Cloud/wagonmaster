@@ -4,7 +4,7 @@
 
 # Wagonmaster
 
-Open source tools for planning and running Azure migrations. Wagonmaster works with any Azure Migrate project, whatever the source platform: VMware, Hyper-V, physical servers or other clouds.
+Open source tools for planning and running Azure migrations. Wagonmaster works with any Azure Catalyst (formerly Azure Migrate) project, whatever the source platform: VMware, Hyper-V, physical servers or other clouds.
 
 **Documentation:** [labs.hybridsolutions.cloud/wagonmaster](https://labs.hybridsolutions.cloud/wagonmaster/)
 
@@ -12,13 +12,13 @@ Open source tools for planning and running Azure migrations. Wagonmaster works w
 
 | Tool | What it does | Status |
 | --- | --- | --- |
-| [Manifest](src/manifest/) | Exports all the data in an Azure Migrate project to CSV and JSON | Available, early release |
+| [Manifest](src/manifest/) | Exports all the data in an Azure Catalyst project to CSV and JSON | Available, early release |
 | [Waypoint](src/waypoint/) | One file HTML dashboard built from a Manifest export, for migrations to Azure or Azure Local | Preview, built on sample data |
 | Muster | Move group and wave planning | Planned |
 
 ## Quick start: Manifest
 
-You need PowerShell 7 and the Reader role on the resource group that holds your Azure Migrate project.
+You need PowerShell 7 and the Reader role on the resource group that holds your Azure Catalyst project.
 
 ```powershell
 git clone https://github.com/Hybrid-Solutions-Cloud/wagonmaster.git
@@ -28,7 +28,7 @@ cd wagonmaster/src/manifest
 
 The script prompts for anything it needs. When the dry run looks right, run it again without `-DryRun`.
 
-> **Early release.** Manifest has been code reviewed but has not yet been run against a live Azure Migrate project. Start with `-DryRun` and check `_Summary.csv` after the first full export. Waypoint is a preview built on sample data: check its Data quality tab after your first report on real data.
+> **Early release.** Manifest has been code reviewed but has not yet been run against a live Azure Catalyst project. Start with `-DryRun` and check `_Summary.csv` after the first full export. Waypoint is a preview built on sample data: check its Data quality tab after your first report on real data.
 
 - [How to use](docs/manifest/usage.md)
 - [Security and access](docs/manifest/security.md): the RBAC needed for interactive, managed identity and service principal runs, and how to create each identity
@@ -74,4 +74,4 @@ npm run docs:dev
 
 ## License
 
-[MIT](LICENSE). Azure and Azure Migrate are trademarks of the Microsoft group of companies. Wagonmaster is an independent project and is not affiliated with or endorsed by Microsoft.
+[MIT](LICENSE). Azure, Azure Catalyst and Azure Migrate are trademarks of the Microsoft group of companies. Wagonmaster is an independent project and is not affiliated with or endorsed by Microsoft.

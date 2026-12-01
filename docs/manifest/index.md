@@ -1,9 +1,9 @@
 # Wagonmaster Manifest
 
-Manifest exports everything an Azure Migrate project exposes through Azure APIs. Each dataset is written twice: a flattened CSV for Excel or Power BI, and a JSON file with the full structure. A wagon train's manifest lists everything loaded on the wagons, and this is the same list for a migration.
+Manifest exports everything an Azure Catalyst (formerly Azure Migrate) project exposes through Azure APIs. Each dataset is written twice: a flattened CSV for Excel or Power BI, and a JSON file with the full structure. A wagon train's manifest lists everything loaded on the wagons, and this is the same list for a migration.
 
 ::: warning Early release
-Manifest has been code reviewed but has not yet been run against a live Azure Migrate project. Run it with `-DryRun` first.
+Manifest has been code reviewed but has not yet been run against a live Azure Catalyst project. Run it with `-DryRun` first.
 :::
 
 ## What you get
@@ -29,7 +29,7 @@ Agentless dependency data is not included. Export it from the Azure portal.
 
 ## Works with Azure and Azure Local projects
 
-Manifest exports any Azure Migrate project. For projects that migrate VMware or Hyper-V VMs to Azure Local, replication status comes from the project's replication vault and is written to the `Migration_DataReplication_ProtectedItems` dataset. Azure Migrate has no assessment for Azure Local, so those projects have no assessment datasets.
+Manifest exports any Azure Catalyst project. For projects that migrate VMware or Hyper-V VMs to Azure Local, replication status comes from the project's replication vault and is written to the `Migration_DataReplication_ProtectedItems` dataset. Azure Catalyst has no assessment for Azure Local, so those projects have no assessment datasets.
 
 ## Next step: a dashboard
 

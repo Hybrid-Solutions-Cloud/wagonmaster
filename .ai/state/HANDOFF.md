@@ -6,7 +6,7 @@ Last updated: 2026-11-30
 
 - Wagonmaster Manifest 1.2.1 was written and reviewed in a chat session. It parses and passes static and mocked unit tests in CI. It has never been run against Azure.
 - Wagonmaster Waypoint 0.2.0 (`src/waypoint/`) builds a one file HTML dashboard from a Manifest export. It was built and tested against the two fictional sample exports in `samples/`, with jsdom tests for the template and Pester tests for the script. It has never read a real export.
-- Waypoint covers migrations to Azure and to Azure Local. For Azure Local it computes readiness and a cluster sizing estimate itself, because Azure Migrate has no Azure Local assessment, and it tracks `Microsoft.DataReplication` protected items. The Azure Local replication record shape in the sample is from memory of the API and is unverified. The sizing defaults (4 virtual CPUs per core, 20% growth, 32 core 512 GB nodes, three way mirror, one spare node) are placeholders until the owner supplies preferred values.
+- Waypoint covers migrations to Azure and to Azure Local. For Azure Local it computes readiness and a cluster sizing estimate itself, because Azure Catalyst has no Azure Local assessment, and it tracks `Microsoft.DataReplication` protected items. The Azure Local replication record shape in the sample is from memory of the API and is unverified. The sizing defaults (4 virtual CPUs per core, 20% growth, 32 core 512 GB nodes, three way mirror, one spare node) are placeholders until the owner supplies preferred values.
 - The docs site is live at labs.hybridsolutions.cloud/wagonmaster/ through GitHub Pages, with two Waypoint demos built from the samples on every deploy.
 - The labs landing page (Hybrid-Solutions-Cloud.github.io) has a Wagonmaster card. Its text describes only Manifest and could be widened to mention Waypoint.
 - CI: `validate` runs Pester and PSScriptAnalyzer on Windows and the Waypoint template tests on Ubuntu. `deploy-docs` builds both demos with the real PowerShell script, then the site. Both were green at the last push.
@@ -14,16 +14,19 @@ Last updated: 2026-11-30
 - 2026-11-30: all open work is tracked as GitHub issues with types, labels and milestones. Epic #9 (Live validation) groups the testing work; #12 and #13 track the next releases; roadmap features are #14 to #20.
 - 2026-11-30: Manifest unit tests (#2) in `tests/manifest/Helpers.Tests.ps1`, 59 tests with every Az cmdlet mocked. The script returns before its main block when dot-sourced, which is how the tests load it. Locally: 76 Pester tests, 9 template tests and the analyzer all pass.
 - 2026-11-30: API paths verified (#3). Every path exists on Microsoft Learn at the version in use; no script path changed. #4 closed: Data Replication `jobs` is correct. Newer stable versions are recorded in `docs/manifest/api-reference.md` and tracked in #24 (after the live run). Undocumented datasets the script could add: #25. No dependency export API exists yet (#15). Word downloads were NOT regenerated: this machine has no pandoc or python3, so `docs/public/downloads/*.docx` lag the Markdown until someone runs `bash tools/Build-WordDocs.sh`.
+- 2026-11-30: Microsoft renamed Azure Migrate to Azure Catalyst (Nov 2026). Docs, READMEs, help text and report text now say Azure Catalyst, with "formerly Azure Migrate" at the first mention per page. Keep `Microsoft.Migrate` and other API identifiers, the `migrateresources` table and the built in role names (still "Azure Migrate Owner" and so on) unchanged: Microsoft did not rename them.
+- 2026-11-30: feature spike (#33) filed as #27 to #32. Biggest risk: #27, new portal assessments are project level and the group based calls Manifest makes may return nothing for new projects.
 
 ## Open work, in order
 
 GitHub issues are the source of truth. This list mirrors them.
 
-1. #5: live test, only after the owner names a subscription, resource group and project: `-DryRun`, then a full run. Review `_Summary.csv` and `_CallLog.csv`.
-2. #6: test the optional custom role in `docs/manifest/security.md` against a real run.
-3. #7 and #8: after the first real export, build a Waypoint report from it and check the Data quality tab. Add any missing paths to `MAP` in `src/waypoint/template/waypoint.html` and update the sample generator to match reality.
-4. #24: move to stable API versions, comparing against the live run baseline.
-5. Regenerate Word downloads after any doc change: `bash tools/Build-WordDocs.sh` (needs pandoc and python3 with python-docx). Overdue for the api-reference and usage pages.
+1. #27: add project level assessments (GET only), so new projects export assessments at all. Can start before the live run.
+2. #5: live test, only after the owner names a subscription, resource group and project: `-DryRun`, then a full run. Review `_Summary.csv` and `_CallLog.csv`.
+3. #6: test the optional custom role in `docs/manifest/security.md` against a real run.
+4. #7 and #8: after the first real export, build a Waypoint report from it and check the Data quality tab. Add any missing paths to `MAP` in `src/waypoint/template/waypoint.html` and update the sample generator to match reality.
+5. #24: move to stable API versions, comparing against the live run baseline.
+6. Regenerate Word downloads after any doc change: `bash tools/Build-WordDocs.sh` (needs pandoc and python3 with python-docx). Overdue for the api-reference and usage pages.
 
 ## Decisions already made
 

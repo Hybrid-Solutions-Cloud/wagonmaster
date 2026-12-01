@@ -15,13 +15,13 @@ auth_method: Interactive
 # Entra ID tenant. Required for ServicePrincipal.          (env: AZURE_TENANT_ID)
 tenant_id: ""
 
-# Subscription that holds the Azure Migrate project        (env: AZURE_SUBSCRIPTION_ID)
+# Subscription that holds the Azure Catalyst project        (env: AZURE_SUBSCRIPTION_ID)
 subscription_id: ""
 
-# Resource group of the Azure Migrate project              (env: WAGONMASTER_RESOURCE_GROUP)
+# Resource group of the Azure Catalyst project              (env: WAGONMASTER_RESOURCE_GROUP)
 resource_group_name: ""
 
-# Azure Migrate project name                               (env: WAGONMASTER_PROJECT_NAME)
+# Azure Catalyst project name                               (env: WAGONMASTER_PROJECT_NAME)
 project_name: ""
 
 # Export folder. A timestamped subfolder is created per run (env: WAGONMASTER_OUTPUT_PATH)

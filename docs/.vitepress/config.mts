@@ -58,7 +58,7 @@ const projectSidebar = [
 export default defineConfig({
   base,
   title: 'Wagonmaster',
-  description: 'Open tools for Azure migrations, starting with a full data export of an Azure Migrate project.',
+  description: 'Open tools for Azure migrations, starting with a full data export of an Azure Catalyst project.',
   lang: 'en-US',
   cleanUrls: true,
   lastUpdated: true,

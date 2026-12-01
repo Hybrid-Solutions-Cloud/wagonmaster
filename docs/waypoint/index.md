@@ -14,7 +14,7 @@ Both demos are built from fictional data every time the site is published.
 | <a href="/wagonmaster/waypoint-demo-azure-local/index.html" target="_blank" rel="noopener"><strong>Migrating to Azure Local</strong></a> | 180 VMware VMs moving to an Azure Local instance, with readiness, a cluster sizing estimate and replication progress |
 
 ::: warning Preview, built on sample data
-Waypoint was built against sample data that follows Microsoft's published API schemas. It has not yet been run on an export from a real Azure Migrate project. The Data quality tab shows how well it could read each field, so any mismatch with real data is visible and quick to fix.
+Waypoint was built against sample data that follows Microsoft's published API schemas. It has not yet been run on an export from a real Azure Catalyst (formerly Azure Migrate) project. The Data quality tab shows how well it could read each field, so any mismatch with real data is visible and quick to fix.
 :::
 
 ## What it shows
@@ -39,9 +39,9 @@ Every table can be searched, sorted, filtered and downloaded as CSV. The report 
 
 ## Migrations to Azure Local
 
-Waypoint works for projects that migrate VMware or Hyper-V VMs to Azure Local with Azure Migrate. It detects the target from the replication items in the export and adjusts the overview and migration views to match.
+Waypoint works for projects that migrate VMware or Hyper-V VMs to Azure Local with Azure Catalyst. It detects the target from the replication items in the export and adjusts the overview and migration views to match.
 
-Azure Migrate has no assessment type for Azure Local. Waypoint fills that gap from the discovery data, and labels the results as its own estimate:
+Azure Catalyst has no assessment type for Azure Local. Waypoint fills that gap from the discovery data, and labels the results as its own estimate:
 
 - **Readiness.** Each server is checked against Microsoft's published requirements. Servers that are not on VMware or Hyper-V are marked not supported. Windows Server 2008 R2 is marked ready with conditions, because it needs SP1 and update KB3138612 first. Linux servers get a reminder to confirm Hyper-V drivers are in the boot image.
 - **Checks to do by hand.** BitLocker, encrypted disks and shared disks block migration, and discovery data cannot show them. The tab lists them so they are not forgotten.

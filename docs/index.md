@@ -2,11 +2,11 @@
 layout: home
 title: Wagonmaster
 titleTemplate: false
-description: Open tools for Azure migrations, starting with a full data export of an Azure Migrate project.
+description: Open tools for Azure migrations, starting with a full data export of an Azure Catalyst project.
 hero:
   name: Wagonmaster
   text: Tools for the trail to Azure
-  tagline: Open source tools for planning and running Azure migrations. Works with any Azure Migrate project, whatever the source platform.
+  tagline: Open source tools for planning and running Azure migrations. Works with any Azure Catalyst (formerly Azure Migrate) project, whatever the source platform.
   image:
     src: /assets/images/wagonmaster-banner.svg
     alt: A covered wagon heading toward the cloud
@@ -25,7 +25,7 @@ hero:
       link: https://github.com/Hybrid-Solutions-Cloud/wagonmaster
 features:
   - title: Manifest
-    details: Export everything an Azure Migrate project knows to CSV and JSON. Discovery, assessments, business cases and migration status, in one read only run.
+    details: Export everything an Azure Catalyst project knows to CSV and JSON. Discovery, assessments, business cases and migration status, in one read only run.
     link: /manifest/
     linkText: Explore Manifest
   - title: Least privilege by design

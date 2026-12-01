@@ -4,7 +4,7 @@ Wagonmaster starts with one tool and grows from the data it produces.
 
 | Tool | Purpose | Status |
 | --- | --- | --- |
-| [Manifest](/manifest/) | Export all Azure Migrate project data to CSV and JSON | Available, early release |
+| [Manifest](/manifest/) | Export all Azure Catalyst (formerly Azure Migrate) project data to CSV and JSON | Available, early release |
 | [Waypoint](/waypoint/) | One file HTML dashboard for discovery, readiness, cost, Azure Local sizing and migration progress, built from a Manifest export | Preview, built on sample data |
 | Muster | Move group and wave planning from inventory and dependency data | Planned |
 
