@@ -29,6 +29,7 @@ All notable changes to this repository are recorded here. Each tool is versioned
 
 ### Unreleased
 
+- `-Include` and `-Exclude` choose which areas to export: Discovery, Software, Assessments, BusinessCase, Waves, Migration and ResourceGraph. Also settable as `include_areas` and `exclude_areas` in the config file or `WAGONMASTER_INCLUDE_AREAS` and `WAGONMASTER_EXCLUDE_AREAS`. The older `-IncludeSoftwareInventory`, `-SkipMigrationStatus` and `-SkipResourceGraph` switches still work. `-DryRun` shows the areas, `_Manifest.json` records them, and areas not exported show as Skipped in `_Summary.csv` (#47).
 - HTTP 403 is reported as a new `AccessDenied` status, separate from Error, with the permission Azure named. Later calls for a denied dataset are skipped (one AKS child type was refused 81 times in a live run), the end of the run lists every missing permission once, and the account name and object ID are removed from Azure's error text. `_Summary.csv` gains `Skipped` and `MissingPermissions` columns; `_CallLog.csv` gains `Action` (#52).
 - Data Replication vault calls (migration status for moves to Azure Local) use `2024-09-01`. Azure no longer accepts `2021-02-16-preview`, and the first live runs got no data from those vaults (#54).
 - A call rejected for an unsupported API version is recorded as Error with a message saying to update `$ApiVersions`, instead of NotAvailable, which hid it (#54).

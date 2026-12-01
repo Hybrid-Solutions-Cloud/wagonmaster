@@ -858,6 +858,102 @@ Describe 'Access denied reporting' {
     }
 }
 
+Describe 'Choosing export areas' {
+    BeforeEach {
+        $script:datasets = [ordered]@{}
+        $script:manifest = [System.Collections.Generic.List[object]]::new()
+        $script:deniedDatasets = [ordered]@{}
+        $script:config = @{}
+    }
+    AfterEach {
+        $env:WAGONMASTER_INCLUDE_AREAS = $null
+        $script:config = @{}
+    }
+
+    It 'exports every area except Software by default' {
+        $areas = Resolve-HCSExportArea
+        $areas | Should -Be @('Discovery', 'Assessments', 'BusinessCase', 'Waves', 'Migration', 'ResourceGraph')
+    }
+
+    It 'limits the run to the included areas, in export order and any case' {
+        $areas = Resolve-HCSExportArea -Include 'resourcegraph', 'Discovery'
+        $areas | Should -Be @('Discovery', 'ResourceGraph')
+    }
+
+    It 'removes excluded areas' {
+        $areas = Resolve-HCSExportArea -Exclude 'Assessments', 'Waves'
+        $areas | Should -Be @('Discovery', 'BusinessCase', 'Migration', 'ResourceGraph')
+    }
+
+    It 'keeps the older switches working' {
+        $areas = Resolve-HCSExportArea -IncludeSoftwareInventory -SkipMigrationStatus -SkipResourceGraph
+        $areas | Should -Be @('Discovery', 'Software', 'Assessments', 'BusinessCase', 'Waves')
+    }
+
+    It 'adds Discovery when Software is chosen on its own' {
+        $areas = Resolve-HCSExportArea -Include 'Software'
+        $areas | Should -Be @('Discovery', 'Software')
+    }
+
+    It 'refuses Software when Discovery is excluded' {
+        { Resolve-HCSExportArea -IncludeSoftwareInventory -Exclude 'Discovery' } | Should -Throw '*Software needs Discovery*'
+    }
+
+    It 'refuses an area that is both included and excluded' {
+        { Resolve-HCSExportArea -Include 'Waves', 'Discovery' -Exclude 'Waves' } | Should -Throw "*'Waves' is both included and excluded*"
+    }
+
+    It 'refuses an unknown area and lists the valid ones' {
+        { Resolve-HCSExportArea -Include 'Everything' } | Should -Throw "*Unknown export area 'Everything'*Valid areas: Discovery*"
+    }
+
+    It 'refuses a choice that leaves nothing to export' {
+        { Resolve-HCSExportArea -Include 'Waves' -SkipMigrationStatus -Exclude 'Discovery' } | Should -Not -Throw
+        { Resolve-HCSExportArea -Include 'Migration' -SkipMigrationStatus } | Should -Throw '*No export areas left*'
+    }
+
+    It 'reads list settings from the parameter, then config, then environment' {
+        $script:config = @{ include_areas = @('Waves', 'Migration') }
+        $env:WAGONMASTER_INCLUDE_AREAS = 'Discovery, Assessments'
+        $list = Get-HCSListSetting -ParameterValue @('ResourceGraph') -ConfigKey 'include_areas' -EnvVarName 'WAGONMASTER_INCLUDE_AREAS'
+        $list | Should -Be @('ResourceGraph')
+        $list = Get-HCSListSetting -ParameterValue @() -ConfigKey 'include_areas' -EnvVarName 'WAGONMASTER_INCLUDE_AREAS'
+        $list | Should -Be @('Waves', 'Migration')
+        $script:config = @{ include_areas = 'Waves,Migration' }
+        $list = Get-HCSListSetting -ConfigKey 'include_areas' -EnvVarName 'WAGONMASTER_INCLUDE_AREAS'
+        $list | Should -Be @('Waves', 'Migration')
+        $script:config = @{ include_areas = @() }
+        $list = Get-HCSListSetting -ConfigKey 'include_areas' -EnvVarName 'WAGONMASTER_INCLUDE_AREAS'
+        $list | Should -Be @('Discovery', 'Assessments')
+        $env:WAGONMASTER_INCLUDE_AREAS = $null
+        $list = Get-HCSListSetting -ConfigKey 'include_areas' -EnvVarName 'WAGONMASTER_INCLUDE_AREAS'
+        $list.Count | Should -Be 0
+    }
+
+    It 'records areas not chosen as Skipped in the summary' {
+        Add-HCSSkippedArea -Areas @('Discovery', 'Assessments', 'BusinessCase', 'Waves', 'Migration')
+        $rows = @(ConvertTo-HCSSummary -CallLog @($script:manifest))
+        @($rows.Dataset) | Should -Be @('Area: ResourceGraph', 'Area: Software')
+        @($rows.Status | Select-Object -Unique) | Should -Be @('Skipped')
+        $rows[0].Calls | Should -Be 0
+    }
+
+    It 'runs only business cases when Assessments is not chosen' {
+        $apId = "/subscriptions/$($script:sub)/resourceGroups/rg/providers/Microsoft.Migrate/assessmentProjects/ap1"
+        Mock Invoke-AzRestMethod { New-ArmResponse -Body @{ value = @() } }
+        Export-HCSAssessmentData -ResourceIds @($apId) -Project 'p' -Areas @('BusinessCase')
+        @($script:manifest.Dataset) | Should -Be @('BusinessCase')
+    }
+
+    It 'skips business cases when only Assessments is chosen' {
+        $apId = "/subscriptions/$($script:sub)/resourceGroups/rg/providers/Microsoft.Migrate/assessmentProjects/ap1"
+        Mock Invoke-AzRestMethod { New-ArmResponse -Body @{ value = @() } }
+        Export-HCSAssessmentData -ResourceIds @($apId) -Project 'p' -Areas @('Assessments')
+        @($script:manifest.Dataset) | Should -Contain 'Assessment_Groups'
+        @($script:manifest.Dataset) | Should -Not -Contain 'BusinessCase'
+    }
+}
+
 Describe 'API versions' {
     It 'uses a Data Replication version Azure still supports' {
         $ApiVersions.DataReplication | Should -Be '2024-09-01'
