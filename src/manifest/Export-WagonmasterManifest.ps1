@@ -190,6 +190,8 @@ $ProgressPreference = 'SilentlyContinue'
 # === Settings ===
 
 # API versions per resource provider. Adjust here if Microsoft retires a version.
+# Every path the script calls was checked against Microsoft Learn on 2026-11-30 at these
+# versions. Newer stable versions exist for some; see docs/manifest/api-reference.md.
 $ApiVersions = @{
     MigrateProject   = '2018-09-01-preview'
     OffAzure         = '2023-06-06'

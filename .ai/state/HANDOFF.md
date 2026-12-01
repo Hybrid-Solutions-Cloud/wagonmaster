@@ -13,16 +13,17 @@ Last updated: 2026-11-30
 - 2026-11-30: static validation review done. `Get-Help -Full` renders for both scripts (a blank line was missing after `#Requires`). Only `PSAvoidUsingWriteHost` is still excluded in `PSScriptAnalyzerSettings.psd1`; the rest were fixed or scoped in the script. Waypoint `ConvertTo-HCSEmbeddedJson` was a no-op for U+2028 and U+2029 and is fixed. Changes are under Unreleased in `CHANGELOG.md`; versions not bumped yet.
 - 2026-11-30: all open work is tracked as GitHub issues with types, labels and milestones. Epic #9 (Live validation) groups the testing work; #12 and #13 track the next releases; roadmap features are #14 to #20.
 - 2026-11-30: Manifest unit tests (#2) in `tests/manifest/Helpers.Tests.ps1`, 59 tests with every Az cmdlet mocked. The script returns before its main block when dot-sourced, which is how the tests load it. Locally: 76 Pester tests, 9 template tests and the analyzer all pass.
+- 2026-11-30: API paths verified (#3). Every path exists on Microsoft Learn at the version in use; no script path changed. #4 closed: Data Replication `jobs` is correct. Newer stable versions are recorded in `docs/manifest/api-reference.md` and tracked in #24 (after the live run). Undocumented datasets the script could add: #25. No dependency export API exists yet (#15). Word downloads were NOT regenerated: this machine has no pandoc or python3, so `docs/public/downloads/*.docx` lag the Markdown until someone runs `bash tools/Build-WordDocs.sh`.
 
 ## Open work, in order
 
 GitHub issues are the source of truth. This list mirrors them.
 
-1. #3 and #4: verify unconfirmed API paths against Microsoft Learn: web app assessments and business cases at `2023-04-01-preview`, Data Replication `jobs` at `2021-02-16-preview` (may be `workflows`), `migrateProjects/solutions` at `2018-09-01-preview`, SQL and web app child paths under `MasterSites`. Check whether a documented API now exists for agentless dependency export (#15). Update the script and `docs/manifest/api-reference.md` together.
-2. #5: live test, only after the owner names a subscription, resource group and project: `-DryRun`, then a full run. Review `_Summary.csv` and `_CallLog.csv`.
-3. #6: test the optional custom role in `docs/manifest/security.md` against a real run.
-4. #7 and #8: after the first real export, build a Waypoint report from it and check the Data quality tab. Add any missing paths to `MAP` in `src/waypoint/template/waypoint.html` and update the sample generator to match reality.
-5. Regenerate Word downloads after any doc change: `bash tools/Build-WordDocs.sh`.
+1. #5: live test, only after the owner names a subscription, resource group and project: `-DryRun`, then a full run. Review `_Summary.csv` and `_CallLog.csv`.
+2. #6: test the optional custom role in `docs/manifest/security.md` against a real run.
+3. #7 and #8: after the first real export, build a Waypoint report from it and check the Data quality tab. Add any missing paths to `MAP` in `src/waypoint/template/waypoint.html` and update the sample generator to match reality.
+4. #24: move to stable API versions, comparing against the live run baseline.
+5. Regenerate Word downloads after any doc change: `bash tools/Build-WordDocs.sh` (needs pandoc and python3 with python-docx). Overdue for the api-reference and usage pages.
 
 ## Decisions already made
 

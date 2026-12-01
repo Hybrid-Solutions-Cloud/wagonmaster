@@ -1,6 +1,6 @@
 # API reference
 
-Script version 1.2.1. Last updated 2026-11-12. [Download this page as a Word document](/downloads/wagonmaster-manifest-api-reference.docx){target="_self"}.
+Script version 1.2.1. Last updated 2026-11-30. [Download this page as a Word document](/downloads/wagonmaster-manifest-api-reference.docx){target="_self"}.
 
 ## How the script calls Azure
 
@@ -32,16 +32,16 @@ Path shorthand used in this doc:
 
 All versions are set in one place, the `$ApiVersions` block near the top of the script. Change them there if Microsoft retires a version.
 
-| Key in `$ApiVersions` | Version | Resource provider | Used for |
-| --- | --- | --- | --- |
-| `MigrateProject` | `2018-09-01-preview` | `Microsoft.Migrate/migrateProjects` | Project and solutions |
-| `OffAzure` | `2023-06-06` | `Microsoft.OffAzure` | All discovery data |
-| `Assessment` | `2023-03-15` | `Microsoft.Migrate/assessmentProjects` | Groups, Azure VM, AVS and SQL assessments |
-| `AssessmentPreview` | `2023-04-01-preview` | `Microsoft.Migrate/assessmentProjects` | Web app assessments and business cases |
-| `RecoveryServices` | `2024-04-01` | `Microsoft.RecoveryServices/vaults` | Replication and migration items |
-| `DataReplication` | `2021-02-16-preview` | `Microsoft.DataReplication/replicationVaults` | Replication items in the newer vault type |
+| Key in `$ApiVersions` | Version | Resource provider | Used for | Newer versions on Microsoft Learn |
+| --- | --- | --- | --- | --- |
+| `MigrateProject` | `2018-09-01-preview` | `Microsoft.Migrate/migrateProjects` | Project and solutions | `2023-01-01` |
+| `OffAzure` | `2023-06-06` | `Microsoft.OffAzure` | All discovery data | Preview only, up to `2024-12-01-preview` |
+| `Assessment` | `2023-03-15` | `Microsoft.Migrate/assessmentProjects` | Groups, Azure VM, AVS and SQL assessments | `2024-01-15` |
+| `AssessmentPreview` | `2023-04-01-preview` | `Microsoft.Migrate/assessmentProjects` | Web app assessments and business cases | `2024-01-15` for web app assessments; business cases are preview only, up to `2024-03-03-preview` |
+| `RecoveryServices` | `2024-04-01` | `Microsoft.RecoveryServices/vaults` | Replication and migration items | Many, up to `2026-07-01` |
+| `DataReplication` | `2021-02-16-preview` | `Microsoft.DataReplication/replicationVaults` | Replication items in the newer vault type | `2024-09-01` and `2026-05-01` |
 
-Three of the six are preview versions. Preview versions carry the highest risk of change, so check them first when a dataset starts to fail.
+Three of the six are preview versions. Preview versions carry the highest risk of change, so check them first when a dataset starts to fail. Every version in use was still listed on Microsoft Learn on 2026-11-30. Moving to the newer stable versions can change field names in the records, so it waits until a live run gives a baseline to compare against.
 
 ## Call sequence
 
@@ -162,7 +162,7 @@ These calls read replication and migration progress from vaults linked to the pr
 Notes:
 
 - The first three apply to Recovery Services vaults, which the classic Migration and modernization tool uses.
-- The last two apply to `Microsoft.DataReplication` vaults. The `jobs` path is not confirmed for this API version and may return NotAvailable.
+- The last two apply to `Microsoft.DataReplication` vaults. Both `protectedItems` and `jobs` are documented for `2021-02-16-preview`.
 - A project that has only been used for discovery and assessment has no vault. These datasets are then simply absent.
 
 ## Resource Graph query
@@ -202,19 +202,29 @@ The script uses seven Az cmdlets. All are read only except sign in and context s
 
 ## Verification status
 
-None of these calls has been run against a live project yet. A small number were checked against Microsoft Learn reference pages while the script was written. The rest follow the published shape of the APIs and need a first real run to confirm.
+Every path in this doc was checked against the Microsoft Learn resource type reference on 2026-11-30: each resource type exists at the API version the script uses. None of the calls has been run against a live project yet, so the shape of the records and the read permissions still need a first real run to confirm.
 
-| Status | Calls |
-| --- | --- |
-| Checked against Microsoft Learn reference | `Microsoft.OffAzure` VMware site machines at `2023-06-06`; machine `softwareInventories`; `assessmentProjects/machines` and `groups/sqlAssessments` at `2023-03-15`; the `MigrateResources` Resource Graph table |
-| Not yet checked | All other paths in this doc |
-| Most likely to need a change | Web app assessments, business cases, and the Data Replication `jobs` path |
+| Area | Resource types checked | Version |
+| --- | --- | --- |
+| Project | `migrateProjects/solutions` | `2018-09-01-preview` |
+| Discovery sites | `vmwareSites` with `vcenters` and `machines`; `hypervSites` with `hosts`, `clusters` and `machines`; `serverSites/machines`; `importSites/machines`; `masterSites`, whose `properties.sites` lists its child sites | `2023-06-06` |
+| Software inventory | `machines/softwareInventories` under VMware, Hyper-V and server sites | `2023-06-06` |
+| SQL discovery | `masterSites/sqlSites` with `sqlServers`, `sqlDatabases` and `sqlAvailabilityGroups` | `2023-06-06` |
+| Web app discovery | `masterSites/webAppSites` with `iisWebServers`, `iisWebApplications`, `tomcatWebServers` and `tomcatWebApplications` | `2023-06-06` |
+| Assessments | `assessmentProjects/machines`, `groups`, `assessments/assessedMachines`, `avsAssessments/avsAssessedMachines`, and `sqlAssessments` with `assessedSqlMachines`, `assessedSqlInstances`, `assessedSqlDatabases`, `recommendedAssessedEntities` and `summaries` | `2023-03-15` |
+| Web app assessments | `groups/webAppAssessments` with `assessedWebApps` and `summaries` | `2023-04-01-preview` |
+| Business cases | `businessCases` with `evaluatedMachines`, `evaluatedAvsMachines`, `evaluatedSqlEntities` and `evaluatedWebApps` | `2023-04-01-preview` |
+| Recovery Services | Vault level lists of `replicationMigrationItems`, `replicationProtectedItems` and `replicationJobs` | `2024-04-01` |
+| Data Replication | `replicationVaults/protectedItems` and `replicationVaults/jobs` | `2021-02-16-preview` |
+| Resource Graph | The `migrateresources` table | Not versioned |
+
+Datasets Microsoft documents that the script does not export yet: business case summaries (`overviewSummaries`, `iaasSummaries`, `paasSummaries`, `avsSummaries`) and web app assessment `webAppServicePlans`.
 
 How to confirm after the first run: open `_CallLog.csv`. Each row shows one path and its status. A path that returns NotAvailable on a project that clearly has that data is a path to correct.
 
 What the script does not call:
 
-- **Dependency data.** Not exported. Use the portal under Manage Dependencies, then Export dependencies.
+- **Dependency data.** Not exported. Microsoft documents agentless dependency export only in the portal: Manage Dependencies, then Export dependencies. There is no documented GET API for it as of 2026-11-30.
 - **Export or report generation actions.** These are POST operations and need more than Reader.
 - **Anything that writes.** No create, update, recalculate or delete operation is used.
 
@@ -237,3 +247,8 @@ $response.Content | ConvertFrom-Json | ConvertTo-Json -Depth 20
 - [Microsoft.Migrate assessmentProjects/machines reference](https://learn.microsoft.com/azure/templates/microsoft.migrate/2023-03-15/assessmentprojects/machines)
 - [Microsoft.Migrate sqlAssessments reference](https://learn.microsoft.com/azure/templates/microsoft.migrate/assessmentprojects/groups/sqlassessments)
 - [Resource Graph tables](https://learn.microsoft.com/azure/governance/resource-graph/concepts/query-language#resource-graph-tables)
+- [Microsoft.Migrate resource types and versions](https://learn.microsoft.com/azure/templates/microsoft.migrate/allversions)
+- [Microsoft.OffAzure resource types and versions](https://learn.microsoft.com/azure/templates/microsoft.offazure/allversions)
+- [Microsoft.DataReplication resource types and versions](https://learn.microsoft.com/azure/templates/microsoft.datareplication/allversions)
+- [Replication migration items list (vault level request path)](https://learn.microsoft.com/dotnet/api/azure.resourcemanager.recoveryservicessiterecovery.mocking.mockablerecoveryservicessiterecoveryresourcegroupresource.getsiterecoverymigrationitems)
+- [Agentless dependency analysis export](https://learn.microsoft.com/azure/migrate/how-to-create-group-machine-dependencies-agentless#export-dependency-data)
