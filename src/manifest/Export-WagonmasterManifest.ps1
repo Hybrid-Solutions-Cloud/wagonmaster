@@ -221,10 +221,11 @@ $ProgressPreference = 'SilentlyContinue'
 # Every path the script calls was checked against Microsoft Learn on 2026-11-30 at these
 # versions. Newer stable versions exist for some; see docs/manifest/api-reference.md.
 $ApiVersions = @{
-    MigrateProject   = '2018-09-01-preview'
+    MigrateProject   = '2020-05-01'
     OffAzure         = '2023-06-06'
-    Assessment       = '2023-03-15'
-    AssessmentPreview = '2023-04-01-preview'
+    Assessment       = '2024-01-15'
+    WebAppAssessment = '2024-01-15'
+    BusinessCase     = '2023-04-01-preview'
     RecoveryServices = '2024-04-01'
     DataReplication  = '2024-09-01'
     ProjectAssessment = '2024-03-03-preview'
@@ -1282,7 +1283,8 @@ function Export-HCSAssessmentData {
         [string[]]$Areas = @('Assessments', 'BusinessCase')
     )
     $api = "api-version=$($ApiVersions.Assessment)"
-    $previewApi = "api-version=$($ApiVersions.AssessmentPreview)"
+    $webAppApi = "api-version=$($ApiVersions.WebAppAssessment)"
+    $businessCaseApi = "api-version=$($ApiVersions.BusinessCase)"
     $doAssessments = $Areas -contains 'Assessments'
     $doBusinessCases = $Areas -contains 'BusinessCase'
 
@@ -1336,13 +1338,13 @@ function Export-HCSAssessmentData {
             }
 
             # Web app assessments (preview API)
-            foreach ($assessment in (Add-HCSDataset -DatasetName 'Assessment_WebApp' -Path "$groupId/webAppAssessments?$previewApi" -Context $groupContext)) {
+            foreach ($assessment in (Add-HCSDataset -DatasetName 'Assessment_WebApp' -Path "$groupId/webAppAssessments?$webAppApi" -Context $groupContext)) {
                 $assessmentId = [string](Get-HCSPropertyValue -InputObject $assessment -Name 'id')
                 if (-not $assessmentId) { continue }
                 $ctx = [ordered]@{ Project = $Project; AssessmentProject = $assessmentProjectName; Group = $groupName; Assessment = (Get-HCSResourceName $assessmentId) }
-                [void](Add-HCSDataset -DatasetName 'Assessment_WebApp_AssessedWebApps' -Path "$assessmentId/assessedWebApps?$previewApi" -Context $ctx)
-                [void](Add-HCSDataset -DatasetName 'Assessment_WebApp_Summaries' -Path "$assessmentId/summaries?$previewApi" -Context $ctx)
-                [void](Add-HCSDataset -DatasetName 'Assessment_WebApp_ServicePlans' -Path "$assessmentId/webAppServicePlans?$previewApi" -Context $ctx)
+                [void](Add-HCSDataset -DatasetName 'Assessment_WebApp_AssessedWebApps' -Path "$assessmentId/assessedWebApps?$webAppApi" -Context $ctx)
+                [void](Add-HCSDataset -DatasetName 'Assessment_WebApp_Summaries' -Path "$assessmentId/summaries?$webAppApi" -Context $ctx)
+                [void](Add-HCSDataset -DatasetName 'Assessment_WebApp_ServicePlans' -Path "$assessmentId/webAppServicePlans?$webAppApi" -Context $ctx)
             }
         }
 
@@ -1350,21 +1352,21 @@ function Export-HCSAssessmentData {
         if (-not $doBusinessCases) { continue }
 
         # Business cases (preview API)
-        $businessCases = Add-HCSDataset -DatasetName 'BusinessCase' -Path "$assessmentProjectId/businessCases?$previewApi" -Context $context
+        $businessCases = Add-HCSDataset -DatasetName 'BusinessCase' -Path "$assessmentProjectId/businessCases?$businessCaseApi" -Context $context
         if ($businessCases.Count -gt 0) { Write-HCSLog "Business cases: $($businessCases.Count) found." 'INFO' }
         foreach ($businessCase in $businessCases) {
             $businessCaseId = [string](Get-HCSPropertyValue -InputObject $businessCase -Name 'id')
             if (-not $businessCaseId) { continue }
             $ctx = [ordered]@{ Project = $Project; AssessmentProject = $assessmentProjectName; BusinessCase = (Get-HCSResourceName $businessCaseId) }
-            [void](Add-HCSDataset -DatasetName 'BusinessCase_EvaluatedMachines' -Path "$businessCaseId/evaluatedMachines?$previewApi" -Context $ctx)
-            [void](Add-HCSDataset -DatasetName 'BusinessCase_EvaluatedAvsMachines' -Path "$businessCaseId/evaluatedAvsMachines?$previewApi" -Context $ctx)
-            [void](Add-HCSDataset -DatasetName 'BusinessCase_EvaluatedSqlEntities' -Path "$businessCaseId/evaluatedSqlEntities?$previewApi" -Context $ctx)
-            [void](Add-HCSDataset -DatasetName 'BusinessCase_EvaluatedWebApps' -Path "$businessCaseId/evaluatedWebApps?$previewApi" -Context $ctx)
+            [void](Add-HCSDataset -DatasetName 'BusinessCase_EvaluatedMachines' -Path "$businessCaseId/evaluatedMachines?$businessCaseApi" -Context $ctx)
+            [void](Add-HCSDataset -DatasetName 'BusinessCase_EvaluatedAvsMachines' -Path "$businessCaseId/evaluatedAvsMachines?$businessCaseApi" -Context $ctx)
+            [void](Add-HCSDataset -DatasetName 'BusinessCase_EvaluatedSqlEntities' -Path "$businessCaseId/evaluatedSqlEntities?$businessCaseApi" -Context $ctx)
+            [void](Add-HCSDataset -DatasetName 'BusinessCase_EvaluatedWebApps' -Path "$businessCaseId/evaluatedWebApps?$businessCaseApi" -Context $ctx)
             # Summaries hold the totals shown on the business case overview in the portal.
-            [void](Add-HCSDataset -DatasetName 'BusinessCase_OverviewSummaries' -Path "$businessCaseId/overviewSummaries?$previewApi" -Context $ctx)
-            [void](Add-HCSDataset -DatasetName 'BusinessCase_IaasSummaries' -Path "$businessCaseId/iaasSummaries?$previewApi" -Context $ctx)
-            [void](Add-HCSDataset -DatasetName 'BusinessCase_PaasSummaries' -Path "$businessCaseId/paasSummaries?$previewApi" -Context $ctx)
-            [void](Add-HCSDataset -DatasetName 'BusinessCase_AvsSummaries' -Path "$businessCaseId/avsSummaries?$previewApi" -Context $ctx)
+            [void](Add-HCSDataset -DatasetName 'BusinessCase_OverviewSummaries' -Path "$businessCaseId/overviewSummaries?$businessCaseApi" -Context $ctx)
+            [void](Add-HCSDataset -DatasetName 'BusinessCase_IaasSummaries' -Path "$businessCaseId/iaasSummaries?$businessCaseApi" -Context $ctx)
+            [void](Add-HCSDataset -DatasetName 'BusinessCase_PaasSummaries' -Path "$businessCaseId/paasSummaries?$businessCaseApi" -Context $ctx)
+            [void](Add-HCSDataset -DatasetName 'BusinessCase_AvsSummaries' -Path "$businessCaseId/avsSummaries?$businessCaseApi" -Context $ctx)
         }
     }
 }

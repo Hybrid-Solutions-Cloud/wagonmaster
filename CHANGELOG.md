@@ -6,6 +6,7 @@ All notable changes to this repository are recorded here. Each tool is versioned
 
 ### Unreleased
 
+- Stable API versions (#24): `MigrateProject` moves to `2020-05-01` and `Assessment` to `2024-01-15`, and web app assessments get their own `WebAppAssessment` key at `2024-01-15`. Business cases keep their preview version under a new `BusinessCase` key, since no stable version exists; the shared `AssessmentPreview` key is gone. Checked against a live project: no field was removed, the project gains six fields. Microsoft Learn lists `2023-01-01` for Migrate projects, but Azure rejects it.
 - Fix from review of #61: the project search keeps `id` in its query, which Resource Graph needs to return a paging token. Without it, an identity that can read more than one page of projects got a silently shortened list.
 - Finding the project: one Resource Graph query lists every Azure Catalyst project the identity can read, across all its subscriptions, in a single picker with subscription, resource group and region. No separate subscription step; a single visible project is used without asking; values already given narrow the list; an interactive account in several tenants picks the tenant first. If the search fails, the old subscription then project picker is used. New `-ListProjects` prints the projects (and writes `projects-<time>.csv` when an output folder is set) and stops, for every sign in method (#46).
 - Report text says Azure Catalyst, the new name for Azure Migrate.

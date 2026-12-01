@@ -563,10 +563,11 @@ Describe 'Export-HCSAssessmentData business cases and web app service plans' {
 
         Export-HCSAssessmentData -ResourceIds @($script:apId) -Project 'p'
 
-        $preview = $ApiVersions.AssessmentPreview
-        foreach ($expected in "$webId/webAppServicePlans?api-version=$preview",
-            "$bcId/overviewSummaries?api-version=$preview", "$bcId/iaasSummaries?api-version=$preview",
-            "$bcId/paasSummaries?api-version=$preview", "$bcId/avsSummaries?api-version=$preview") {
+        $webApp = $ApiVersions.WebAppAssessment
+        $bc = $ApiVersions.BusinessCase
+        foreach ($expected in "$webId/webAppServicePlans?api-version=$webApp",
+            "$bcId/overviewSummaries?api-version=$bc", "$bcId/iaasSummaries?api-version=$bc",
+            "$bcId/paasSummaries?api-version=$bc", "$bcId/avsSummaries?api-version=$bc") {
             $script:paths | Should -Contain $expected
         }
         foreach ($name in 'Assessment_WebApp_ServicePlans', 'BusinessCase_OverviewSummaries', 'BusinessCase_IaasSummaries',
@@ -1137,6 +1138,15 @@ Describe 'Finding projects across subscriptions' {
 Describe 'API versions' {
     It 'uses a Data Replication version Azure still supports' {
         $ApiVersions.DataReplication | Should -Be '2024-09-01'
+    }
+
+    It 'uses the stable versions checked against a live project in #24' {
+        # 2023-01-01 is in Microsoft's specs for migrateProjects but Azure rejects it; 2020-05-01 is the newest it accepts.
+        $ApiVersions.MigrateProject | Should -Be '2020-05-01'
+        $ApiVersions.Assessment | Should -Be '2024-01-15'
+        $ApiVersions.WebAppAssessment | Should -Be '2024-01-15'
+        $ApiVersions.BusinessCase | Should -BeLike '*-preview'
+        $ApiVersions.Contains('AssessmentPreview') | Should -BeFalse
     }
 }
 
