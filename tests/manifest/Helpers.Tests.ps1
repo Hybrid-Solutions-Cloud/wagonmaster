@@ -1026,6 +1026,15 @@ Describe 'Dry run plan and start up output' {
         ($plan | Where-Object Name -eq 'or1').Handling | Should -Be 'Resource Graph only'
     }
 
+    It 'claims Resource Graph coverage only inside the queried resource group' {
+        $outside = "/subscriptions/$($script:sub)/resourceGroups/other-rg/providers/Microsoft.RecoveryServices/vaults/far"
+        $outsideSite = "/subscriptions/$($script:sub)/resourceGroups/other-rg/providers/Microsoft.ApplicationMigration/oracleSites/far-or"
+        $plan = @(Get-HCSExportPlan -ResourceIds (@($script:planIds) + $outside + $outsideSite) -Areas @('Discovery', 'ResourceGraph') -Subscription $script:sub -ResourceGroup 'RG')
+        ($plan | Where-Object Name -eq 'v1').Handling | Should -Be 'Resource Graph only: its own area is not selected'
+        ($plan | Where-Object Name -eq 'far').Handling | Should -Be 'Not exported: area not selected'
+        ($plan | Where-Object Name -eq 'far-or').Handling | Should -BeLike 'Not exported: no direct calls, and outside the resource group*'
+    }
+
     It 'counts the sites a master site adds' {
         $ms = "$($script:rgPath)/Microsoft.OffAzure/MasterSites/ms1"
         $solutions = @([pscustomobject]@{ properties = @{ details = @{ extendedDetails = @{ site = $ms } } } })

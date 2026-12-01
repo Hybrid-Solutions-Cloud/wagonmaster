@@ -1079,7 +1079,14 @@ function Get-HCSExportPlan {
         sites list (application sites, discovery hubs, dependency maps) have no direct calls;
         their records come only through Resource Graph.
     #>
-    param([Parameter(Mandatory)][AllowEmptyCollection()][string[]]$ResourceIds, [string[]]$Areas = @())
+    param(
+        [Parameter(Mandatory)][AllowEmptyCollection()][string[]]$ResourceIds,
+        [string[]]$Areas = @(),
+        [string]$Subscription = '',
+        [string]$ResourceGroup = ''
+    )
+    # The Resource Graph query covers only the project's subscription and resource group.
+    $graphScope = if ($Subscription -and $ResourceGroup) { "/subscriptions/$Subscription/resourceGroups/$ResourceGroup/" } else { '' }
     $direct = @(
         @{ Pattern = '/providers/Microsoft\.OffAzure/(VMwareSites|HyperVSites|ServerSites|ImportSites|MasterSites)/'; Stage = 'Discovery'; Needs = @('Discovery') }
         @{ Pattern = '/providers/Microsoft\.Migrate/assessmentProjects/'; Stage = 'Assessments and business cases'; Needs = @('Assessments', 'BusinessCase') }
@@ -1088,16 +1095,19 @@ function Get-HCSExportPlan {
     foreach ($id in $ResourceIds | Sort-Object) {
         $type = if ($id -match '(?i)/providers/([^/]+/[^/]+)/') { $Matches[1] } else { 'unknown' }
         $rule = $direct | Where-Object { $id -match "(?i)$($_.Pattern)" } | Select-Object -First 1
-        # Resource Graph returns every Azure Catalyst record in the resource group, whatever
-        # areas are chosen, so it covers any resource its direct stage does not.
+        # Resource Graph returns every Azure Catalyst record in the project's resource group,
+        # whatever areas are chosen, so it covers any resource there that its direct stage does not.
+        $inGraph = ($Areas -contains 'ResourceGraph') -and (-not $graphScope -or $id.StartsWith($graphScope, [System.StringComparison]::OrdinalIgnoreCase))
         $handling = if ($rule -and @($rule.Needs | Where-Object { $Areas -contains $_ }).Count -gt 0) {
             "Exported directly: $($rule.Stage)"
-        } elseif ($rule -and $Areas -contains 'ResourceGraph') {
+        } elseif ($rule -and $inGraph) {
             'Resource Graph only: its own area is not selected'
         } elseif ($rule) {
             'Not exported: area not selected'
-        } elseif ($Areas -contains 'ResourceGraph') {
+        } elseif ($inGraph) {
             'Resource Graph only'
+        } elseif ($Areas -contains 'ResourceGraph') {
+            'Not exported: no direct calls, and outside the resource group Resource Graph queries'
         } else {
             'Not exported: no direct calls, and ResourceGraph is not selected'
         }
@@ -1589,7 +1599,7 @@ if ($DryRun) {
     Write-Host ''
     Write-Host "DRY RUN: areas that would be exported: $($areas -join ', ')" -ForegroundColor Yellow
     Write-Host "DRY RUN: $(@($linkedIds).Count) resources linked to the project:" -ForegroundColor Yellow
-    foreach ($group in (Get-HCSExportPlan -ResourceIds @($linkedIds) -Areas $areas | Group-Object Handling | Sort-Object Name)) {
+    foreach ($group in (Get-HCSExportPlan -ResourceIds @($linkedIds) -Areas $areas -Subscription $subscriptionIdValue -ResourceGroup $resourceGroupValue | Group-Object Handling | Sort-Object Name)) {
         Write-Host "  $($group.Name) ($($group.Count))" -ForegroundColor Yellow
         foreach ($item in $group.Group) { Write-Host "    $($item.Type)  $($item.Name)" -ForegroundColor Yellow }
     }
