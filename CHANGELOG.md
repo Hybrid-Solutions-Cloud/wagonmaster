@@ -30,6 +30,8 @@ All notable changes to this repository are recorded here. Each tool is versioned
 
 - `Get-Help -Full` now shows the script's help. A blank line was missing after `#Requires`, so PowerShell ignored the whole help block. A new test checks that help renders.
 - Analyzer review: only `PSAvoidUsingWriteHost` is still excluded repo wide. Helpers renamed to `Write-HCSLog`, `Add-HCSDatasetRecord` and `Get-HCSLinkedResourceId`; the unused `ProjectId` parameter of `Get-HCSLinkedResourceId` was removed; the script scope read of `IncludeSoftwareInventory` has a scoped suppression.
+- Dot-sourcing the script now loads its functions without running the export, so tests can call them. Running the script is unchanged.
+- Unit tests in `tests/manifest/Helpers.Tests.ps1` for setting precedence, record flattening, CSV export (prefix collision, truncation, formula guard, byte order mark), ARM paging, retry and NotAvailable handling, linked resource discovery and the interactive host check. Every Az cmdlet is mocked.
 
 ### 1.2.1 (2026-11-12)
 

@@ -11,7 +11,6 @@ Wagonmaster starts with one tool and grows from the data it produces.
 ## Next for Manifest
 
 - Run against live projects and confirm every API path
-- Pester tests for the helper functions, with Azure calls mocked
 - Validate the optional custom role
 - Add dependency data if Microsoft publishes a supported API for it
 - Publish to the PowerShell Gallery

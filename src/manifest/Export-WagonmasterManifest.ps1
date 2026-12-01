@@ -918,6 +918,10 @@ function Export-HCSResourceGraphData {
     Write-HCSLog "Resource Graph: $($all.Count) records across $(@($byType).Count) types." 'PASS'
 }
 
+# Dot-sourcing loads the functions and settings without running the export. The unit tests
+# in tests/manifest use this; running the script normally is unaffected.
+if ($MyInvocation.InvocationName -eq '.') { return }
+
 # === Main ===
 
 Write-HCSLog 'Azure Migrate project export' 'HEADER'
