@@ -4,6 +4,12 @@ All notable changes to this repository are recorded here. Each tool is versioned
 
 ## Wagonmaster Waypoint
 
+### Unreleased
+
+- `Get-Help -Full` now shows the script's help. A blank line was missing after `#Requires`, so PowerShell ignored the whole help block.
+- Fixed `ConvertTo-HCSEmbeddedJson`: it replaced U+2028 and U+2029 with the same characters instead of their JSON escapes. The script is now plain ASCII, which also clears the analyzer BOM warning.
+- New tests: help renders, and the script contains no non ASCII bytes.
+
 ### 0.2.0 (2026-11-12)
 
 - Azure Local tab: readiness per server from Microsoft's published migration requirements, checks to do by hand, and an adjustable cluster sizing estimate.
@@ -19,6 +25,11 @@ All notable changes to this repository are recorded here. Each tool is versioned
 - Fictional sample export under `samples/` with its generator, used by tests and the live demo.
 
 ## Wagonmaster Manifest
+
+### Unreleased
+
+- `Get-Help -Full` now shows the script's help. A blank line was missing after `#Requires`, so PowerShell ignored the whole help block. A new test checks that help renders.
+- Analyzer review: only `PSAvoidUsingWriteHost` is still excluded repo wide. Helpers renamed to `Write-HCSLog`, `Add-HCSDatasetRecord` and `Get-HCSLinkedResourceId`; the unused `ProjectId` parameter of `Get-HCSLinkedResourceId` was removed; the script scope read of `IncludeSoftwareInventory` has a scoped suppression.
 
 ### 1.2.1 (2026-11-12)
 

@@ -1,4 +1,5 @@
 #Requires -Version 7.0
+
 <#
 .SYNOPSIS
     Builds a single file HTML dashboard from a Wagonmaster Manifest export.
@@ -116,7 +117,7 @@ function Find-HCSLatestExport {
 function ConvertTo-HCSEmbeddedJson {
     # Makes JSON safe to place inside an HTML script element.
     param([Parameter(Mandatory)][string]$Json)
-    return $Json.Replace('</', '<\/').Replace([string][char]0x2028, ' ').Replace([string][char]0x2029, ' ')
+    return $Json.Replace('</', '<\/').Replace([string][char]0x2028, '\u2028').Replace([string][char]0x2029, '\u2029')
 }
 
 # === Main ===

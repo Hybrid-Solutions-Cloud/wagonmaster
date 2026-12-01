@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-11-12
+Last updated: 2026-11-30
 
 ## Where things stand
 
@@ -10,16 +10,16 @@ Last updated: 2026-11-12
 - The docs site is live at labs.hybridsolutions.cloud/wagonmaster/ through GitHub Pages, with two Waypoint demos built from the samples on every deploy.
 - The labs landing page (Hybrid-Solutions-Cloud.github.io) has a Wagonmaster card. Its text describes only Manifest and could be widened to mention Waypoint.
 - CI: `validate` runs Pester and PSScriptAnalyzer on Windows and the Waypoint template tests on Ubuntu. `deploy-docs` builds both demos with the real PowerShell script, then the site. Both were green at the last push.
+- 2026-11-30: static validation review done. `Get-Help -Full` renders for both scripts (a blank line was missing after `#Requires`). Only `PSAvoidUsingWriteHost` is still excluded in `PSScriptAnalyzerSettings.psd1`; the rest were fixed or scoped in the script. Waypoint `ConvertTo-HCSEmbeddedJson` was a no-op for U+2028 and U+2029 and is fixed. Changes are under Unreleased in `CHANGELOG.md`; versions not bumped yet. Locally: 17 Pester tests, 9 template tests and the analyzer all pass.
 
 ## Open work, in order
 
-1. Static validation is in CI (`validate` workflow: Pester static tests, then PSScriptAnalyzer). Still to do: confirm `Get-Help -Full` renders, and review the analyzer warnings excluded in `PSScriptAnalyzerSettings.psd1`.
-2. Pester 5 tests under `tests/manifest/` for the pure helpers, with Az cmdlets mocked: `Resolve-HCSSetting` precedence, `ConvertTo-HCSFlatRecord`, `Export-HCSDataset` (prefix collision, truncation, formula guard, byte order mark), `Get-HCSArmCollection` paging, `Invoke-HCSArmRequest` retry and NotAvailable handling, `Get-HCSLinkedResourceIds`, `Test-HCSInteractiveHost`. The script runs its main block when invoked, so make the functions testable without running main while keeping the single file entry point.
-3. Verify unconfirmed API paths against Microsoft Learn: web app assessments and business cases at `2023-04-01-preview`, Data Replication `jobs` at `2021-02-16-preview` (may be `workflows`), `migrateProjects/solutions` at `2018-09-01-preview`, SQL and web app child paths under `MasterSites`. Check whether a documented API now exists for agentless dependency export. Update the script and `docs/manifest/api-reference.md` together.
-4. Live test, only after the owner names a subscription, resource group and project: `-DryRun`, then a full run. Review `_Summary.csv` and `_CallLog.csv`.
-5. Test the optional custom role in `docs/manifest/security.md` against a real run.
-6. After the first real export, build a Waypoint report from it and check the Data quality tab. Add any missing paths to `MAP` in `src/waypoint/template/waypoint.html` and update the sample generator to match reality.
-7. Regenerate Word downloads after any doc change: `bash tools/Build-WordDocs.sh`.
+1. Pester 5 tests under `tests/manifest/` for the pure helpers, with Az cmdlets mocked: `Resolve-HCSSetting` precedence, `ConvertTo-HCSFlatRecord`, `Export-HCSDataset` (prefix collision, truncation, formula guard, byte order mark), `Get-HCSArmCollection` paging, `Invoke-HCSArmRequest` retry and NotAvailable handling, `Get-HCSLinkedResourceId`, `Test-HCSInteractiveHost`. The script runs its main block when invoked, so make the functions testable without running main while keeping the single file entry point.
+2. Verify unconfirmed API paths against Microsoft Learn: web app assessments and business cases at `2023-04-01-preview`, Data Replication `jobs` at `2021-02-16-preview` (may be `workflows`), `migrateProjects/solutions` at `2018-09-01-preview`, SQL and web app child paths under `MasterSites`. Check whether a documented API now exists for agentless dependency export. Update the script and `docs/manifest/api-reference.md` together.
+3. Live test, only after the owner names a subscription, resource group and project: `-DryRun`, then a full run. Review `_Summary.csv` and `_CallLog.csv`.
+4. Test the optional custom role in `docs/manifest/security.md` against a real run.
+5. After the first real export, build a Waypoint report from it and check the Data quality tab. Add any missing paths to `MAP` in `src/waypoint/template/waypoint.html` and update the sample generator to match reality.
+6. Regenerate Word downloads after any doc change: `bash tools/Build-WordDocs.sh`.
 
 ## Decisions already made
 

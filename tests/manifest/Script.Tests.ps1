@@ -38,6 +38,16 @@ Describe 'Export-WagonmasterManifest.ps1 static checks' {
         $script:source | Should -Not -Match "'[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}'"
     }
 
+    It 'has comment based help that Get-Help can read' {
+        # A #Requires line directly above <# makes PowerShell ignore the whole help block.
+        $help = Get-Help $script:scriptPath -Full
+        $help.Synopsis | Should -Match '^Exports '
+        $parameters = @($help.parameters.parameter)
+        $parameters.Count | Should -Be $script:ast.ParamBlock.Parameters.Count
+        $parameters | Where-Object { -not $_.description } | ForEach-Object name | Should -BeNullOrEmpty
+        @($help.examples.example).Count | Should -BeGreaterThan 0
+    }
+
     It 'exposes the documented parameters' {
         $names = $script:ast.ParamBlock.Parameters.Name.VariablePath.UserPath
         foreach ($expected in 'ConfigPath', 'AuthMethod', 'TenantId', 'SubscriptionId', 'ResourceGroupName', 'ProjectName',
