@@ -130,6 +130,11 @@
     Sign in, resolve the project and list the linked resources that would be exported,
     then stop without calling the data APIs or writing any files.
 
+.PARAMETER ListProjects
+    Sign in, list every Azure Catalyst project the identity can read across its subscriptions,
+    then stop. Writes projects-<time>.csv to the output folder when one is set. Works with
+    every sign in method, so automation can find the names to pass.
+
 .EXAMPLE
     .\Export-WagonmasterManifest.ps1
     Fully guided: prompts for sign-in method, then pick subscription and project from a list.
@@ -202,7 +207,8 @@ param(
     [switch]$SkipResourceGraph,
     [switch]$SkipMigrationStatus,
     [switch]$NonInteractive,
-    [switch]$DryRun
+    [switch]$DryRun,
+    [switch]$ListProjects
 )
 
 Set-StrictMode -Version Latest
@@ -463,6 +469,70 @@ function Resolve-HCSSetting {
     if ($ConfigKey)  { $hints += "config key '$ConfigKey'" }
     if ($EnvVarName) { $hints += "environment variable '$EnvVarName'" }
     throw "Missing required value '$Name'. Provide it with $($hints -join ', or ')."
+}
+
+function Find-HCSProject {
+    <#
+        Lists every Azure Catalyst project the signed in identity can read, across all its
+        subscriptions in the current tenant, with one paged Resource Graph query. Read only;
+        Reader on a project's resource group is enough for it to appear. Optional filters
+        narrow the list to values the user already gave.
+    #>
+    param([string]$Subscription = '', [string]$ResourceGroup = '', [string]$Project = '')
+    $query = @'
+resources
+| where type =~ 'microsoft.migrate/migrateprojects'
+| project name, resourceGroup, subscriptionId, location
+| join kind=leftouter (resourcecontainers | where type =~ 'microsoft.resources/subscriptions' | project subscriptionId, subscriptionName = name) on subscriptionId
+| project name, resourceGroup, subscriptionId, subscriptionName, location
+'@
+    $rows = [System.Collections.Generic.List[object]]::new()
+    $skipToken = $null
+    do {
+        $result = Invoke-HCSGraphPage -Query $query -SkipToken $skipToken
+        foreach ($row in @(if ($result.PSObject.Properties['Data']) { $result.Data } else { $result })) {
+            if ($null -ne $row) { $rows.Add($row) }
+        }
+        $skipToken = if ($result.PSObject.Properties['SkipToken']) { $result.SkipToken } else { $null }
+    } while ($skipToken)
+
+    $projects = foreach ($row in $rows) {
+        $subscriptionName = [string](Get-HCSPropertyValue -InputObject $row -Name 'subscriptionName')
+        [pscustomobject][ordered]@{
+            Name             = [string](Get-HCSPropertyValue -InputObject $row -Name 'name')
+            ResourceGroup    = [string](Get-HCSPropertyValue -InputObject $row -Name 'resourceGroup')
+            SubscriptionId   = [string](Get-HCSPropertyValue -InputObject $row -Name 'subscriptionId')
+            SubscriptionName = $subscriptionName
+            Location         = [string](Get-HCSPropertyValue -InputObject $row -Name 'location')
+        }
+    }
+    $projects = @($projects | Where-Object {
+            (-not $Subscription -or $_.SubscriptionId -eq $Subscription) -and
+            (-not $ResourceGroup -or $_.ResourceGroup -eq $ResourceGroup) -and
+            (-not $Project -or $_.Name -eq $Project)
+        } | Sort-Object Name, SubscriptionName, ResourceGroup)
+    return , $projects
+}
+
+function Select-HCSProject {
+    # Picks one project from Find-HCSProject results: the only one, the user's choice, or an
+    # error that says how to narrow the list when no one can be asked.
+    param([Parameter(Mandatory)][AllowEmptyCollection()][object[]]$Projects, [switch]$CanPrompt, [string]$Filter = '')
+    if ($Projects.Count -eq 0) {
+        throw "No Azure Catalyst project found$Filter. The identity needs Reader on the resource group that holds the project. Run with -ListProjects to see the projects it can read."
+    }
+    if ($Projects.Count -eq 1) {
+        Write-HCSLog "One Azure Catalyst project found: $($Projects[0].Name) (resource group: $($Projects[0].ResourceGroup))." 'PASS'
+        return $Projects[0]
+    }
+    if (-not $CanPrompt) {
+        throw "Found $($Projects.Count) Azure Catalyst projects$Filter. Set -ProjectName and -ResourceGroupName (and -SubscriptionId if names repeat), or run with -ListProjects to see them."
+    }
+    return Select-HCSFromList -Title 'Select the Azure Catalyst project:' -Items $Projects -Label {
+        param($p)
+        $subscriptionLabel = if ($p.SubscriptionName) { $p.SubscriptionName } else { $p.SubscriptionId }
+        "$($p.Name)  (subscription: $subscriptionLabel, resource group: $($p.ResourceGroup), region: $($p.Location))"
+    }
 }
 
 function Select-HCSFromList {
@@ -1386,12 +1456,14 @@ function Invoke-HCSGraphPage {
     # Reads one Resource Graph page. A BadRequest part way through a long query is retried
     # with smaller pages (1000, 500, 100), since a page of large records can exceed the
     # response size limit. Throttling and server errors are retried with a short wait.
-    param([Parameter(Mandatory)][string]$Query, [Parameter(Mandatory)][string]$Subscription, [string]$SkipToken)
+    # Without -Subscription the query covers every subscription the identity can see.
+    param([Parameter(Mandatory)][string]$Query, [string]$Subscription = '', [string]$SkipToken)
     $pageSizes = @(1000, 500, 100)
     $sizeIndex = 0
     $transientRetries = 0
     while ($true) {
-        $graphParams = @{ Query = $Query; Subscription = $Subscription; First = $pageSizes[$sizeIndex]; ErrorAction = 'Stop' }
+        $graphParams = @{ Query = $Query; First = $pageSizes[$sizeIndex]; ErrorAction = 'Stop' }
+        if ($Subscription) { $graphParams['Subscription'] = $Subscription }
         if ($SkipToken) { $graphParams['SkipToken'] = $SkipToken }
         try {
             return Search-AzGraph @graphParams
@@ -1537,6 +1609,62 @@ if ($subscriptionIdValue -and $subscriptionIdValue -notmatch '^[0-9a-fA-F]{8}(-[
 Connect-HCSAzure -Method $authMethodValue -Tenant $tenantIdValue -AppId $clientIdValue -Secret $clientSecretValue `
     -Thumbprint $thumbprintValue -IdentityClientId $miClientIdValue -Subscription $subscriptionIdValue -DeviceCode:$UseDeviceCode
 
+$resourceGroupValue = Resolve-HCSSetting -Name 'ResourceGroupName' -ParameterValue $ResourceGroupName -ConfigKey 'resource_group_name' -EnvVarName 'WAGONMASTER_RESOURCE_GROUP' -Optional
+$projectNameValue   = Resolve-HCSSetting -Name 'ProjectName' -ParameterValue $ProjectName -ConfigKey 'project_name' -EnvVarName 'WAGONMASTER_PROJECT_NAME' -Optional
+
+# Find the project: one Resource Graph query across every subscription the identity can see.
+if ($ListProjects -or -not ($subscriptionIdValue -and $resourceGroupValue -and $projectNameValue)) {
+    if ($authMethodValue -eq 'Interactive' -and -not $tenantIdValue -and $script:canPrompt) {
+        # An account in several tenants sees only the current tenant's subscriptions, so let it choose.
+        $tenants = @(Get-AzTenant -ErrorAction SilentlyContinue | Sort-Object Name)
+        if ($tenants.Count -gt 1) {
+            $chosenTenant = Select-HCSFromList -Title 'Select the tenant that holds the Azure Catalyst project:' -Items $tenants -Label { param($t) "$($t.Name)  ($($t.Id))" }
+            Set-AzContext -Tenant $chosenTenant.Id -ErrorAction Stop | Out-Null
+            Write-HCSLog "Tenant: $($chosenTenant.Name)" 'PASS'
+        }
+    }
+    $foundProjects = $null
+    try {
+        Install-HCSModuleIfMissing -Name 'Az.ResourceGraph'
+        $foundProjects = Find-HCSProject -Subscription $subscriptionIdValue -ResourceGroup $resourceGroupValue -Project $projectNameValue
+        Write-HCSLog "Resource Graph lists $($foundProjects.Count) Azure Catalyst projects this identity can read." 'INFO'
+    } catch {
+        if ($ListProjects) { throw }
+        Write-HCSLog "Could not search for projects with Resource Graph ($(ConvertTo-HCSSafeMessage -Message $_.Exception.Message)). Falling back to choosing a subscription first." 'WARN'
+    }
+
+    if ($ListProjects) {
+        Write-Host ''
+        if ($foundProjects.Count -eq 0) {
+            Write-HCSLog 'No Azure Catalyst projects found. The identity needs Reader on the resource group that holds a project.' 'WARN'
+        } else {
+            $foundProjects | Format-Table Name, SubscriptionName, ResourceGroup, Location, SubscriptionId -AutoSize | Out-String -Width 250 | Write-Host
+        }
+        $listFolder = Resolve-HCSSetting -Name 'OutputPath' -ParameterValue $OutputPath -ConfigKey 'output_path' -EnvVarName 'WAGONMASTER_OUTPUT_PATH' -Optional
+        if ($listFolder -and $foundProjects.Count -gt 0) {
+            $listFolder = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($listFolder)
+            if (-not (Test-Path -Path $listFolder)) { New-Item -ItemType Directory -Path $listFolder -Force | Out-Null }
+            $listPath = Join-Path $listFolder "projects-$(Get-Date -Format 'yyyyMMdd-HHmmss').csv"
+            $foundProjects | Export-Csv -Path $listPath -Encoding utf8BOM
+            Write-HCSLog "Project list written to '$listPath'." 'PASS'
+        }
+        return
+    }
+
+    if ($null -ne $foundProjects) {
+        $filter = (@(
+            if ($subscriptionIdValue) { " in subscription '$subscriptionIdValue'" }
+            if ($resourceGroupValue) { " in resource group '$resourceGroupValue'" }
+            if ($projectNameValue) { " named '$projectNameValue'" }
+        ) -join '')
+        $chosenProject = Select-HCSProject -Projects $foundProjects -CanPrompt:$script:canPrompt -Filter $filter
+        $subscriptionIdValue = $chosenProject.SubscriptionId
+        $resourceGroupValue = $chosenProject.ResourceGroup
+        $projectNameValue = $chosenProject.Name
+    }
+}
+
+# Fallback when Resource Graph could not be searched: pick a subscription, then a project in it.
 if (-not $subscriptionIdValue) {
     $subscriptionParams = @{ ErrorAction = 'Stop' }
     if ($tenantIdValue) { $subscriptionParams['TenantId'] = $tenantIdValue }
@@ -1559,9 +1687,7 @@ try {
 }
 Write-HCSLog "Subscription: $subscriptionIdValue" 'PASS'
 
-# Resource group and project
-$resourceGroupValue = Resolve-HCSSetting -Name 'ResourceGroupName' -ParameterValue $ResourceGroupName -ConfigKey 'resource_group_name' -EnvVarName 'WAGONMASTER_RESOURCE_GROUP' -Optional
-$projectNameValue   = Resolve-HCSSetting -Name 'ProjectName' -ParameterValue $ProjectName -ConfigKey 'project_name' -EnvVarName 'WAGONMASTER_PROJECT_NAME' -Optional
+# Resource group and project, when the Resource Graph search above did not settle them
 if (-not ($resourceGroupValue -and $projectNameValue)) {
     $projectQuery = @{ ResourceType = 'Microsoft.Migrate/migrateProjects'; ErrorAction = 'Stop' }
     if ($resourceGroupValue) { $projectQuery['ResourceGroupName'] = $resourceGroupValue }

@@ -52,7 +52,7 @@ Five of the nine are preview versions. Preview versions carry the highest risk o
 
 Calls run in a fixed order, and each stage uses resource IDs returned by the stage before it.
 
-1. **Sign in and context.** `Connect-AzAccount`, then `Get-AzSubscription` and `Get-AzResource` only if the subscription or project has to be picked from a list.
+1. **Sign in and find the project.** `Connect-AzAccount`. Unless the subscription, resource group and project are all given, one Resource Graph query lists every project the identity can read (see [Project search](#project-search)). `Get-AzSubscription` and `Get-AzResource` are used only if that search fails.
 2. **Project.** GET the project. If it returns nothing, the run stops.
 3. **Solutions.** GET the project's solutions. The script scans the response for resource IDs of discovery sites, assessment projects and vaults.
 4. **Fallback.** If the solutions hold no IDs, `Get-AzResource` lists every Azure Catalyst resource in the resource group instead.
@@ -239,19 +239,40 @@ migrateresources
 
 This data overlaps with the discovery calls. It is included because one query returns the whole estate quickly, and because it can surface resource types the direct calls do not cover. When the two disagree, treat the direct REST datasets as the reference, since Resource Graph can lag behind.
 
+## Project search
+
+When the subscription, resource group or project is not given, and with `-ListProjects`, one Resource Graph query finds every Azure Catalyst project the identity can read, across all its subscriptions in the current tenant:
+
+```kusto
+resources
+| where type =~ 'microsoft.migrate/migrateprojects'
+| project name, resourceGroup, subscriptionId, location
+| join kind=leftouter (resourcecontainers | where type =~ 'microsoft.resources/subscriptions' | project subscriptionId, subscriptionName = name) on subscriptionId
+| project name, resourceGroup, subscriptionId, subscriptionName, location
+```
+
+| Behavior | How it works |
+| --- | --- |
+| Cmdlet | `Search-AzGraph -Query <query>` with no `-Subscription`, so every subscription the identity can see is searched |
+| Paging | Same as the `migrateresources` query: `SkipToken`, with smaller pages on BadRequest |
+| Filters | Values already given (subscription, resource group, project) narrow the list in the script, not in the query, so no user input is placed in the query |
+| Access | Resource Graph returns only resources the identity can read. Reader on a project's resource group is enough for it to appear. |
+| Failure | The run falls back to choosing a subscription, then a project with `Get-AzResource`. `-ListProjects` stops with the error instead. |
+
 ## Az PowerShell cmdlets used
 
-The script uses seven Az cmdlets. All are read only except sign in and context selection, which change only the local session.
+The script uses eight Az cmdlets. All are read only except sign in and context selection, which change only the local session.
 
 | Cmdlet | Module | Why it is called |
 | --- | --- | --- |
 | `Connect-AzAccount` | Az.Accounts | Sign in. Process scoped for managed identity and service principal. |
 | `Get-AzContext` | Az.Accounts | Reuse an existing session and record who ran the export |
-| `Get-AzSubscription` | Az.Accounts | Build the subscription picker when no subscription was given |
-| `Set-AzContext` | Az.Accounts | Select the subscription for the session |
-| `Get-AzResource` | Az.Resources | Build the project picker, and the fallback list of linked resources |
+| `Get-AzTenant` | Az.Accounts | Offer a tenant picker when an interactive account belongs to several tenants and no tenant was given |
+| `Get-AzSubscription` | Az.Accounts | Build the subscription picker, only if the project search below fails |
+| `Set-AzContext` | Az.Accounts | Select the tenant and subscription for the session |
+| `Get-AzResource` | Az.Resources | The project picker when the project search fails, and the fallback list of linked resources |
 | `Invoke-AzRestMethod` | Az.Accounts | Every Azure Resource Manager GET in this doc |
-| `Search-AzGraph` | Az.ResourceGraph | The Resource Graph query |
+| `Search-AzGraph` | Az.ResourceGraph | The project search and the `migrateresources` query |
 
 `Install-Module` and `Import-Module` are also called for any module that is missing. `ConvertFrom-Yaml` from `powershell-yaml` reads the config file when one is used.
 

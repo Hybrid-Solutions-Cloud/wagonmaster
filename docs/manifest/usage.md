@@ -42,7 +42,7 @@ Run the script with no parameters and answer the prompts. No IDs are needed.
     ```
 
 3. Choose **Interactive** when asked how to sign in, then sign in through the browser.
-4. Pick the subscription and the Azure Catalyst project from the numbered lists.
+4. Pick the Azure Catalyst project from the numbered list. It shows every project you can read, across all your subscriptions, with its subscription, resource group and region. If you can read only one, it is used without asking. If your account is in several tenants, you pick the tenant first.
 5. Press Enter to accept the default output folder, or type another one.
 6. Check the dry run list, which shows how each resource will be exported. Then run the same command without `-DryRun`.
 7. Open `_Summary.csv` in the new output folder to see what was exported.
@@ -88,6 +88,7 @@ To use a config file, copy `config\wagonmaster-manifest.example.yml` to `config\
 | Switch | What it does |
 | --- | --- |
 | `-DryRun` | Signs in, finds the project, lists what would be exported and how, then stops. Writes no files. See [Reading the dry run](#reading-the-dry-run). |
+| `-ListProjects` | Signs in, lists every Azure Catalyst project the identity can read across its subscriptions, then stops. With an output folder set, also writes `projects-<time>.csv` there. Works with every sign in method. |
 | `-IncludeSoftwareInventory` | Adds installed software for every machine. One call per machine, so it is slow on large estates. Same as adding `Software` to the areas. |
 | `-SkipResourceGraph` | Skips the Resource Graph `MigrateResources` query. Same as `-Exclude ResourceGraph`. |
 | `-SkipMigrationStatus` | Skips replication and migration status from linked vaults. Same as `-Exclude Migration`. |
@@ -156,7 +157,7 @@ In a config file use a YAML list, such as `include_areas: [Discovery, Assessment
 
 ## Unattended runs
 
-Unattended runs never prompt, so supply every value by parameter, config file or environment variable. Identity setup is in [Security and access](./security).
+Unattended runs never prompt, so supply every value by parameter, config file or environment variable. To find the names to pass, run once with `-ListProjects` using the same identity: it lists every project the identity can read. Identity setup is in [Security and access](./security).
 
 **Managed identity** (Azure VM, Automation account, Arc enabled server):
 

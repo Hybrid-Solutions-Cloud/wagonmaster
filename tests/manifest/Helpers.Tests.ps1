@@ -1056,6 +1056,79 @@ Describe 'Dry run plan and start up output' {
     }
 }
 
+Describe 'Finding projects across subscriptions' {
+    BeforeAll {
+        function New-ProjectRow {
+            param([string]$Name, [string]$Rg = 'rg1', [string]$Sub = '11111111-1111-1111-1111-111111111111', [string]$SubName = 'Sub One', [string]$Location = 'eastus')
+            [pscustomobject]@{ name = $Name; resourceGroup = $Rg; subscriptionId = $Sub; subscriptionName = $SubName; location = $Location }
+        }
+    }
+
+    It 'queries every visible subscription, follows paging and maps the rows' {
+        $script:graphCalls = 0
+        Mock Search-AzGraph {
+            $script:graphCalls++
+            if ($script:graphCalls -eq 1) { return [pscustomobject]@{ Data = @((New-ProjectRow -Name 'zeta'), (New-ProjectRow -Name 'alpha' -Rg 'rg2')); SkipToken = 'more' } }
+            [pscustomobject]@{ Data = @(New-ProjectRow -Name 'beta' -Sub '22222222-2222-2222-2222-222222222222' -SubName 'Sub Two'); SkipToken = $null }
+        }
+        $projects = Find-HCSProject
+        Should -Invoke Search-AzGraph -Times 2 -Exactly
+        Should -Invoke Search-AzGraph -ParameterFilter { $Query -like "*microsoft.migrate/migrateprojects*" -and -not $Subscription } -Times 2 -Exactly
+        @($projects.Name) | Should -Be @('alpha', 'beta', 'zeta')
+        $projects[1].SubscriptionName | Should -Be 'Sub Two'
+        $projects[0].ResourceGroup | Should -Be 'rg2'
+        @($projects[0].PSObject.Properties.Name) | Should -Be @('Name', 'ResourceGroup', 'SubscriptionId', 'SubscriptionName', 'Location')
+    }
+
+    It 'narrows the list to values already given, ignoring case' {
+        Mock Search-AzGraph {
+            [pscustomobject]@{ Data = @((New-ProjectRow -Name 'p1'), (New-ProjectRow -Name 'p2' -Rg 'rg2'), (New-ProjectRow -Name 'p1' -Rg 'rg3' -Sub '22222222-2222-2222-2222-222222222222')); SkipToken = $null }
+        }
+        (Find-HCSProject -ResourceGroup 'RG2').Name | Should -Be 'p2'
+        $projects = Find-HCSProject -Project 'P1'
+        $projects.Count | Should -Be 2
+        $projects = Find-HCSProject -Project 'p1' -Subscription '22222222-2222-2222-2222-222222222222'
+        $projects.Count | Should -Be 1
+        $projects[0].ResourceGroup | Should -Be 'rg3'
+    }
+
+    It 'returns an empty list when the identity can see no projects' {
+        Mock Search-AzGraph { [pscustomobject]@{ Data = @(); SkipToken = $null } }
+        $projects = Find-HCSProject
+        $projects.Count | Should -Be 0
+    }
+
+    It 'stops with advice when no project is found' {
+        { Select-HCSProject -Projects @() -Filter " named 'x'" } | Should -Throw "*No Azure Catalyst project found named 'x'*-ListProjects*"
+    }
+
+    It 'uses the only project without asking' {
+        Mock Select-HCSFromList { throw 'should not prompt' }
+        $one = [pscustomobject]@{ Name = 'p1'; ResourceGroup = 'rg1'; SubscriptionId = 's'; SubscriptionName = 'S'; Location = 'eastus' }
+        (Select-HCSProject -Projects @($one) -CanPrompt).Name | Should -Be 'p1'
+        Should -Invoke Write-HCSLog -ParameterFilter { $Message -like 'One Azure Catalyst project found: p1*' } -Times 1 -Exactly
+    }
+
+    It 'asks which project when several are found and someone can answer' {
+        $list = @(
+            [pscustomobject]@{ Name = 'p1'; ResourceGroup = 'rg1'; SubscriptionId = 's1'; SubscriptionName = 'S1'; Location = 'eastus' }
+            [pscustomobject]@{ Name = 'p2'; ResourceGroup = 'rg2'; SubscriptionId = 's2'; SubscriptionName = ''; Location = 'westus' }
+        )
+        Mock Select-HCSFromList { $script:labels = @($Items | ForEach-Object { & $Label $_ }); $Items[1] }
+        (Select-HCSProject -Projects $list -CanPrompt).Name | Should -Be 'p2'
+        $script:labels[0] | Should -Be 'p1  (subscription: S1, resource group: rg1, region: eastus)'
+        $script:labels[1] | Should -Be 'p2  (subscription: s2, resource group: rg2, region: westus)'
+    }
+
+    It 'stops with advice when several are found and no one can answer' {
+        $list = @(
+            [pscustomobject]@{ Name = 'p1'; ResourceGroup = 'rg1'; SubscriptionId = 's1' }
+            [pscustomobject]@{ Name = 'p2'; ResourceGroup = 'rg2'; SubscriptionId = 's2' }
+        )
+        { Select-HCSProject -Projects $list } | Should -Throw '*Found 2 Azure Catalyst projects*-ProjectName and -ResourceGroupName*-ListProjects*'
+    }
+}
+
 Describe 'API versions' {
     It 'uses a Data Replication version Azure still supports' {
         $ApiVersions.DataReplication | Should -Be '2024-09-01'
