@@ -36,17 +36,20 @@ All versions are set in one place, the `$ApiVersions` block near the top of the 
 
 | Key in `$ApiVersions` | Version | Resource provider | Used for | Newer versions on Microsoft Learn |
 | --- | --- | --- | --- | --- |
-| `MigrateProject` | `2018-09-01-preview` | `Microsoft.Migrate/migrateProjects` | Project and solutions | `2023-01-01` |
+| `MigrateProject` | `2020-05-01` | `Microsoft.Migrate/migrateProjects` | Project and solutions | `2023-01-01` is listed on Microsoft Learn, but Azure rejects it: the newest version Azure accepts is `2020-05-01` |
 | `OffAzure` | `2023-06-06` | `Microsoft.OffAzure` | All discovery data | Preview only, up to `2024-12-01-preview` |
-| `Assessment` | `2023-03-15` | `Microsoft.Migrate/assessmentProjects` | Groups, Azure VM, AVS and SQL assessments | `2024-01-15` |
-| `AssessmentPreview` | `2023-04-01-preview` | `Microsoft.Migrate/assessmentProjects` | Web app assessments and business cases | `2024-01-15` for web app assessments; business cases are preview only, up to `2024-03-03-preview` |
+| `Assessment` | `2024-01-15` | `Microsoft.Migrate/assessmentProjects` | Groups, Azure VM, AVS and SQL assessments | None |
+| `WebAppAssessment` | `2024-01-15` | `Microsoft.Migrate/assessmentProjects` | Group based web app assessments | None |
+| `BusinessCase` | `2023-04-01-preview` | `Microsoft.Migrate/assessmentProjects` | Business cases | Preview only, up to `2024-03-03-preview` |
 | `RecoveryServices` | `2024-04-01` | `Microsoft.RecoveryServices/vaults` | Replication and migration items | Many, up to `2026-07-01` |
 | `DataReplication` | `2024-09-01` | `Microsoft.DataReplication/replicationVaults` | Replication items in the newer vault type | `2026-05-01` |
 | `ProjectAssessment` | `2024-03-03-preview` | `Microsoft.Migrate/assessmentProjects` | Project level assessments (all types except Container Apps) | None |
 | `ContainerAppsAssessment` | `2025-09-09-preview` | `Microsoft.Migrate/assessmentProjects` | Project level Container Apps assessments | None |
 | `MigrateProjectWaves` | `2026-06-01-preview` | `Microsoft.Migrate/migrateProjects` | Waves, tasks, migration entities and entity groups | `2026-08-01-preview` in Microsoft's REST API specs, not yet listed on Microsoft Learn |
 
-Five of the nine are preview versions. Preview versions carry the highest risk of change, so check them first when a dataset starts to fail. Every version in use was still listed on Microsoft Learn on 2026-11-30. Moving to the newer stable versions can change field names in the records, so it waits until a live run gives a baseline to compare against.
+Five of the ten are preview versions, and none of those has a stable version yet. Preview versions carry the highest risk of change, so check them first when a dataset starts to fail.
+
+On 2026-12-01 the project and assessment versions moved to stable ones (#24), after comparing field names against a live project. `2020-05-01` returned every project and solution field the old preview did and added six project fields (`aiConfiguration`, `createdTimestamp`, `updatedTimestamp`, `privateEndpointConnections`, `publicNetworkAccess`, `utilityStorageAccountId`). `2024-01-15` returned the same 18 assessment project fields and the same 758 machine fields as `2023-03-15`. Group based assessment records could not be compared because the project had none, so their record shape at `2024-01-15` is from the specs only.
 
 ## Call sequence
 
@@ -142,19 +145,19 @@ These calls go to `Microsoft.Migrate/assessmentProjects`. They return results th
 | `Assessment_SQL_AssessedDatabases` | `{sqlAssessment}/assessedSqlDatabases` | `Assessment` |
 | `Assessment_SQL_RecommendedEntities` | `{sqlAssessment}/recommendedAssessedEntities` | `Assessment` |
 | `Assessment_SQL_Summaries` | `{sqlAssessment}/summaries` | `Assessment` |
-| `Assessment_WebApp` | `{group}/webAppAssessments` | `AssessmentPreview` |
-| `Assessment_WebApp_AssessedWebApps` | `{webAppAssessment}/assessedWebApps` | `AssessmentPreview` |
-| `Assessment_WebApp_Summaries` | `{webAppAssessment}/summaries` | `AssessmentPreview` |
-| `Assessment_WebApp_ServicePlans` | `{webAppAssessment}/webAppServicePlans` | `AssessmentPreview` |
-| `BusinessCase` | `{assessmentProject}/businessCases` | `AssessmentPreview` |
-| `BusinessCase_EvaluatedMachines` | `{businessCase}/evaluatedMachines` | `AssessmentPreview` |
-| `BusinessCase_EvaluatedAvsMachines` | `{businessCase}/evaluatedAvsMachines` | `AssessmentPreview` |
-| `BusinessCase_EvaluatedSqlEntities` | `{businessCase}/evaluatedSqlEntities` | `AssessmentPreview` |
-| `BusinessCase_EvaluatedWebApps` | `{businessCase}/evaluatedWebApps` | `AssessmentPreview` |
-| `BusinessCase_OverviewSummaries` | `{businessCase}/overviewSummaries` | `AssessmentPreview` |
-| `BusinessCase_IaasSummaries` | `{businessCase}/iaasSummaries` | `AssessmentPreview` |
-| `BusinessCase_PaasSummaries` | `{businessCase}/paasSummaries` | `AssessmentPreview` |
-| `BusinessCase_AvsSummaries` | `{businessCase}/avsSummaries` | `AssessmentPreview` |
+| `Assessment_WebApp` | `{group}/webAppAssessments` | `WebAppAssessment` |
+| `Assessment_WebApp_AssessedWebApps` | `{webAppAssessment}/assessedWebApps` | `WebAppAssessment` |
+| `Assessment_WebApp_Summaries` | `{webAppAssessment}/summaries` | `WebAppAssessment` |
+| `Assessment_WebApp_ServicePlans` | `{webAppAssessment}/webAppServicePlans` | `WebAppAssessment` |
+| `BusinessCase` | `{assessmentProject}/businessCases` | `BusinessCase` |
+| `BusinessCase_EvaluatedMachines` | `{businessCase}/evaluatedMachines` | `BusinessCase` |
+| `BusinessCase_EvaluatedAvsMachines` | `{businessCase}/evaluatedAvsMachines` | `BusinessCase` |
+| `BusinessCase_EvaluatedSqlEntities` | `{businessCase}/evaluatedSqlEntities` | `BusinessCase` |
+| `BusinessCase_EvaluatedWebApps` | `{businessCase}/evaluatedWebApps` | `BusinessCase` |
+| `BusinessCase_OverviewSummaries` | `{businessCase}/overviewSummaries` | `BusinessCase` |
+| `BusinessCase_IaasSummaries` | `{businessCase}/iaasSummaries` | `BusinessCase` |
+| `BusinessCase_PaasSummaries` | `{businessCase}/paasSummaries` | `BusinessCase` |
+| `BusinessCase_AvsSummaries` | `{businessCase}/avsSummaries` | `BusinessCase` |
 
 Notes:
 
@@ -282,14 +285,14 @@ Every path in this doc was checked against the Microsoft Learn resource type ref
 
 | Area | Resource types checked | Version |
 | --- | --- | --- |
-| Project | `migrateProjects/solutions` | `2018-09-01-preview` |
+| Project | `migrateProjects/solutions` | `2020-05-01` |
 | Waves | `migrateProjects/waves`, `tasks`, `migrationEntities` and `migrationEntityGroups`, from the `ListByParent` operations in the REST API specs | `2026-06-01-preview` |
 | Discovery sites | `vmwareSites` with `vcenters` and `machines`; `hypervSites` with `hosts`, `clusters` and `machines`; `serverSites/machines`; `importSites/machines`; `masterSites`, whose `properties.sites` lists its child sites | `2023-06-06` |
 | Software inventory | `machines/softwareInventories` under VMware, Hyper-V and server sites | `2023-06-06` |
 | SQL discovery | `masterSites/sqlSites` with `sqlServers`, `sqlDatabases` and `sqlAvailabilityGroups` | `2023-06-06` |
 | Web app discovery | `masterSites/webAppSites` with `iisWebServers`, `iisWebApplications`, `tomcatWebServers` and `tomcatWebApplications` | `2023-06-06` |
-| Assessments | `assessmentProjects/machines`, `groups`, `assessments/assessedMachines`, `avsAssessments/avsAssessedMachines`, and `sqlAssessments` with `assessedSqlMachines`, `assessedSqlInstances`, `assessedSqlDatabases`, `recommendedAssessedEntities` and `summaries` | `2023-03-15` |
-| Web app assessments | `groups/webAppAssessments` with `assessedWebApps`, `summaries` and `webAppServicePlans` | `2023-04-01-preview` |
+| Assessments | `assessmentProjects/machines`, `groups`, `assessments/assessedMachines`, `avsAssessments/avsAssessedMachines`, and `sqlAssessments` with `assessedSqlMachines`, `assessedSqlInstances`, `assessedSqlDatabases`, `recommendedAssessedEntities` and `summaries` | `2024-01-15` |
+| Web app assessments | `groups/webAppAssessments` with `assessedWebApps`, `summaries` and `webAppServicePlans` | `2024-01-15` |
 | Business cases | `businessCases` with `evaluatedMachines`, `evaluatedAvsMachines`, `evaluatedSqlEntities`, `evaluatedWebApps`, `overviewSummaries`, `iaasSummaries`, `paasSummaries` and `avsSummaries` | `2023-04-01-preview` |
 | Project level assessments | `assessments`, `avsAssessments`, `sqlAssessments`, `webAppAssessments`, `aksAssessments`, `heterogeneousAssessments`, `webAppCompoundAssessments` and their children, from the `ListByParent` operations in the REST API specs | `2024-03-03-preview` |
 | Project level Container Apps assessments | `containerAppsAssessments` and its children | `2025-09-09-preview` |
@@ -310,7 +313,7 @@ To test a single call by hand:
 ```powershell
 $path = '/subscriptions/<subscription-id>/resourceGroups/<resource-group>' +
         '/providers/Microsoft.Migrate/migrateProjects/<project-name>/solutions' +
-        '?api-version=2018-09-01-preview'
+        '?api-version=2020-05-01'
 $response = Invoke-AzRestMethod -Path $path -Method GET
 $response.StatusCode
 $response.Content | ConvertFrom-Json | ConvertTo-Json -Depth 20
@@ -321,7 +324,7 @@ $response.Content | ConvertFrom-Json | ConvertTo-Json -Depth 20
 - [Azure Catalyst REST API](https://learn.microsoft.com/rest/api/migrate/)
 - [Microsoft.OffAzure vmwareSites/machines reference](https://learn.microsoft.com/azure/templates/microsoft.offazure/vmwaresites/machines)
 - [Microsoft.OffAzure softwareInventories reference](https://learn.microsoft.com/azure/templates/microsoft.offazure/vmwaresites/machines/softwareinventories)
-- [Microsoft.Migrate assessmentProjects/machines reference](https://learn.microsoft.com/azure/templates/microsoft.migrate/2023-03-15/assessmentprojects/machines)
+- [Microsoft.Migrate assessmentProjects/machines reference](https://learn.microsoft.com/azure/templates/microsoft.migrate/2024-01-15/assessmentprojects/machines)
 - [Microsoft.Migrate sqlAssessments reference](https://learn.microsoft.com/azure/templates/microsoft.migrate/assessmentprojects/groups/sqlassessments)
 - [Resource Graph tables](https://learn.microsoft.com/azure/governance/resource-graph/concepts/query-language#resource-graph-tables)
 - [Microsoft.Migrate resource types and versions](https://learn.microsoft.com/azure/templates/microsoft.migrate/allversions)
