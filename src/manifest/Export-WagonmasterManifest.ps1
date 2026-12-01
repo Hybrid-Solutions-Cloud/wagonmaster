@@ -245,6 +245,9 @@ $script:config   = @{}
 $script:canPrompt = $false
 $script:datasets = [ordered]@{}
 $script:manifest = [System.Collections.Generic.List[object]]::new()
+# Set by Initialize-HCSRunFolder. While null (dry runs, unit tests), records stay in memory.
+$script:output = $null
+$script:lastPageCount = 0
 
 # === Functions ===
 
@@ -258,6 +261,7 @@ function Write-HCSLog {
         'FAIL'    { Write-Host $line -ForegroundColor Red }
         'WARN'    { Write-Host $line -ForegroundColor Yellow }
         'HEADER'  { Write-Host $line -ForegroundColor Cyan }
+        'TRACE'   { Write-Debug $line }   # Detail for export.log only, such as one line per call
         'VERBOSE' { Write-Verbose $line }
         'DEBUG'   { Write-Debug $line }
         default   { Write-Host $line }
@@ -484,11 +488,14 @@ function Invoke-HCSArmRequest {
 
 function Get-HCSArmCollection {
     # Returns every item of a list endpoint, following nextLink. A single-object response is returned as one item.
-    param([Parameter(Mandatory)][string]$Path)
+    # Long lists log a "still reading" line every 5 pages so export.log shows progress.
+    param([Parameter(Mandatory)][string]$Path, [string]$Label = '')
     $items = [System.Collections.Generic.List[object]]::new()
     $next = $Path
+    $pages = 0
     while ($next) {
         $page = Invoke-HCSArmRequest -Path $next
+        $pages++
         $next = $null
         if ($null -eq $page) { break }
         $valueProperty = $page.PSObject.Properties['value']
@@ -503,8 +510,54 @@ function Get-HCSArmCollection {
         } else {
             $items.Add($page)
         }
+        if ($next -and $pages % 5 -eq 0) {
+            Write-HCSLog "Still reading $(if ($Label) { $Label } else { $Path -replace '\?.*$', '' }): $($items.Count) records so far ($pages pages)." 'TRACE'
+        }
     }
+    $script:lastPageCount = $pages
     return , $items
+}
+
+function ConvertTo-HCSCallLogRow {
+    # One row of _CallLog.csv. Every row has the same columns so the file can be appended to.
+    param([string]$Dataset, [string]$Source, [int]$Records, [string]$Status, [string]$Message = '', [int]$Pages = 0, [double]$Seconds = 0)
+    [pscustomobject][ordered]@{
+        Dataset = $Dataset; Source = $Source; Records = $Records; Status = $Status
+        Pages = $Pages; Seconds = [math]::Round($Seconds, 1); Message = $Message
+    }
+}
+
+function Add-HCSCallLogRow {
+    # Records a call in the manifest and, during a real run, appends it to _CallLog.csv at once.
+    param([Parameter(Mandatory)][pscustomobject]$Row)
+    $script:manifest.Add($Row)
+    if ($script:output) {
+        try {
+            $Row | Export-Csv -Path $script:output.CallLogPath -Append -NoTypeInformation -Encoding utf8BOM
+        } catch {
+            Write-HCSLog "Could not append to the call log: $($_.Exception.Message)" 'DEBUG'
+        }
+    }
+}
+
+function Save-HCSDatasetRecord {
+    # Stores records for a dataset. During a real run they are appended to a temporary JSON
+    # lines file in the run folder and released from memory; the dataset's CSV and JSON are
+    # written when its stage finishes. Without a run folder (dry runs, unit tests) they stay
+    # in $script:datasets.
+    param([Parameter(Mandatory)][string]$DatasetName, [Parameter(Mandatory)][AllowEmptyCollection()][object[]]$Records)
+    if (-not $script:datasets.Contains($DatasetName)) {
+        $script:datasets[$DatasetName] = [System.Collections.Generic.List[object]]::new()
+    }
+    if (-not $script:output) {
+        foreach ($record in $Records) { $script:datasets[$DatasetName].Add($record) }
+        return
+    }
+    if ($Records.Count -eq 0) { return }
+    $lines = foreach ($record in $Records) { ConvertTo-Json -InputObject $record -Depth 100 -Compress }
+    $partPath = Join-Path $script:output.PartsFolder "$($DatasetName -replace '[^\w\-]', '_').jsonl"
+    [System.IO.File]::AppendAllLines($partPath, [string[]]@($lines), [System.Text.UTF8Encoding]::new($false))
+    [void]$script:output.Pending.Add($DatasetName)
 }
 
 function Add-HCSDataset {
@@ -520,8 +573,10 @@ function Add-HCSDataset {
     $records = [System.Collections.Generic.List[object]]::new()
     $status = 'OK'
     $message = ''
+    $timer = [System.Diagnostics.Stopwatch]::StartNew()
+    $script:lastPageCount = 0
     try {
-        $items = Get-HCSArmCollection -Path $Path
+        $items = Get-HCSArmCollection -Path $Path -Label $DatasetName
         foreach ($item in $items) {
             $records.Add((Join-HCSContext -Item $item -Context $Context))
         }
@@ -536,17 +591,11 @@ function Add-HCSDataset {
         }
         $message = $_.Exception.Message
     }
-    if (-not $script:datasets.Contains($DatasetName)) {
-        $script:datasets[$DatasetName] = [System.Collections.Generic.List[object]]::new()
-    }
-    foreach ($record in $records) { $script:datasets[$DatasetName].Add($record) }
-    $script:manifest.Add([pscustomobject]@{
-        Dataset = $DatasetName
-        Source  = ($Path -replace '\?.*$', '')
-        Records = $records.Count
-        Status  = $status
-        Message = $message
-    })
+    $timer.Stop()
+    Save-HCSDatasetRecord -DatasetName $DatasetName -Records $records.ToArray()
+    Write-HCSLog ('{0}: {1} records, {2} pages, {3}, {4:N1}s' -f $DatasetName, $records.Count, $script:lastPageCount, $status, $timer.Elapsed.TotalSeconds) 'TRACE'
+    Add-HCSCallLogRow -Row (ConvertTo-HCSCallLogRow -Dataset $DatasetName -Source ($Path -replace '\?.*$', '') -Records $records.Count -Status $status `
+        -Message $message -Pages $script:lastPageCount -Seconds $timer.Elapsed.TotalSeconds)
     return , $records
 }
 
@@ -558,11 +607,9 @@ function Add-HCSDatasetRecord {
         [string]$Source = '',
         [System.Collections.Specialized.OrderedDictionary]$Context = [ordered]@{}
     )
-    if (-not $script:datasets.Contains($DatasetName)) {
-        $script:datasets[$DatasetName] = [System.Collections.Generic.List[object]]::new()
-    }
-    foreach ($item in $Items) { $script:datasets[$DatasetName].Add((Join-HCSContext -Item $item -Context $Context)) }
-    $script:manifest.Add([pscustomobject]@{ Dataset = $DatasetName; Source = $Source; Records = $Items.Count; Status = 'OK'; Message = '' })
+    $records = foreach ($item in $Items) { Join-HCSContext -Item $item -Context $Context }
+    Save-HCSDatasetRecord -DatasetName $DatasetName -Records @($records)
+    Add-HCSCallLogRow -Row (ConvertTo-HCSCallLogRow -Dataset $DatasetName -Source $Source -Records $Items.Count -Status 'OK')
 }
 
 function Join-HCSContext {
@@ -644,7 +691,56 @@ function ConvertTo-HCSFlatRecord {
     $Target[$Prefix] = $InputObject
 }
 
+function ConvertTo-HCSCsvRow {
+    # Flattens one record for CSV: dotted column names, the 'properties.' prefix dropped unless
+    # it would collide, long text truncated, and formula-like text made safe for Excel.
+    param([Parameter(Mandatory)]$Record)
+    $flat = [ordered]@{}
+    ConvertTo-HCSFlatRecord -InputObject $Record -Target $flat
+    $renamed = [ordered]@{}
+    foreach ($key in $flat.Keys) {
+        $shortKey = $key
+        if ($key -like 'properties.*') {
+            $candidate = $key.Substring(11)
+            # Keep the long name when a top-level column already uses the short one.
+            if (-not $flat.Contains($candidate)) { $shortKey = $candidate }
+        }
+        $value = $flat[$key]
+        if ($value -is [string]) {
+            if ($value.Length -gt $ExcelCellLimit) {
+                $value = $value.Substring(0, $ExcelCellLimit) + ' ...[truncated, see JSON]'
+            }
+            # Discovered data comes from customer servers. Stop Excel from running a
+            # cell as a formula (CSV injection). The JSON copy keeps the raw value.
+            if ($value -match '^[=+\-@\t\r]') { $value = "'" + $value }
+        }
+        $renamed[$shortKey] = $value
+    }
+    return $renamed
+}
+
+function Write-HCSCsvFile {
+    # Writes flattened rows with the union of their columns, in first seen order.
+    param([Parameter(Mandatory)][AllowEmptyCollection()][object[]]$Rows, [Parameter(Mandatory)][string]$Path)
+    $columns = [System.Collections.Generic.List[string]]::new()
+    $seen = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+    foreach ($row in $Rows) {
+        foreach ($key in $row.Keys) { if ($seen.Add([string]$key)) { $columns.Add([string]$key) } }
+    }
+    if ($columns.Count -eq 0) {
+        Set-Content -Path $Path -Value '' -Encoding utf8
+        return
+    }
+    $Rows | ForEach-Object {
+        $row = $_
+        $line = [ordered]@{}
+        foreach ($column in $columns) { $line[$column] = if ($row.Contains($column)) { $row[$column] } else { $null } }
+        [pscustomobject]$line
+    } | Export-Csv -Path $Path -NoTypeInformation -Encoding utf8BOM
+}
+
 function Export-HCSDataset {
+    # Writes a dataset held in memory as JSON and CSV.
     param(
         [Parameter(Mandatory)][string]$DatasetName,
         [Parameter(Mandatory)][AllowEmptyCollection()][object[]]$Records,
@@ -652,54 +748,91 @@ function Export-HCSDataset {
         [Parameter(Mandatory)][string]$JsonFolder
     )
     $safeName = $DatasetName -replace '[^\w\-]', '_'
-    $jsonPath = Join-Path $JsonFolder "$safeName.json"
-    $csvPath  = Join-Path $CsvFolder "$safeName.csv"
-
-    ConvertTo-Json -InputObject @($Records) -Depth 100 | Set-Content -Path $jsonPath -Encoding utf8
-
-    $rows = foreach ($record in $Records) {
-        $flat = [ordered]@{}
-        ConvertTo-HCSFlatRecord -InputObject $record -Target $flat
-        # Drop the 'properties.' prefix ARM puts on everything, unless it would collide.
-        $renamed = [ordered]@{}
-        foreach ($key in $flat.Keys) {
-            $shortKey = $key
-            if ($key -like 'properties.*') {
-                $candidate = $key.Substring(11)
-                # Keep the long name when a top-level column already uses the short one.
-                if (-not $flat.Contains($candidate)) { $shortKey = $candidate }
-            }
-            $value = $flat[$key]
-            if ($value -is [string]) {
-                if ($value.Length -gt $ExcelCellLimit) {
-                    $value = $value.Substring(0, $ExcelCellLimit) + ' ...[truncated, see JSON]'
-                }
-                # Discovered data comes from customer servers. Stop Excel from running a
-                # cell as a formula (CSV injection). The JSON copy keeps the raw value.
-                if ($value -match '^[=+\-@\t\r]') { $value = "'" + $value }
-            }
-            $renamed[$shortKey] = $value
-        }
-        $renamed
-    }
-
-    $columns = [System.Collections.Generic.List[string]]::new()
-    $seen = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
-    foreach ($row in @($rows)) {
-        foreach ($key in $row.Keys) { if ($seen.Add([string]$key)) { $columns.Add([string]$key) } }
-    }
-
-    if ($columns.Count -eq 0) {
-        Set-Content -Path $csvPath -Value '' -Encoding utf8
-    } else {
-        @($rows) | ForEach-Object {
-            $row = $_
-            $line = [ordered]@{}
-            foreach ($column in $columns) { $line[$column] = if ($row.Contains($column)) { $row[$column] } else { $null } }
-            [pscustomobject]$line
-        } | Export-Csv -Path $csvPath -NoTypeInformation -Encoding utf8BOM
-    }
+    ConvertTo-Json -InputObject @($Records) -Depth 100 | Set-Content -Path (Join-Path $JsonFolder "$safeName.json") -Encoding utf8
+    $rows = @(foreach ($record in $Records) { ConvertTo-HCSCsvRow -Record $record })
+    Write-HCSCsvFile -Rows $rows -Path (Join-Path $CsvFolder "$safeName.csv")
 }
+
+function Write-HCSDatasetFromPart {
+    # Writes a dataset from its JSON lines file. The JSON file is a valid array with one
+    # record per line, built from the stored text without parsing it again. Only the CSV
+    # rows, which are flat strings, are held in memory, one dataset at a time.
+    param([Parameter(Mandatory)][string]$DatasetName)
+    $safeName = $DatasetName -replace '[^\w\-]', '_'
+    $partPath = Join-Path $script:output.PartsFolder "$safeName.jsonl"
+    if (-not (Test-Path $partPath)) { return $false }
+    $utf8 = [System.Text.UTF8Encoding]::new($false)
+    $writer = [System.IO.StreamWriter]::new((Join-Path $script:output.JsonFolder "$safeName.json"), $false, $utf8)
+    $rows = [System.Collections.Generic.List[object]]::new()
+    try {
+        $writer.WriteLine('[')
+        $first = $true
+        foreach ($line in [System.IO.File]::ReadLines($partPath, $utf8)) {
+            if ([string]::IsNullOrWhiteSpace($line)) { continue }
+            if (-not $first) { $writer.WriteLine(',') }
+            $writer.Write('  ' + $line)
+            $first = $false
+            $rows.Add((ConvertTo-HCSCsvRow -Record ($line | ConvertFrom-Json -Depth 100)))
+        }
+        $writer.WriteLine()
+        $writer.WriteLine(']')
+    } finally {
+        $writer.Dispose()
+    }
+    Write-HCSCsvFile -Rows $rows.ToArray() -Path (Join-Path $script:output.CsvFolder "$safeName.csv")
+    return $true
+}
+
+function Initialize-HCSRunFolder {
+    # Creates the run folder before any data call and moves the log into it, so progress can
+    # be followed live in export.log and a stopped run keeps what it finished.
+    param([Parameter(Mandatory)][string]$OutputRoot, [Parameter(Mandatory)][string]$Project)
+    $safeProject = $Project -replace '[^\w\-]', '_'
+    $runFolder = Join-Path $OutputRoot "$safeProject-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
+    $state = [pscustomobject]@{
+        RunFolder   = $runFolder
+        CsvFolder   = Join-Path $runFolder 'csv'
+        JsonFolder  = Join-Path $runFolder 'json'
+        PartsFolder = Join-Path $runFolder '.parts'
+        CallLogPath = Join-Path $runFolder '_CallLog.csv'
+        Pending     = [System.Collections.Generic.HashSet[string]]::new()
+        Written     = [System.Collections.Generic.HashSet[string]]::new()
+    }
+    try {
+        foreach ($folder in $state.CsvFolder, $state.JsonFolder, $state.PartsFolder) { New-Item -ItemType Directory -Path $folder -Force | Out-Null }
+    } catch {
+        Write-HCSLog "Cannot create output folder '$runFolder': $($_.Exception.Message)" 'FAIL'
+        throw
+    }
+    $liveLog = Join-Path $runFolder 'export.log'
+    if (Test-Path $script:logFile) { Copy-Item -Path $script:logFile -Destination $liveLog }
+    $script:logFile = $liveLog
+    $script:output = $state
+    foreach ($row in $script:manifest) {
+        $row | Export-Csv -Path $state.CallLogPath -Append -NoTypeInformation -Encoding utf8BOM
+    }
+    Write-HCSLog "Export folder: $runFolder" 'PASS'
+    Write-HCSLog "Follow progress with: Get-Content -Path '$liveLog' -Wait" 'INFO'
+    return $state
+}
+
+function Complete-HCSPendingDataset {
+    # Writes the CSV and JSON of every dataset that received records since the last call.
+    # Runs after each stage, so finished stages are on disk even if a later stage fails.
+    param([string]$Stage = '')
+    if (-not $script:output -or $script:output.Pending.Count -eq 0) { return }
+    $names = @($script:output.Pending)
+    $script:output.Pending.Clear()
+    foreach ($name in $names) {
+        try {
+            if (Write-HCSDatasetFromPart -DatasetName $name) { [void]$script:output.Written.Add($name) }
+        } catch {
+            Write-HCSLog "Failed to write '$name': $($_.Exception.Message)" 'FAIL'
+        }
+    }
+    Write-HCSLog "$(if ($Stage) { "${Stage}: " })wrote $($names.Count) datasets to '$($script:output.RunFolder)'." 'INFO'
+}
+
 
 function Get-HCSLinkedResourceId {
     <#
@@ -847,10 +980,13 @@ function Export-HCSAssessmentData {
         [void](Add-HCSDataset -DatasetName 'Assessment_ProjectMachines' -Path "$assessmentProjectId/machines?$api" -Context $context)
         $groups = Add-HCSDataset -DatasetName 'Assessment_Groups' -Path "$assessmentProjectId/groups?$api" -Context $context
 
+        $groupIndex = 0
         foreach ($group in $groups) {
+            $groupIndex++
             $groupId = [string](Get-HCSPropertyValue -InputObject $group -Name 'id')
             if (-not $groupId) { continue }
             $groupName = Get-HCSResourceName $groupId
+            Write-HCSLog "Assessments: group $groupIndex of $($groups.Count) '$groupName'" 'INFO'
             $groupContext = [ordered]@{ Project = $Project; AssessmentProject = $assessmentProjectName; Group = $groupName }
 
             # Azure VM assessments
@@ -895,7 +1031,9 @@ function Export-HCSAssessmentData {
         Export-HCSProjectAssessmentData -AssessmentProjectId $assessmentProjectId -Project $Project
 
         # Business cases (preview API)
-        foreach ($businessCase in (Add-HCSDataset -DatasetName 'BusinessCase' -Path "$assessmentProjectId/businessCases?$previewApi" -Context $context)) {
+        $businessCases = Add-HCSDataset -DatasetName 'BusinessCase' -Path "$assessmentProjectId/businessCases?$previewApi" -Context $context
+        if ($businessCases.Count -gt 0) { Write-HCSLog "Business cases: $($businessCases.Count) found." 'INFO' }
+        foreach ($businessCase in $businessCases) {
             $businessCaseId = [string](Get-HCSPropertyValue -InputObject $businessCase -Name 'id')
             if (-not $businessCaseId) { continue }
             $ctx = [ordered]@{ Project = $Project; AssessmentProject = $assessmentProjectName; BusinessCase = (Get-HCSResourceName $businessCaseId) }
@@ -922,10 +1060,15 @@ function Export-HCSProjectAssessmentData {
 
     foreach ($type in $ProjectAssessmentTypes) {
         $api = "api-version=$($ApiVersions[$type.Version])"
-        foreach ($assessment in (Add-HCSDataset -DatasetName $type.Dataset -Path "$AssessmentProjectId/$($type.Path)?$api" -Context $context)) {
+        $found = Add-HCSDataset -DatasetName $type.Dataset -Path "$AssessmentProjectId/$($type.Path)?$api" -Context $context
+        if ($found.Count -gt 0) { Write-HCSLog "$($type.Dataset): $($found.Count) assessments, $($type.Children.Count) calls each." 'INFO' }
+        $index = 0
+        foreach ($assessment in $found) {
+            $index++
             $assessmentId = [string](Get-HCSPropertyValue -InputObject $assessment -Name 'id')
             if (-not $assessmentId) { continue }
             $ctx = [ordered]@{ Project = $Project; AssessmentProject = $assessmentProjectName; Assessment = (Get-HCSResourceName $assessmentId) }
+            Write-HCSLog "$($type.Dataset): assessment $index of $($found.Count) '$($ctx.Assessment)'" 'TRACE'
             foreach ($child in $type.Children.Keys) {
                 [void](Add-HCSDataset -DatasetName "$($type.Dataset)_$child" -Path "$assessmentId/$($type.Children[$child])?$api" -Context $ctx)
             }
@@ -973,30 +1116,35 @@ function Export-HCSResourceGraphData {
     param([Parameter(Mandatory)][string]$Subscription, [Parameter(Mandatory)][string]$ResourceGroup, [string]$Project)
     Write-HCSLog 'Resource Graph: querying MigrateResources table...' 'HEADER'
     $query = "migrateresources | where subscriptionId =~ '$Subscription' and resourceGroup =~ '$ResourceGroup'"
-    $all = [System.Collections.Generic.List[object]]::new()
+    # Each page is stored as it arrives, so large projects never hold every row at once.
+    $context = [ordered]@{ Project = $Project }
+    $types = [System.Collections.Generic.HashSet[string]]::new()
+    $total = 0
+    $pages = 0
     try {
         $skipToken = $null
         do {
             $graphParams = @{ Query = $query; Subscription = $Subscription; First = 1000; ErrorAction = 'Stop' }
             if ($skipToken) { $graphParams['SkipToken'] = $skipToken }
             $result = Search-AzGraph @graphParams
-            $page = if ($result.PSObject.Properties['Data']) { $result.Data } else { $result }
-            foreach ($row in @($page)) { if ($null -ne $row) { $all.Add($row) } }
+            $pages++
+            $page = @(if ($result.PSObject.Properties['Data']) { $result.Data } else { $result }) | Where-Object { $null -ne $_ }
+            foreach ($typeGroup in ($page | Group-Object -Property { [string](Get-HCSPropertyValue -InputObject $_ -Name 'type') })) {
+                $typeTail = (($typeGroup.Name -replace '^microsoft\.offazure/', '') -replace '^microsoft\.migrate/', '') -replace '/', '_'
+                if (-not $typeTail) { $typeTail = 'unknown' }
+                [void]$types.Add($typeTail)
+                Add-HCSDatasetRecord -DatasetName "ResourceGraph_$typeTail" -Items @($typeGroup.Group) -Source "migrateresources type '$($typeGroup.Name)'" -Context $context
+            }
+            $total += @($page).Count
+            if ($pages % 10 -eq 0) { Write-HCSLog "Resource Graph: $total records so far ($pages pages)." 'TRACE' }
             $skipToken = if ($result.PSObject.Properties['SkipToken']) { $result.SkipToken } else { $null }
         } while ($skipToken)
     } catch {
-        Write-HCSLog "Resource Graph query failed: $($_.Exception.Message)" 'WARN'
-        $script:manifest.Add([pscustomobject]@{ Dataset = 'ResourceGraph'; Source = 'migrateresources'; Records = 0; Status = 'Error'; Message = $_.Exception.Message })
+        Write-HCSLog "Resource Graph query failed after $total records: $($_.Exception.Message)" 'WARN'
+        Add-HCSCallLogRow -Row (ConvertTo-HCSCallLogRow -Dataset 'ResourceGraph' -Source 'migrateresources' -Records 0 -Status 'Error' -Message $_.Exception.Message -Pages $pages)
         return
     }
-    $context = [ordered]@{ Project = $Project }
-    $byType = $all | Group-Object -Property { [string](Get-HCSPropertyValue -InputObject $_ -Name 'type') }
-    foreach ($typeGroup in $byType) {
-        $typeTail = (($typeGroup.Name -replace '^microsoft\.offazure/', '') -replace '^microsoft\.migrate/', '') -replace '/', '_'
-        if (-not $typeTail) { $typeTail = 'unknown' }
-        Add-HCSDatasetRecord -DatasetName "ResourceGraph_$typeTail" -Items @($typeGroup.Group) -Source "migrateresources type '$($typeGroup.Name)'" -Context $context
-    }
-    Write-HCSLog "Resource Graph: $($all.Count) records across $(@($byType).Count) types." 'PASS'
+    Write-HCSLog "Resource Graph: $total records across $($types.Count) types." 'PASS'
 }
 
 # Dot-sourcing loads the functions and settings without running the export. The unit tests
@@ -1138,38 +1286,29 @@ if ($DryRun) {
     return
 }
 
+# Run folder first: export.log and _CallLog.csv fill in live, and each stage's files are
+# written as soon as the stage finishes.
+$run = Initialize-HCSRunFolder -OutputRoot $outputRoot -Project $projectNameValue
+$runFolder = $run.RunFolder
+
 # Collect
 Export-HCSDiscoveryData -ResourceIds $linkedIds -Project $projectNameValue
+Complete-HCSPendingDataset -Stage 'Discovery'
 Export-HCSAssessmentData -ResourceIds $linkedIds -Project $projectNameValue
+Complete-HCSPendingDataset -Stage 'Assessments and business cases'
 Export-HCSWaveData -ProjectId $projectId -Project $projectNameValue
-if (-not $SkipMigrationStatus) { Export-HCSMigrationData -ResourceIds $linkedIds -Project $projectNameValue }
-if (-not $SkipResourceGraph) { Export-HCSResourceGraphData -Subscription $subscriptionIdValue -ResourceGroup $resourceGroupValue -Project $projectNameValue }
-
-# Write files
-$safeProject = $projectNameValue -replace '[^\w\-]', '_'
-$runFolder  = Join-Path $outputRoot "$safeProject-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
-$csvFolder  = Join-Path $runFolder 'csv'
-$jsonFolder = Join-Path $runFolder 'json'
-try {
-    New-Item -ItemType Directory -Path $csvFolder -Force | Out-Null
-    New-Item -ItemType Directory -Path $jsonFolder -Force | Out-Null
-} catch {
-    Write-HCSLog "Cannot create output folder '$runFolder': $($_.Exception.Message)" 'FAIL'
-    throw
+Complete-HCSPendingDataset -Stage 'Waves'
+if (-not $SkipMigrationStatus) {
+    Export-HCSMigrationData -ResourceIds $linkedIds -Project $projectNameValue
+    Complete-HCSPendingDataset -Stage 'Migration status'
 }
-
-Write-HCSLog "Writing files to '$runFolder'..." 'HEADER'
-$exported = 0
-foreach ($datasetName in $script:datasets.Keys) {
-    $records = @($script:datasets[$datasetName])
-    if ($records.Count -eq 0) { continue }
-    try {
-        Export-HCSDataset -DatasetName $datasetName -Records $records -CsvFolder $csvFolder -JsonFolder $jsonFolder
-        $exported++
-    } catch {
-        Write-HCSLog "Failed to write '$datasetName': $($_.Exception.Message)" 'FAIL'
-    }
+if (-not $SkipResourceGraph) {
+    Export-HCSResourceGraphData -Subscription $subscriptionIdValue -ResourceGroup $resourceGroupValue -Project $projectNameValue
+    Complete-HCSPendingDataset -Stage 'Resource Graph'
 }
+Complete-HCSPendingDataset
+$exported = $run.Written.Count
+Remove-Item -Path $run.PartsFolder -Recurse -Force -ErrorAction SilentlyContinue
 
 # Manifest: one row per dataset, so a PM can see what was found at a glance
 $summary = $script:manifest | Group-Object Dataset | ForEach-Object {
@@ -1203,7 +1342,6 @@ $script:manifest | Export-Csv -Path (Join-Path $runFolder '_CallLog.csv') -NoTyp
     Notes           = 'Agentless dependency data is not available through a documented API. Export it from the portal: Manage Dependencies > Export dependencies.'
 } | ConvertTo-Json -Depth 10 | Set-Content -Path (Join-Path $runFolder '_Manifest.json') -Encoding utf8
 
-Copy-Item -Path $script:logFile -Destination (Join-Path $runFolder 'export.log') -ErrorAction SilentlyContinue
 
 Write-Host ''
 $summary | Where-Object Records -gt 0 | Format-Table Dataset, Records, Status -AutoSize | Out-String | Write-Host

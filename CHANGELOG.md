@@ -29,6 +29,8 @@ All notable changes to this repository are recorded here. Each tool is versioned
 
 ### Unreleased
 
+- The run folder is created as soon as the project is confirmed. `export.log` in it is written live, with one line per API call (records, pages, status, seconds), progress through long loops and a "still reading" line for long lists. `_CallLog.csv` is filled in as each call finishes and gains `Pages` and `Seconds` columns.
+- Records are saved to the run folder as they arrive instead of being held in memory, and each stage's CSV and JSON files are written when the stage finishes. Resource Graph is stored page by page. Memory no longer grows with the size of the project, and a stopped run keeps every finished stage. JSON files now hold one record per line.
 - Security and access lists the newer built in migration roles (Azure Local Migrate Owner and Execute Expert, Azure Migrate Service Reader, Migrate Arc Discovery Reader) and says none is needed: Reader is enough.
 - Exports Microsoft's migration waves, tasks, migration entities and entity groups as `Project_*` datasets (`migrateProjects` at `2026-06-01-preview`). The optional custom role now reads `Microsoft.Migrate/migrateProjects/*/read` so it covers them.
 - Exports business case summaries (overview, IaaS, PaaS and AVS), the totals the portal shows on a business case, and the App Service plans of group based web app assessments.

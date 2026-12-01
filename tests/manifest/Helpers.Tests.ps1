@@ -11,6 +11,7 @@ BeforeAll {
     # Stubs shadow the real Az cmdlets, so a missing mock fails loudly instead of calling Azure.
     function Invoke-AzRestMethod { param([string]$Path, [string]$Uri, [string]$Method) throw 'Invoke-AzRestMethod was not mocked.' }
     function Get-AzResource { param([string]$ResourceGroupName) throw 'Get-AzResource was not mocked.' }
+    function Search-AzGraph { param([string]$Query, [string]$Subscription, [int]$First, [string]$SkipToken) throw 'Search-AzGraph was not mocked.' }
 
     # Dot-sourcing loads the functions and settings; the script returns before its main block.
     . $script:scriptPath
@@ -565,5 +566,98 @@ Describe 'Export-HCSAssessmentData business cases and web app service plans' {
         }
         $script:datasets['BusinessCase_OverviewSummaries'][0]._BusinessCase | Should -Be 'bc1'
         $script:datasets['Assessment_WebApp_ServicePlans'][0]._Group | Should -Be 'g1'
+    }
+}
+
+Describe 'Live run folder, progress log and writing datasets as they finish' {
+    BeforeEach {
+        $script:datasets = [ordered]@{}
+        $script:manifest = [System.Collections.Generic.List[object]]::new()
+        $script:savedLog = $script:logFile
+        $script:logFile = Join-Path $TestDrive "start-$([guid]::NewGuid()).log"
+        Set-Content -Path $script:logFile -Value 'line written before the run folder existed'
+        $script:root = Join-Path $TestDrive "out-$([guid]::NewGuid())"
+    }
+    AfterEach {
+        $script:output = $null
+        $script:logFile = $script:savedLog
+    }
+
+    It 'creates the run folder at the start and moves the log into it' {
+        $run = Initialize-HCSRunFolder -OutputRoot $script:root -Project 'my project'
+        $run.RunFolder | Should -BeLike (Join-Path $script:root 'my_project-*')
+        $run.CsvFolder | Should -Exist
+        $run.JsonFolder | Should -Exist
+        $script:logFile | Should -Be (Join-Path $run.RunFolder 'export.log')
+        Get-Content $script:logFile | Should -Contain 'line written before the run folder existed'
+    }
+
+    It 'appends each call to _CallLog.csv at once and keeps records out of memory' {
+        $run = Initialize-HCSRunFolder -OutputRoot $script:root -Project 'p'
+        Mock Invoke-AzRestMethod { New-ArmResponse -Body @{ value = @(@{ id = 'a' }, @{ id = 'b' }) } }
+        [void](Add-HCSDataset -DatasetName 'Machines' -Path '/sites/s1/machines?api-version=1')
+        $calls = @(Import-Csv $run.CallLogPath)
+        $calls.Count | Should -Be 1
+        $calls[0].Dataset | Should -Be 'Machines'
+        $calls[0].Records | Should -Be '2'
+        $calls[0].Pages | Should -Be '1'
+        $script:datasets['Machines'].Count | Should -Be 0
+        @(Get-Content (Join-Path $run.PartsFolder 'Machines.jsonl')).Count | Should -Be 2
+        Should -Invoke Write-HCSLog -ParameterFilter { $Level -eq 'TRACE' -and $Message -like 'Machines: 2 records, 1 pages, OK*' }
+    }
+
+    It 'writes the same CSV and equivalent JSON as the in-memory path' {
+        # Built through ConvertFrom-Json like real API responses, so dates become date values in both paths.
+        $records = @('[{"_Project":"p","id":"x1","name":"vm1","properties":{"displayName":"VM 1","tags":["a","b"],"formula":"=1+1","when":"2026-11-30T12:00:00Z"}},{"_Project":"p","id":"x2","name":"vm2","properties":{"displayName":"VM 2","extra":5,"disks":[{"gb":10}]}}]' | ConvertFrom-Json -Depth 100)
+        $memCsv = Join-Path $TestDrive "mem-csv-$([guid]::NewGuid())"; $memJson = Join-Path $TestDrive "mem-json-$([guid]::NewGuid())"
+        New-Item -ItemType Directory -Path $memCsv, $memJson | Out-Null
+        Export-HCSDataset -DatasetName 'Test' -Records $records -CsvFolder $memCsv -JsonFolder $memJson
+
+        $run = Initialize-HCSRunFolder -OutputRoot $script:root -Project 'p'
+        Save-HCSDatasetRecord -DatasetName 'Test' -Records @($records[0])
+        Save-HCSDatasetRecord -DatasetName 'Test' -Records @($records[1])
+        Complete-HCSPendingDataset -Stage 'Test'
+
+        Get-Content (Join-Path $run.CsvFolder 'Test.csv') -Raw | Should -BeExactly (Get-Content (Join-Path $memCsv 'Test.csv') -Raw)
+        $streamed = Get-Content (Join-Path $run.JsonFolder 'Test.json') -Raw | ConvertFrom-Json -Depth 100 | ConvertTo-Json -Depth 100 -Compress
+        $inMemory = Get-Content (Join-Path $memJson 'Test.json') -Raw | ConvertFrom-Json -Depth 100 | ConvertTo-Json -Depth 100 -Compress
+        $streamed | Should -BeExactly $inMemory
+        $run.Written | Should -Contain 'Test'
+    }
+
+    It 'rewrites a dataset with all its records when a later stage adds more' {
+        $run = Initialize-HCSRunFolder -OutputRoot $script:root -Project 'p'
+        Save-HCSDatasetRecord -DatasetName 'Grows' -Records @([pscustomobject]@{ id = 1 })
+        Complete-HCSPendingDataset -Stage 'First'
+        @(Import-Csv (Join-Path $run.CsvFolder 'Grows.csv')).Count | Should -Be 1
+        Save-HCSDatasetRecord -DatasetName 'Grows' -Records @([pscustomobject]@{ id = 2 })
+        Complete-HCSPendingDataset -Stage 'Second'
+        @(Import-Csv (Join-Path $run.CsvFolder 'Grows.csv')).id | Should -Be @('1', '2')
+        @(Get-Content (Join-Path $run.JsonFolder 'Grows.json') -Raw | ConvertFrom-Json).Count | Should -Be 2
+    }
+
+    It 'stores Resource Graph rows page by page, split by type' {
+        $script:graphPages = 0
+        Mock Search-AzGraph {
+            $script:graphPages++
+            if ($script:graphPages -eq 1) {
+                [pscustomobject]@{ Data = @([pscustomobject]@{ type = 'microsoft.offazure/vmwaresites/machines'; id = 'm1' }, [pscustomobject]@{ type = 'microsoft.migrate/assessmentprojects/assessments'; id = 'a1' }); SkipToken = 'next' }
+            } else {
+                [pscustomobject]@{ Data = @([pscustomobject]@{ type = 'microsoft.offazure/vmwaresites/machines'; id = 'm2' }); SkipToken = $null }
+            }
+        }
+        Export-HCSResourceGraphData -Subscription $script:sub -ResourceGroup 'rg' -Project 'p'
+        Should -Invoke Search-AzGraph -Times 2 -Exactly
+        $script:datasets['ResourceGraph_vmwaresites_machines'].Count | Should -Be 2
+        $script:datasets['ResourceGraph_assessmentprojects_assessments'].Count | Should -Be 1
+        $script:datasets['ResourceGraph_vmwaresites_machines'][0]._Project | Should -Be 'p'
+    }
+
+    It 'uses the same call log columns for every row, including errors' {
+        $ok = ConvertTo-HCSCallLogRow -Dataset 'A' -Source 's' -Records 3 -Status 'OK' -Pages 2 -Seconds 1.26
+        $err = ConvertTo-HCSCallLogRow -Dataset 'ResourceGraph' -Source 'migrateresources' -Records 0 -Status 'Error' -Message 'boom'
+        @($ok.PSObject.Properties.Name) | Should -Be @($err.PSObject.Properties.Name)
+        @($ok.PSObject.Properties.Name) | Should -Be @('Dataset', 'Source', 'Records', 'Status', 'Pages', 'Seconds', 'Message')
+        $ok.Seconds | Should -Be 1.3
     }
 }
