@@ -29,6 +29,7 @@ All notable changes to this repository are recorded here. Each tool is versioned
 
 ### Unreleased
 
+- Exports project level assessments, the model the current portal creates: servers, AVS, SQL, web apps, AKS, Container Apps, cross workload and compound web app assessments, with their children, as `AssessmentV2_*` datasets. Group based assessments are still exported, so older projects are unaffected. GET only; Reader is still enough.
 - Help, prompts and log messages say Azure Catalyst, the new name for Azure Migrate. The API calls are unchanged.
 - `Get-Help -Full` now shows the script's help. A blank line was missing after `#Requires`, so PowerShell ignored the whole help block. A new test checks that help renders.
 - Analyzer review: only `PSAvoidUsingWriteHost` is still excluded repo wide. Helpers renamed to `Write-HCSLog`, `Add-HCSDatasetRecord` and `Get-HCSLinkedResourceId`; the unused `ProjectId` parameter of `Get-HCSLinkedResourceId` was removed; the script scope read of `IncludeSoftwareInventory` has a scoped suppression.

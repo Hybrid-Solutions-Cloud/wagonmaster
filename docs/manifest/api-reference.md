@@ -42,8 +42,10 @@ All versions are set in one place, the `$ApiVersions` block near the top of the 
 | `AssessmentPreview` | `2023-04-01-preview` | `Microsoft.Migrate/assessmentProjects` | Web app assessments and business cases | `2024-01-15` for web app assessments; business cases are preview only, up to `2024-03-03-preview` |
 | `RecoveryServices` | `2024-04-01` | `Microsoft.RecoveryServices/vaults` | Replication and migration items | Many, up to `2026-07-01` |
 | `DataReplication` | `2021-02-16-preview` | `Microsoft.DataReplication/replicationVaults` | Replication items in the newer vault type | `2024-09-01` and `2026-05-01` |
+| `ProjectAssessment` | `2024-03-03-preview` | `Microsoft.Migrate/assessmentProjects` | Project level assessments (all types except Container Apps) | None |
+| `ContainerAppsAssessment` | `2025-09-09-preview` | `Microsoft.Migrate/assessmentProjects` | Project level Container Apps assessments | None |
 
-Three of the six are preview versions. Preview versions carry the highest risk of change, so check them first when a dataset starts to fail. Every version in use was still listed on Microsoft Learn on 2026-11-30. Moving to the newer stable versions can change field names in the records, so it waits until a live run gives a baseline to compare against.
+Five of the eight are preview versions. Preview versions carry the highest risk of change, so check them first when a dataset starts to fail. Every version in use was still listed on Microsoft Learn on 2026-11-30. Moving to the newer stable versions can change field names in the records, so it waits until a live run gives a baseline to compare against.
 
 ## Call sequence
 
@@ -56,7 +58,7 @@ Calls run in a fixed order, and each stage uses resource IDs returned by the sta
 5. **Master sites.** GET each master site and add the VMware, Hyper-V and server sites it lists.
 6. **Discovery.** For each site: the site, its hosts or vCenters, then its machines. For each master site: SQL sites and web app sites, then their servers, databases and apps.
 7. **Software inventory.** Only with `-IncludeSoftwareInventory`: one GET per discovered machine.
-8. **Assessments.** For each assessment project: the project, its machines and groups. For each group: each assessment type. For each assessment: its assessed items.
+8. **Assessments.** For each assessment project: the project, its machines and groups. For each group: each assessment type. For each assessment: its assessed items. Then each project level assessment type, and for each assessment found, its children.
 9. **Business cases.** For each assessment project: business cases, then their evaluated items.
 10. **Migration status.** For each linked vault, unless `-SkipMigrationStatus` is set.
 11. **Resource Graph.** One paged query, unless `-SkipResourceGraph` is set.
@@ -149,6 +151,46 @@ Notes:
 - Assessments are point in time snapshots. The export returns the numbers as of the last calculation, so recalculate in the portal first when fresh sizing or cost is needed.
 - Records carry `_AssessmentProject`, `_Group` and `_Assessment` or `_BusinessCase` columns for joining.
 
+### Project level assessments
+
+Assessments created in the current portal sit directly under the assessment project, not under a group, so the group based calls above never return them. Microsoft froze the group based model at `2024-01-15`. The script reads both models, so older and newer projects export fully. A type the project does not use returns NotAvailable.
+
+The list of types is the `$ProjectAssessmentTypes` table near the top of the script. Every path comes from a `ListByParent` operation in Microsoft's REST API specs.
+
+| Dataset | GET path | Version key |
+| --- | --- | --- |
+| `AssessmentV2_Machine` | `{assessmentProject}/assessments` | `ProjectAssessment` |
+| `AssessmentV2_Machine_AssessedMachines` | `{assessment}/assessedMachines` | `ProjectAssessment` |
+| `AssessmentV2_Machine_Summaries` | `{assessment}/summaries` | `ProjectAssessment` |
+| `AssessmentV2_AVS` | `{assessmentProject}/avsAssessments` | `ProjectAssessment` |
+| `AssessmentV2_AVS_AssessedMachines` | `{assessment}/avsAssessedMachines` | `ProjectAssessment` |
+| `AssessmentV2_AVS_Summaries` | `{assessment}/summaries` | `ProjectAssessment` |
+| `AssessmentV2_SQL` | `{assessmentProject}/sqlAssessments` | `ProjectAssessment` |
+| `AssessmentV2_SQL_AssessedMachines` | `{assessment}/assessedSqlMachines` | `ProjectAssessment` |
+| `AssessmentV2_SQL_AssessedInstances` | `{assessment}/assessedSqlInstances` | `ProjectAssessment` |
+| `AssessmentV2_SQL_AssessedDatabases` | `{assessment}/assessedSqlDatabases` | `ProjectAssessment` |
+| `AssessmentV2_SQL_Summaries` | `{assessment}/summaries` | `ProjectAssessment` |
+| `AssessmentV2_WebApp` | `{assessmentProject}/webAppAssessments` | `ProjectAssessment` |
+| `AssessmentV2_WebApp_AssessedWebApps` | `{assessment}/assessedWebApps` | `ProjectAssessment` |
+| `AssessmentV2_WebApp_ServicePlans` | `{assessment}/webAppServicePlans` | `ProjectAssessment` |
+| `AssessmentV2_WebApp_Summaries` | `{assessment}/summaries` | `ProjectAssessment` |
+| `AssessmentV2_AKS` | `{assessmentProject}/aksAssessments` | `ProjectAssessment` |
+| `AssessmentV2_AKS_AssessedWebApps` | `{assessment}/assessedWebApps` | `ProjectAssessment` |
+| `AssessmentV2_AKS_Clusters` | `{assessment}/clusters` | `ProjectAssessment` |
+| `AssessmentV2_AKS_CostDetails` | `{assessment}/costDetails` | `ProjectAssessment` |
+| `AssessmentV2_AKS_Summaries` | `{assessment}/summaries` | `ProjectAssessment` |
+| `AssessmentV2_ContainerApps` | `{assessmentProject}/containerAppsAssessments` | `ContainerAppsAssessment` |
+| `AssessmentV2_ContainerApps_AssessedWebApps` | `{assessment}/assessedWebApps` | `ContainerAppsAssessment` |
+| `AssessmentV2_ContainerApps_ManagedEnvironments` | `{assessment}/managedEnvironments` | `ContainerAppsAssessment` |
+| `AssessmentV2_ContainerApps_CostDetails` | `{assessment}/costDetails` | `ContainerAppsAssessment` |
+| `AssessmentV2_ContainerApps_Summaries` | `{assessment}/summaries` | `ContainerAppsAssessment` |
+| `AssessmentV2_Heterogeneous` | `{assessmentProject}/heterogeneousAssessments` | `ProjectAssessment` |
+| `AssessmentV2_Heterogeneous_Summaries` | `{assessment}/summaries` | `ProjectAssessment` |
+| `AssessmentV2_WebAppCompound` | `{assessmentProject}/webAppCompoundAssessments` | `ProjectAssessment` |
+| `AssessmentV2_WebAppCompound_Summaries` | `{assessment}/summaries` | `ProjectAssessment` |
+
+Call volume: eight list calls per assessment project, plus one call per child for each assessment found. Records carry `_AssessmentProject` and `_Assessment` columns. Heterogeneous assessments combine several workload types in one assessment; compound assessments compare web app targets.
+
 ## Migration status calls
 
 These calls read replication and migration progress from vaults linked to the project. Skip them with `-SkipMigrationStatus`.
@@ -216,11 +258,13 @@ Every path in this doc was checked against the Microsoft Learn resource type ref
 | Assessments | `assessmentProjects/machines`, `groups`, `assessments/assessedMachines`, `avsAssessments/avsAssessedMachines`, and `sqlAssessments` with `assessedSqlMachines`, `assessedSqlInstances`, `assessedSqlDatabases`, `recommendedAssessedEntities` and `summaries` | `2023-03-15` |
 | Web app assessments | `groups/webAppAssessments` with `assessedWebApps` and `summaries` | `2023-04-01-preview` |
 | Business cases | `businessCases` with `evaluatedMachines`, `evaluatedAvsMachines`, `evaluatedSqlEntities` and `evaluatedWebApps` | `2023-04-01-preview` |
+| Project level assessments | `assessments`, `avsAssessments`, `sqlAssessments`, `webAppAssessments`, `aksAssessments`, `heterogeneousAssessments`, `webAppCompoundAssessments` and their children, from the `ListByParent` operations in the REST API specs | `2024-03-03-preview` |
+| Project level Container Apps assessments | `containerAppsAssessments` and its children | `2025-09-09-preview` |
 | Recovery Services | Vault level lists of `replicationMigrationItems`, `replicationProtectedItems` and `replicationJobs` | `2024-04-01` |
 | Data Replication | `replicationVaults/protectedItems` and `replicationVaults/jobs` | `2021-02-16-preview` |
 | Resource Graph | The `migrateresources` table | Not versioned |
 
-Datasets Microsoft documents that the script does not export yet: business case summaries (`overviewSummaries`, `iaasSummaries`, `paasSummaries`, `avsSummaries`) and web app assessment `webAppServicePlans`.
+Datasets Microsoft documents that the script does not export yet: business case summaries (`overviewSummaries`, `iaasSummaries`, `paasSummaries`, `avsSummaries`) and `webAppServicePlans` for group based web app assessments (the project level ones are exported).
 
 How to confirm after the first run: open `_CallLog.csv`. Each row shows one path and its status. A path that returns NotAvailable on a project that clearly has that data is a path to correct.
 
@@ -253,4 +297,5 @@ $response.Content | ConvertFrom-Json | ConvertTo-Json -Depth 20
 - [Microsoft.OffAzure resource types and versions](https://learn.microsoft.com/azure/templates/microsoft.offazure/allversions)
 - [Microsoft.DataReplication resource types and versions](https://learn.microsoft.com/azure/templates/microsoft.datareplication/allversions)
 - [Replication migration items list (vault level request path)](https://learn.microsoft.com/dotnet/api/azure.resourcemanager.recoveryservicessiterecovery.mocking.mockablerecoveryservicessiterecoveryresourcegroupresource.getsiterecoverymigrationitems)
+- [Azure REST API specs for Azure Catalyst assessments](https://github.com/Azure/azure-rest-api-specs/tree/main/specification/migrate/resource-manager/Microsoft.Migrate)
 - [Agentless dependency analysis export](https://learn.microsoft.com/azure/migrate/how-to-create-group-machine-dependencies-agentless#export-dependency-data)
