@@ -433,3 +433,69 @@ Describe 'Test-HCSInteractiveHost' {
         ($output | Out-String).Trim() | Should -BeExactly 'False'
     }
 }
+
+Describe 'Export-HCSProjectAssessmentData' {
+    BeforeAll {
+        $script:apId = "/subscriptions/$($script:sub)/resourceGroups/rg/providers/Microsoft.Migrate/assessmentProjects/ap1"
+    }
+    BeforeEach {
+        $script:datasets = [ordered]@{}
+        $script:manifest = [System.Collections.Generic.List[object]]::new()
+    }
+
+    It 'covers every project level type in Microsoft''s REST specs, each with a known API version' {
+        $expected = [ordered]@{
+            assessments               = 'assessedMachines,summaries'
+            avsAssessments            = 'avsAssessedMachines,summaries'
+            sqlAssessments            = 'assessedSqlMachines,assessedSqlInstances,assessedSqlDatabases,summaries'
+            webAppAssessments         = 'assessedWebApps,webAppServicePlans,summaries'
+            aksAssessments            = 'assessedWebApps,clusters,costDetails,summaries'
+            containerAppsAssessments  = 'assessedWebApps,managedEnvironments,costDetails,summaries'
+            heterogeneousAssessments  = 'summaries'
+            webAppCompoundAssessments = 'summaries'
+        }
+        @($ProjectAssessmentTypes | ForEach-Object { $_.Path }) | Should -Be @($expected.Keys)
+        foreach ($type in $ProjectAssessmentTypes) {
+            @($type.Children.Values) -join ',' | Should -BeExactly $expected[$type.Path]
+            $ApiVersions.ContainsKey($type.Version) | Should -BeTrue
+        }
+        @($ProjectAssessmentTypes.Dataset | Select-Object -Unique).Count | Should -Be $ProjectAssessmentTypes.Count
+    }
+
+    It 'exports a project level assessment and its children, and records unused types as NotAvailable' {
+        $assessmentId = "$($script:apId)/assessments/a1"
+        Mock Invoke-AzRestMethod -ParameterFilter { $Path -like '*/assessmentProjects/ap1/*' } {
+            New-ArmResponse -StatusCode 404 -Body @{ error = @{ code = 'NotFound'; message = 'none' } }
+        }
+        Mock Invoke-AzRestMethod -ParameterFilter { $Path -like '*/ap1/assessments?*' } {
+            New-ArmResponse -Body @{ value = @(@{ id = $assessmentId; name = 'a1' }) }
+        }
+        Mock Invoke-AzRestMethod -ParameterFilter { $Path -like '*/assessments/a1/*' } {
+            New-ArmResponse -Body @{ value = @(@{ id = 'child1' }) }
+        }
+
+        Export-HCSProjectAssessmentData -AssessmentProjectId $script:apId -Project 'p'
+
+        $script:datasets['AssessmentV2_Machine'].Count | Should -Be 1
+        $script:datasets['AssessmentV2_Machine'][0]._AssessmentProject | Should -Be 'ap1'
+        $script:datasets['AssessmentV2_Machine_AssessedMachines'][0]._Assessment | Should -Be 'a1'
+        $script:datasets['AssessmentV2_Machine_Summaries'].Count | Should -Be 1
+        $status = @{}; foreach ($row in $script:manifest) { $status[$row.Dataset] = $row.Status }
+        $status['AssessmentV2_Machine'] | Should -Be 'OK'
+        foreach ($other in 'AssessmentV2_AVS', 'AssessmentV2_SQL', 'AssessmentV2_WebApp', 'AssessmentV2_AKS',
+            'AssessmentV2_ContainerApps', 'AssessmentV2_Heterogeneous', 'AssessmentV2_WebAppCompound') {
+            $status[$other] | Should -Be 'NotAvailable'
+        }
+        # Children are only requested for assessments that exist.
+        $script:manifest.Count | Should -Be 10
+    }
+
+    It 'sends only GET requests, with the API version for each type' {
+        $script:paths = [System.Collections.Generic.List[string]]::new()
+        Mock Invoke-AzRestMethod { $script:paths.Add($Path); New-ArmResponse -Body @{ value = @() } }
+        Export-HCSProjectAssessmentData -AssessmentProjectId $script:apId -Project 'p'
+        Should -Invoke Invoke-AzRestMethod -Times 8 -Exactly -ParameterFilter { $Method -eq 'GET' }
+        $script:paths | Should -Contain "$($script:apId)/assessments?api-version=2024-03-03-preview"
+        $script:paths | Should -Contain "$($script:apId)/containerAppsAssessments?api-version=2025-09-09-preview"
+    }
+}

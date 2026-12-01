@@ -38,7 +38,10 @@
                      databases and availability groups, IIS and Tomcat web servers and apps,
                      optional per-machine software inventory
         Assessments  Assessment projects, groups, Azure VM, AVS, SQL and web app
-                     assessments, assessed machines, SQL instances and databases
+                     assessments, assessed machines, SQL instances and databases.
+                     Also the project level assessments the current portal creates:
+                     servers, AVS, SQL, web apps, AKS, Container Apps, cross workload
+                     and compound web app assessments, with their summaries
         Business     Business cases and their evaluated machines and workloads
         Migration    Replication and migration items in linked Recovery Services vaults
         Graph        Every Azure Catalyst record in the MigrateResources Resource Graph table
@@ -203,7 +206,32 @@ $ApiVersions = @{
     AssessmentPreview = '2023-04-01-preview'
     RecoveryServices = '2024-04-01'
     DataReplication  = '2021-02-16-preview'
+    ProjectAssessment = '2024-03-03-preview'
+    ContainerAppsAssessment = '2025-09-09-preview'
 }
+
+# Project level assessments: the model the current portal creates. They sit directly under
+# the assessment project, not under a group, so the group based calls never return them.
+# Each entry is one list call, then one list call per child for every assessment found.
+# Paths are from the ListByParent operations in Microsoft's REST API specs.
+$ProjectAssessmentTypes = @(
+    @{ Dataset = 'AssessmentV2_Machine'; Path = 'assessments'; Version = 'ProjectAssessment'
+       Children = [ordered]@{ AssessedMachines = 'assessedMachines'; Summaries = 'summaries' } }
+    @{ Dataset = 'AssessmentV2_AVS'; Path = 'avsAssessments'; Version = 'ProjectAssessment'
+       Children = [ordered]@{ AssessedMachines = 'avsAssessedMachines'; Summaries = 'summaries' } }
+    @{ Dataset = 'AssessmentV2_SQL'; Path = 'sqlAssessments'; Version = 'ProjectAssessment'
+       Children = [ordered]@{ AssessedMachines = 'assessedSqlMachines'; AssessedInstances = 'assessedSqlInstances'; AssessedDatabases = 'assessedSqlDatabases'; Summaries = 'summaries' } }
+    @{ Dataset = 'AssessmentV2_WebApp'; Path = 'webAppAssessments'; Version = 'ProjectAssessment'
+       Children = [ordered]@{ AssessedWebApps = 'assessedWebApps'; ServicePlans = 'webAppServicePlans'; Summaries = 'summaries' } }
+    @{ Dataset = 'AssessmentV2_AKS'; Path = 'aksAssessments'; Version = 'ProjectAssessment'
+       Children = [ordered]@{ AssessedWebApps = 'assessedWebApps'; Clusters = 'clusters'; CostDetails = 'costDetails'; Summaries = 'summaries' } }
+    @{ Dataset = 'AssessmentV2_ContainerApps'; Path = 'containerAppsAssessments'; Version = 'ContainerAppsAssessment'
+       Children = [ordered]@{ AssessedWebApps = 'assessedWebApps'; ManagedEnvironments = 'managedEnvironments'; CostDetails = 'costDetails'; Summaries = 'summaries' } }
+    @{ Dataset = 'AssessmentV2_Heterogeneous'; Path = 'heterogeneousAssessments'; Version = 'ProjectAssessment'
+       Children = [ordered]@{ Summaries = 'summaries' } }
+    @{ Dataset = 'AssessmentV2_WebAppCompound'; Path = 'webAppCompoundAssessments'; Version = 'ProjectAssessment'
+       Children = [ordered]@{ Summaries = 'summaries' } }
+)
 
 $DefaultConfigPath = Join-Path $PSScriptRoot 'config/wagonmaster-manifest.yml'
 $DefaultOutputPath = Join-Path (Get-Location).Path 'WagonmasterManifest'
@@ -860,6 +888,8 @@ function Export-HCSAssessmentData {
             }
         }
 
+        Export-HCSProjectAssessmentData -AssessmentProjectId $assessmentProjectId -Project $Project
+
         # Business cases (preview API)
         foreach ($businessCase in (Add-HCSDataset -DatasetName 'BusinessCase' -Path "$assessmentProjectId/businessCases?$previewApi" -Context $context)) {
             $businessCaseId = [string](Get-HCSPropertyValue -InputObject $businessCase -Name 'id')
@@ -869,6 +899,27 @@ function Export-HCSAssessmentData {
             [void](Add-HCSDataset -DatasetName 'BusinessCase_EvaluatedAvsMachines' -Path "$businessCaseId/evaluatedAvsMachines?$previewApi" -Context $ctx)
             [void](Add-HCSDataset -DatasetName 'BusinessCase_EvaluatedSqlEntities' -Path "$businessCaseId/evaluatedSqlEntities?$previewApi" -Context $ctx)
             [void](Add-HCSDataset -DatasetName 'BusinessCase_EvaluatedWebApps' -Path "$businessCaseId/evaluatedWebApps?$previewApi" -Context $ctx)
+        }
+    }
+}
+
+function Export-HCSProjectAssessmentData {
+    # Exports every project level assessment type in $ProjectAssessmentTypes, then each
+    # assessment's children. A type the project does not use returns 400 or 404 and is
+    # recorded as NotAvailable, so older projects export exactly as before.
+    param([Parameter(Mandatory)][string]$AssessmentProjectId, [string]$Project)
+    $assessmentProjectName = Get-HCSResourceName $AssessmentProjectId
+    $context = [ordered]@{ Project = $Project; AssessmentProject = $assessmentProjectName }
+
+    foreach ($type in $ProjectAssessmentTypes) {
+        $api = "api-version=$($ApiVersions[$type.Version])"
+        foreach ($assessment in (Add-HCSDataset -DatasetName $type.Dataset -Path "$AssessmentProjectId/$($type.Path)?$api" -Context $context)) {
+            $assessmentId = [string](Get-HCSPropertyValue -InputObject $assessment -Name 'id')
+            if (-not $assessmentId) { continue }
+            $ctx = [ordered]@{ Project = $Project; AssessmentProject = $assessmentProjectName; Assessment = (Get-HCSResourceName $assessmentId) }
+            foreach ($child in $type.Children.Keys) {
+                [void](Add-HCSDataset -DatasetName "$($type.Dataset)_$child" -Path "$assessmentId/$($type.Children[$child])?$api" -Context $ctx)
+            }
         }
     }
 }

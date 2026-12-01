@@ -17,16 +17,17 @@ Last updated: 2026-11-30
 - 2026-11-30: Microsoft renamed Azure Migrate to Azure Catalyst (Nov 2026). Docs, READMEs, help text and report text now say Azure Catalyst, with "formerly Azure Migrate" at the first mention per page. Keep `Microsoft.Migrate` and other API identifiers, the `migrateresources` table and the built in role names (still "Azure Migrate Owner" and so on) unchanged: Microsoft did not rename them.
 - 2026-11-30: feature spike (#33) filed as #27 to #32. Biggest risk: #27, new portal assessments are project level and the group based calls Manifest makes may return nothing for new projects.
 
+- 2026-11-30: project level assessments exported (#27) as `AssessmentV2_*` datasets, from the `ListByParent` operations in Microsoft's REST API specs (2024-03-03-preview; Container Apps 2025-09-09-preview). Waypoint does not read them yet: #35. Locally: 79 Pester tests pass.
+
 ## Open work, in order
 
 GitHub issues are the source of truth. This list mirrors them.
 
-1. #27: add project level assessments (GET only), so new projects export assessments at all. Can start before the live run.
-2. #5: live test, only after the owner names a subscription, resource group and project: `-DryRun`, then a full run. Review `_Summary.csv` and `_CallLog.csv`.
-3. #6: test the optional custom role in `docs/manifest/security.md` against a real run.
-4. #7 and #8: after the first real export, build a Waypoint report from it and check the Data quality tab. Add any missing paths to `MAP` in `src/waypoint/template/waypoint.html` and update the sample generator to match reality.
-5. #24: move to stable API versions, comparing against the live run baseline.
-6. Regenerate Word downloads after any doc change: `bash tools/Build-WordDocs.sh` (needs pandoc and python3 with python-docx). Overdue for the api-reference and usage pages.
+1. #5: live test, only after the owner names a subscription, resource group and project: `-DryRun`, then a full run. Review `_Summary.csv` and `_CallLog.csv`.
+2. #6: test the optional custom role in `docs/manifest/security.md` against a real run.
+3. #7 and #8: after the first real export, build a Waypoint report from it and check the Data quality tab. Add any missing paths to `MAP` in `src/waypoint/template/waypoint.html` and update the sample generator to match reality.
+4. #24: move to stable API versions, comparing against the live run baseline.
+5. Regenerate Word downloads after any doc change: `bash tools/Build-WordDocs.sh` (needs pandoc and python3 with python-docx). Overdue for the api-reference and usage pages.
 
 ## Decisions already made
 
