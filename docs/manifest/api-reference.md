@@ -246,9 +246,9 @@ When the subscription, resource group or project is not given, and with `-ListPr
 ```kusto
 resources
 | where type =~ 'microsoft.migrate/migrateprojects'
-| project name, resourceGroup, subscriptionId, location
+| project id, name, resourceGroup, subscriptionId, location
 | join kind=leftouter (resourcecontainers | where type =~ 'microsoft.resources/subscriptions' | project subscriptionId, subscriptionName = name) on subscriptionId
-| project name, resourceGroup, subscriptionId, subscriptionName, location
+| project id, name, resourceGroup, subscriptionId, subscriptionName, location
 ```
 
 | Behavior | How it works |

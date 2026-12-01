@@ -1074,6 +1074,11 @@ Describe 'Finding projects across subscriptions' {
         $projects = Find-HCSProject
         Should -Invoke Search-AzGraph -Times 2 -Exactly
         Should -Invoke Search-AzGraph -ParameterFilter { $Query -like "*microsoft.migrate/migrateprojects*" -and -not $Subscription } -Times 2 -Exactly
+        # Resource Graph returns a skip token only when id is kept in every outer projection.
+        Should -Invoke Search-AzGraph -ParameterFilter {
+            $projections = @([regex]::Matches($Query, '(?m)^\| project (.*)$') | ForEach-Object { $_.Groups[1].Value })
+            $projections.Count -gt 0 -and @($projections | Where-Object { $_ -notmatch '^id,' }).Count -eq 0
+        } -Times 2 -Exactly
         @($projects.Name) | Should -Be @('alpha', 'beta', 'zeta')
         $projects[1].SubscriptionName | Should -Be 'Sub Two'
         $projects[0].ResourceGroup | Should -Be 'rg2'

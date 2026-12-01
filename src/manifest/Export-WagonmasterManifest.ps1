@@ -479,12 +479,13 @@ function Find-HCSProject {
         narrow the list to values the user already gave.
     #>
     param([string]$Subscription = '', [string]$ResourceGroup = '', [string]$Project = '')
+    # Every projection keeps id: Resource Graph returns a skip token only when id is in the results.
     $query = @'
 resources
 | where type =~ 'microsoft.migrate/migrateprojects'
-| project name, resourceGroup, subscriptionId, location
+| project id, name, resourceGroup, subscriptionId, location
 | join kind=leftouter (resourcecontainers | where type =~ 'microsoft.resources/subscriptions' | project subscriptionId, subscriptionName = name) on subscriptionId
-| project name, resourceGroup, subscriptionId, subscriptionName, location
+| project id, name, resourceGroup, subscriptionId, subscriptionName, location
 '@
     $rows = [System.Collections.Generic.List[object]]::new()
     $skipToken = $null
