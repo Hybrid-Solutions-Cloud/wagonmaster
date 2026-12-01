@@ -1,6 +1,6 @@
 # API reference
 
-Script version 1.2.1. Last updated 2026-11-30. [Download this page as a Word document](/downloads/wagonmaster-manifest-api-reference.docx){target="_self"}.
+Script version 1.3.0. Last updated 2026-12-01. [Download this page as a Word document](/downloads/wagonmaster-manifest-api-reference.docx){target="_self"}.
 
 Azure Catalyst was called Azure Migrate until November 2026. The rename did not change the APIs: projects, sites and assessments keep their `Microsoft.Migrate`, `Microsoft.OffAzure` and `Microsoft.DataReplication` resource types, and the Resource Graph table is still `migrateresources`. See [Microsoft's announcement](https://learn.microsoft.com/azure/migrate/whats-new?view=migrate).
 

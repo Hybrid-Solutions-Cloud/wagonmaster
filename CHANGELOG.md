@@ -6,9 +6,6 @@ All notable changes to this repository are recorded here. Each tool is versioned
 
 ### Unreleased
 
-- Stable API versions (#24): `MigrateProject` moves to `2020-05-01` and `Assessment` to `2024-01-15`, and web app assessments get their own `WebAppAssessment` key at `2024-01-15`. Business cases keep their preview version under a new `BusinessCase` key, since no stable version exists; the shared `AssessmentPreview` key is gone. Checked against a live project: no field was removed, the project gains six fields. Microsoft Learn lists `2023-01-01` for Migrate projects, but Azure rejects it.
-- Fix from review of #61: the project search keeps `id` in its query, which Resource Graph needs to return a paging token. Without it, an identity that can read more than one page of projects got a silently shortened list.
-- Finding the project: one Resource Graph query lists every Azure Catalyst project the identity can read, across all its subscriptions, in a single picker with subscription, resource group and region. No separate subscription step; a single visible project is used without asking; values already given narrow the list; an interactive account in several tenants picks the tenant first. If the search fails, the old subscription then project picker is used. New `-ListProjects` prints the projects (and writes `projects-<time>.csv` when an output folder is set) and stops, for every sign in method (#46).
 - Report text says Azure Catalyst, the new name for Azure Migrate.
 - `Get-Help -Full` now shows the script's help. A blank line was missing after `#Requires`, so PowerShell ignored the whole help block.
 - Fixed `ConvertTo-HCSEmbeddedJson`: it replaced U+2028 and U+2029 with the same characters instead of their JSON escapes. The script is now plain ASCII, which also clears the analyzer BOM warning.
@@ -30,8 +27,13 @@ All notable changes to this repository are recorded here. Each tool is versioned
 
 ## Wagonmaster Manifest
 
-### Unreleased
+### 1.3.0 (2026-12-01)
 
+First release checked against a real Azure Catalyst project.
+
+- Stable API versions (#24): `MigrateProject` moves to `2020-05-01` and `Assessment` to `2024-01-15`, and web app assessments get their own `WebAppAssessment` key at `2024-01-15`. Business cases keep their preview version under a new `BusinessCase` key, since no stable version exists; the shared `AssessmentPreview` key is gone. Checked against a live project: no field was removed, the project gains six fields. Microsoft Learn lists `2023-01-01` for Migrate projects, but Azure rejects it.
+- Fix from review of #61: the project search keeps `id` in its query, which Resource Graph needs to return a paging token. Without it, an identity that can read more than one page of projects got a silently shortened list.
+- Finding the project: one Resource Graph query lists every Azure Catalyst project the identity can read, across all its subscriptions, in a single picker with subscription, resource group and region. No separate subscription step; a single visible project is used without asking; values already given narrow the list; an interactive account in several tenants picks the tenant first. If the search fails, the old subscription then project picker is used. New `-ListProjects` prints the projects (and writes `projects-<time>.csv` when an output folder is set) and stops, for every sign in method (#46).
 - Fixes from review of #57 and #59: a Resource Graph 403 part way through paging now marks the datasets already written as Partial; a remembered denial only skips calls under the same top-level resource, so another site or vault is still tried; and the dry run shows resources whose own area is not selected as covered by Resource Graph when that area runs.
 - The dry run groups linked resources by how they will be exported: directly in a named stage, through Resource Graph only, or not at all because their area is not selected. A second log line counts the sites a master site adds, so the counts agree (#53).
 - Start up imports each Az module once and hides the "Loaded Module" lines Az writes, which pipelines and Automation showed about ten times. `Export-Csv` no longer passes the obsolete `-NoTypeInformation`, which printed a warning for every API call on PowerShell 7.7 (#53).
