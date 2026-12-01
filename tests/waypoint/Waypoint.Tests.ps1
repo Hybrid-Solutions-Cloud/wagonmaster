@@ -27,6 +27,20 @@ Describe 'New-WagonmasterWaypoint.ps1' {
         $script:parseErrors | ForEach-Object { "$($_.Extent.StartLineNumber): $($_.Message)" } | Should -BeNullOrEmpty
     }
 
+    It 'has comment based help that Get-Help can read' {
+        # A #Requires line directly above <# makes PowerShell ignore the whole help block.
+        $help = Get-Help $script:scriptPath -Full
+        $help.Synopsis | Should -Match '^Builds '
+        @($help.parameters.parameter) | Where-Object { -not $_.description } | ForEach-Object name | Should -BeNullOrEmpty
+        @($help.examples.example).Count | Should -BeGreaterThan 0
+    }
+
+    It 'is plain ASCII' {
+        # Editors and tools can silently turn an escape such as backslash u2028 into the literal
+        # character, which once made ConvertTo-HCSEmbeddedJson a no-op.
+        @([System.IO.File]::ReadAllBytes($script:scriptPath) | Where-Object { $_ -gt 127 }).Count | Should -Be 0
+    }
+
     It 'never signs in to or calls Azure' {
         $script:source | Should -Not -Match 'Invoke-AzRestMethod|Connect-AzAccount|Search-AzGraph|Invoke-RestMethod|Invoke-WebRequest'
     }

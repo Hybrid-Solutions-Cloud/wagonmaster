@@ -1,4 +1,5 @@
 #Requires -Version 7.0
+
 <#
 .SYNOPSIS
     Exports all available data from an Azure Migrate project to CSV and JSON.
@@ -156,6 +157,8 @@
 [CmdletBinding()]
 [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingConvertToSecureStringWithPlainText', '',
     Justification = 'AZURE_CLIENT_SECRET is the standard environment variable for a service principal secret. It is converted in memory and never written to disk or logs.')]
+[Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSReviewUnusedParameter', 'IncludeSoftwareInventory',
+    Justification = 'Read through script scope inside the discovery helper, which the rule cannot see.')]
 param(
     [string]$ConfigPath = '',
 
@@ -208,7 +211,7 @@ $script:manifest = [System.Collections.Generic.List[object]]::new()
 
 # === Functions ===
 
-function Write-Log {
+function Write-HCSLog {
     param([string]$Message, [string]$Level = 'INFO')
     $ts   = Get-Date -Format 'yyyy-MM-dd HH:mm:ss'
     $line = "[$ts] [$Level] $Message"
@@ -227,11 +230,11 @@ function Write-Log {
 function Install-HCSModuleIfMissing {
     param([Parameter(Mandatory)][string]$Name)
     if (-not (Get-Module -Name $Name -ListAvailable)) {
-        Write-Log "Installing PowerShell module '$Name' for the current user..." 'HEADER'
+        Write-HCSLog "Installing PowerShell module '$Name' for the current user..." 'HEADER'
         try {
             Install-Module -Name $Name -Force -Scope CurrentUser -AllowClobber -Repository PSGallery
         } catch {
-            Write-Log "Could not install module '$Name': $($_.Exception.Message)" 'FAIL'
+            Write-HCSLog "Could not install module '$Name': $($_.Exception.Message)" 'FAIL'
             throw
         }
     }
@@ -259,7 +262,7 @@ function Import-HCSConfig {
             $parent = Split-Path -Path $Path -Parent
             if ($parent -and -not (Test-Path $parent)) { New-Item -ItemType Directory -Path $parent -Force | Out-Null }
             Copy-Item -Path $source -Destination $Path
-            Write-Log "Created '$Path' from the example. Fill in your values and run again." 'WARN'
+            Write-HCSLog "Created '$Path' from the example. Fill in your values and run again." 'WARN'
         }
         throw "Config file not found: $Path"
     }
@@ -267,7 +270,7 @@ function Import-HCSConfig {
     try {
         $parsed = Get-Content -Path $Path -Raw | ConvertFrom-Yaml
     } catch {
-        Write-Log "Config file '$Path' is not valid YAML: $($_.Exception.Message)" 'FAIL'
+        Write-HCSLog "Config file '$Path' is not valid YAML: $($_.Exception.Message)" 'FAIL'
         throw
     }
     if ($null -eq $parsed) { return @{} }
@@ -279,12 +282,12 @@ function Import-HCSConfig {
     $clean = @{}
     foreach ($key in $parsed.Keys) {
         if ([string]$key -eq 'client_secret') {
-            Write-Log "Ignoring 'client_secret' in the config file. Use -ClientSecret or AZURE_CLIENT_SECRET instead." 'WARN'
+            Write-HCSLog "Ignoring 'client_secret' in the config file. Use -ClientSecret or AZURE_CLIENT_SECRET instead." 'WARN'
             continue
         }
         $clean[[string]$key] = $parsed[$key]
     }
-    Write-Log "Loaded config file '$Path'." 'PASS'
+    Write-HCSLog "Loaded config file '$Path'." 'PASS'
     return $clean
 }
 
@@ -303,17 +306,17 @@ function Resolve-HCSSetting {
         [switch]$Optional
     )
     if (-not [string]::IsNullOrWhiteSpace($ParameterValue)) {
-        Write-Log "$Name set from parameter." 'VERBOSE'
+        Write-HCSLog "$Name set from parameter." 'VERBOSE'
         return $ParameterValue.Trim()
     }
     if ($ConfigKey -and $script:config.ContainsKey($ConfigKey) -and -not [string]::IsNullOrWhiteSpace([string]$script:config[$ConfigKey])) {
-        Write-Log "$Name set from config key '$ConfigKey'." 'VERBOSE'
+        Write-HCSLog "$Name set from config key '$ConfigKey'." 'VERBOSE'
         return ([string]$script:config[$ConfigKey]).Trim()
     }
     if ($EnvVarName) {
         $envValue = [Environment]::GetEnvironmentVariable($EnvVarName)
         if (-not [string]::IsNullOrWhiteSpace($envValue)) {
-            Write-Log "$Name set from environment variable '$EnvVarName'." 'VERBOSE'
+            Write-HCSLog "$Name set from environment variable '$EnvVarName'." 'VERBOSE'
             return $envValue.Trim()
         }
     }
@@ -370,7 +373,7 @@ function Connect-HCSAzure {
                 $context = Get-AzContext -ErrorAction SilentlyContinue
                 $reuse = $context -and $context.Account -and ([string]::IsNullOrWhiteSpace($Tenant) -or $context.Tenant.Id -eq $Tenant)
                 if ($reuse) {
-                    Write-Log "Reusing existing Azure session for '$($context.Account.Id)'." 'PASS'
+                    Write-HCSLog "Reusing existing Azure session for '$($context.Account.Id)'." 'PASS'
                     return
                 }
                 if (-not $script:canPrompt) {
@@ -380,7 +383,7 @@ function Connect-HCSAzure {
                 if ($Tenant)       { $connectParams['Tenant'] = $Tenant }
                 if ($Subscription) { $connectParams['Subscription'] = $Subscription }
                 if ($DeviceCode)   { $connectParams['UseDeviceAuthentication'] = $true }
-                Write-Log 'Signing in interactively...' 'HEADER'
+                Write-HCSLog 'Signing in interactively...' 'HEADER'
                 Connect-AzAccount @connectParams | Out-Null
             }
             'ManagedIdentity' {
@@ -389,26 +392,26 @@ function Connect-HCSAzure {
                 if ($IdentityClientId) { $connectParams['AccountId'] = $IdentityClientId }
                 if ($Tenant)           { $connectParams['Tenant'] = $Tenant }
                 $label = if ($IdentityClientId) { "user-assigned identity '$IdentityClientId'" } else { 'system-assigned identity' }
-                Write-Log "Signing in with managed $label..." 'HEADER'
+                Write-HCSLog "Signing in with managed $label..." 'HEADER'
                 Connect-AzAccount @connectParams | Out-Null
             }
             'ServicePrincipal' {
                 if ($Thumbprint) {
-                    Write-Log "Signing in as service principal '$AppId' with certificate..." 'HEADER'
+                    Write-HCSLog "Signing in as service principal '$AppId' with certificate..." 'HEADER'
                     Connect-AzAccount -ServicePrincipal -ApplicationId $AppId -CertificateThumbprint $Thumbprint -Tenant $Tenant -Scope Process -ErrorAction Stop | Out-Null
                 } else {
-                    Write-Log "Signing in as service principal '$AppId' with client secret..." 'HEADER'
+                    Write-HCSLog "Signing in as service principal '$AppId' with client secret..." 'HEADER'
                     $credential = [pscredential]::new($AppId, $Secret)
                     Connect-AzAccount -ServicePrincipal -Credential $credential -Tenant $Tenant -Scope Process -ErrorAction Stop | Out-Null
                 }
             }
         }
     } catch {
-        Write-Log "Azure sign-in failed ($Method): $($_.Exception.Message)" 'FAIL'
+        Write-HCSLog "Azure sign-in failed ($Method): $($_.Exception.Message)" 'FAIL'
         throw
     }
     $context = Get-AzContext
-    Write-Log "Signed in as '$($context.Account.Id)' in tenant '$($context.Tenant.Id)'." 'PASS'
+    Write-HCSLog "Signed in as '$($context.Account.Id)' in tenant '$($context.Tenant.Id)'." 'PASS'
 }
 
 function Invoke-HCSArmRequest {
@@ -426,7 +429,7 @@ function Invoke-HCSArmRequest {
         }
         if (($status -in @(429, 500, 502, 503, 504)) -and ($attempt -lt 6)) {
             $delay = [math]::Min(60, [math]::Pow(2, $attempt) * 2)
-            Write-Log "HTTP $status, retrying in $delay seconds (attempt $attempt)..." 'WARN'
+            Write-HCSLog "HTTP $status, retrying in $delay seconds (attempt $attempt)..." 'WARN'
             Start-Sleep -Seconds $delay
             continue
         }
@@ -434,7 +437,7 @@ function Invoke-HCSArmRequest {
         try {
             $errorBody = $response.Content | ConvertFrom-Json -Depth 20
             if ($errorBody.PSObject.Properties['error']) { $detail = "$($errorBody.error.code): $($errorBody.error.message)" }
-        } catch { Write-Log 'Error response body was not JSON.' 'DEBUG' }
+        } catch { Write-HCSLog 'Error response body was not JSON.' 'DEBUG' }
         if ($detail -and $detail.Length -gt 400) { $detail = $detail.Substring(0, 400) + '...' }
         $exception = [System.Exception]::new("HTTP $status $detail")
         $exception.Data['StatusCode'] = $status
@@ -489,10 +492,10 @@ function Add-HCSDataset {
         $statusCode = if ($_.Exception.Data.Contains('StatusCode')) { [int]$_.Exception.Data['StatusCode'] } else { 0 }
         if ($statusCode -in @(400, 404)) {
             $status = 'NotAvailable'
-            Write-Log "$DatasetName not available for this project ($($_.Exception.Message))." 'VERBOSE'
+            Write-HCSLog "$DatasetName not available for this project ($($_.Exception.Message))." 'VERBOSE'
         } else {
             $status = 'Error'
-            Write-Log "$DatasetName failed: $($_.Exception.Message)" 'WARN'
+            Write-HCSLog "$DatasetName failed: $($_.Exception.Message)" 'WARN'
         }
         $message = $_.Exception.Message
     }
@@ -510,7 +513,7 @@ function Add-HCSDataset {
     return , $records
 }
 
-function Add-HCSDatasetRecords {
+function Add-HCSDatasetRecord {
     # Stores records that were already retrieved (for example from Resource Graph).
     param(
         [Parameter(Mandatory)][string]$DatasetName,
@@ -661,13 +664,13 @@ function Export-HCSDataset {
     }
 }
 
-function Get-HCSLinkedResourceIds {
+function Get-HCSLinkedResourceId {
     <#
         Finds the discovery sites, assessment projects and vaults that belong to the Migrate
         project by reading the resource IDs registered in its solutions. Falls back to every
         Azure Migrate resource in the resource group when none are found.
     #>
-    param([Parameter(Mandatory)][string]$ProjectId, [object[]]$Solutions, [Parameter(Mandatory)][string]$ResourceGroup)
+    param([object[]]$Solutions, [Parameter(Mandatory)][string]$ResourceGroup)
 
     $pattern = '(?i)/subscriptions/[0-9a-f\-]{36}/resourceGroups/[^/"\\]+/providers/(Microsoft\.OffAzure/[A-Za-z]+Sites|Microsoft\.Migrate/assessmentProjects|Microsoft\.RecoveryServices/vaults|Microsoft\.DataReplication/replicationVaults)/[^/"\\?]+'
     $ids = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
@@ -677,19 +680,19 @@ function Get-HCSLinkedResourceIds {
     }
 
     if ($ids.Count -gt 0) {
-        Write-Log "Found $($ids.Count) resources linked to the project through its solutions." 'PASS'
+        Write-HCSLog "Found $($ids.Count) resources linked to the project through its solutions." 'PASS'
     } else {
-        Write-Log "No linked resource IDs in the project solutions. Using all Azure Migrate resources in '$ResourceGroup'." 'WARN'
+        Write-HCSLog "No linked resource IDs in the project solutions. Using all Azure Migrate resources in '$ResourceGroup'." 'WARN'
         $typePattern = '^(Microsoft\.OffAzure/[A-Za-z]+Sites|Microsoft\.Migrate/assessmentProjects|Microsoft\.RecoveryServices/vaults|Microsoft\.DataReplication/replicationVaults)$'
         try {
             Get-AzResource -ResourceGroupName $ResourceGroup -ErrorAction Stop |
                 Where-Object { $_.ResourceType -match $typePattern } |
                 ForEach-Object { [void]$ids.Add($_.ResourceId) }
         } catch {
-            Write-Log "Could not list resources in '$ResourceGroup': $($_.Exception.Message)" 'FAIL'
+            Write-HCSLog "Could not list resources in '$ResourceGroup': $($_.Exception.Message)" 'FAIL'
             throw
         }
-        Write-Log "Found $($ids.Count) Azure Migrate resources in the resource group." 'PASS'
+        Write-HCSLog "Found $($ids.Count) Azure Migrate resources in the resource group." 'PASS'
     }
 
     # Master sites list the VMware, Hyper-V and server sites they aggregate.
@@ -700,7 +703,7 @@ function Get-HCSLinkedResourceIds {
                 if ($siteId) { [void]$ids.Add([string]$siteId) }
             }
         } catch {
-            Write-Log "Could not read master site '$masterSiteId': $($_.Exception.Message)" 'WARN'
+            Write-HCSLog "Could not read master site '$masterSiteId': $($_.Exception.Message)" 'WARN'
         }
     }
     return , @($ids)
@@ -722,14 +725,14 @@ function Export-HCSDiscoveryData {
 
         switch -Regex ($siteId) {
             '/VMwareSites/' {
-                Write-Log "Discovery: VMware site '$siteName'" 'HEADER'
+                Write-HCSLog "Discovery: VMware site '$siteName'" 'HEADER'
                 [void](Add-HCSDataset -DatasetName 'Discovery_Sites' -Path "$($siteId)?$api" -Context $context)
                 [void](Add-HCSDataset -DatasetName 'Discovery_VMware_vCenters' -Path "$siteId/vCenters?$api" -Context $context)
                 $machines = Add-HCSDataset -DatasetName 'Discovery_VMware_Machines' -Path "$siteId/machines?$api" -Context $context
                 $machineCollections.Add(@{ Records = $machines; Context = $context })
             }
             '/HyperVSites/' {
-                Write-Log "Discovery: Hyper-V site '$siteName'" 'HEADER'
+                Write-HCSLog "Discovery: Hyper-V site '$siteName'" 'HEADER'
                 [void](Add-HCSDataset -DatasetName 'Discovery_Sites' -Path "$($siteId)?$api" -Context $context)
                 [void](Add-HCSDataset -DatasetName 'Discovery_HyperV_Hosts' -Path "$siteId/hosts?$api" -Context $context)
                 [void](Add-HCSDataset -DatasetName 'Discovery_HyperV_Clusters' -Path "$siteId/clusters?$api" -Context $context)
@@ -737,18 +740,18 @@ function Export-HCSDiscoveryData {
                 $machineCollections.Add(@{ Records = $machines; Context = $context })
             }
             '/ServerSites/' {
-                Write-Log "Discovery: physical/other-cloud site '$siteName'" 'HEADER'
+                Write-HCSLog "Discovery: physical/other-cloud site '$siteName'" 'HEADER'
                 [void](Add-HCSDataset -DatasetName 'Discovery_Sites' -Path "$($siteId)?$api" -Context $context)
                 $machines = Add-HCSDataset -DatasetName 'Discovery_Physical_Machines' -Path "$siteId/machines?$api" -Context $context
                 $machineCollections.Add(@{ Records = $machines; Context = $context })
             }
             '/ImportSites/' {
-                Write-Log "Discovery: import site '$siteName'" 'HEADER'
+                Write-HCSLog "Discovery: import site '$siteName'" 'HEADER'
                 [void](Add-HCSDataset -DatasetName 'Discovery_Sites' -Path "$($siteId)?$api" -Context $context)
                 [void](Add-HCSDataset -DatasetName 'Discovery_Imported_Machines' -Path "$siteId/machines?$api" -Context $context)
             }
             '/MasterSites/' {
-                Write-Log "Discovery: master site '$siteName' (SQL and web apps)" 'HEADER'
+                Write-HCSLog "Discovery: master site '$siteName' (SQL and web apps)" 'HEADER'
                 [void](Add-HCSDataset -DatasetName 'Discovery_Sites' -Path "$($siteId)?$api" -Context $context)
                 $sqlSites = Add-HCSDataset -DatasetName 'Discovery_SqlSites' -Path "$siteId/sqlSites?$api" -Context $context
                 foreach ($sqlSite in $sqlSites) {
@@ -770,13 +773,13 @@ function Export-HCSDiscoveryData {
                     [void](Add-HCSDataset -DatasetName 'Discovery_Tomcat_WebApps' -Path "$webAppSiteId/tomcatWebApplications?$api" -Context $webContext)
                 }
             }
-            default { Write-Log "Skipping unrecognized site type: $siteId" 'VERBOSE' }
+            default { Write-HCSLog "Skipping unrecognized site type: $siteId" 'VERBOSE' }
         }
     }
 
     if ($IncludeSoftwareInventory) {
         $total = ($machineCollections | ForEach-Object { $_.Records.Count } | Measure-Object -Sum).Sum
-        Write-Log "Software inventory: querying $total machines (one call each)..." 'HEADER'
+        Write-HCSLog "Software inventory: querying $total machines (one call each)..." 'HEADER'
         $done = 0
         foreach ($collection in $machineCollections) {
             foreach ($machine in $collection.Records) {
@@ -787,7 +790,7 @@ function Export-HCSDiscoveryData {
                 if (-not $machineName) { $machineName = Get-HCSResourceName $machineId }
                 $context = [ordered]@{ Project = $Project; Site = $collection.Context['Site']; Machine = $machineName; MachineId = $machineId }
                 [void](Add-HCSDataset -DatasetName 'Discovery_SoftwareInventory' -Path "$machineId/softwareInventories?$api" -Context $context)
-                if ($done % 50 -eq 0) { Write-Log "Software inventory: $done of $total machines done." 'INFO' }
+                if ($done % 50 -eq 0) { Write-HCSLog "Software inventory: $done of $total machines done." 'INFO' }
             }
         }
     }
@@ -800,7 +803,7 @@ function Export-HCSAssessmentData {
 
     foreach ($assessmentProjectId in $ResourceIds | Where-Object { $_ -match '/providers/Microsoft\.Migrate/assessmentProjects/' }) {
         $assessmentProjectName = Get-HCSResourceName $assessmentProjectId
-        Write-Log "Assessments: assessment project '$assessmentProjectName'" 'HEADER'
+        Write-HCSLog "Assessments: assessment project '$assessmentProjectName'" 'HEADER'
         $context = [ordered]@{ Project = $Project; AssessmentProject = $assessmentProjectName }
 
         [void](Add-HCSDataset -DatasetName 'Assessment_Projects' -Path "$($assessmentProjectId)?$api" -Context $context)
@@ -868,7 +871,7 @@ function Export-HCSMigrationData {
     param([Parameter(Mandatory)][AllowEmptyCollection()][string[]]$ResourceIds, [string]$Project)
     foreach ($vaultId in $ResourceIds | Where-Object { $_ -match '/providers/Microsoft\.RecoveryServices/vaults/' }) {
         $vaultName = Get-HCSResourceName $vaultId
-        Write-Log "Migration: Recovery Services vault '$vaultName'" 'HEADER'
+        Write-HCSLog "Migration: Recovery Services vault '$vaultName'" 'HEADER'
         $api = "api-version=$($ApiVersions.RecoveryServices)"
         $context = [ordered]@{ Project = $Project; Vault = $vaultName }
         [void](Add-HCSDataset -DatasetName 'Migration_ReplicationMigrationItems' -Path "$vaultId/replicationMigrationItems?$api" -Context $context)
@@ -877,7 +880,7 @@ function Export-HCSMigrationData {
     }
     foreach ($vaultId in $ResourceIds | Where-Object { $_ -match '/providers/Microsoft\.DataReplication/replicationVaults/' }) {
         $vaultName = Get-HCSResourceName $vaultId
-        Write-Log "Migration: replication vault '$vaultName'" 'HEADER'
+        Write-HCSLog "Migration: replication vault '$vaultName'" 'HEADER'
         $api = "api-version=$($ApiVersions.DataReplication)"
         $context = [ordered]@{ Project = $Project; Vault = $vaultName }
         [void](Add-HCSDataset -DatasetName 'Migration_DataReplication_ProtectedItems' -Path "$vaultId/protectedItems?$api" -Context $context)
@@ -887,7 +890,7 @@ function Export-HCSMigrationData {
 
 function Export-HCSResourceGraphData {
     param([Parameter(Mandatory)][string]$Subscription, [Parameter(Mandatory)][string]$ResourceGroup, [string]$Project)
-    Write-Log 'Resource Graph: querying MigrateResources table...' 'HEADER'
+    Write-HCSLog 'Resource Graph: querying MigrateResources table...' 'HEADER'
     $query = "migrateresources | where subscriptionId =~ '$Subscription' and resourceGroup =~ '$ResourceGroup'"
     $all = [System.Collections.Generic.List[object]]::new()
     try {
@@ -901,7 +904,7 @@ function Export-HCSResourceGraphData {
             $skipToken = if ($result.PSObject.Properties['SkipToken']) { $result.SkipToken } else { $null }
         } while ($skipToken)
     } catch {
-        Write-Log "Resource Graph query failed: $($_.Exception.Message)" 'WARN'
+        Write-HCSLog "Resource Graph query failed: $($_.Exception.Message)" 'WARN'
         $script:manifest.Add([pscustomobject]@{ Dataset = 'ResourceGraph'; Source = 'migrateresources'; Records = 0; Status = 'Error'; Message = $_.Exception.Message })
         return
     }
@@ -910,14 +913,14 @@ function Export-HCSResourceGraphData {
     foreach ($typeGroup in $byType) {
         $typeTail = (($typeGroup.Name -replace '^microsoft\.offazure/', '') -replace '^microsoft\.migrate/', '') -replace '/', '_'
         if (-not $typeTail) { $typeTail = 'unknown' }
-        Add-HCSDatasetRecords -DatasetName "ResourceGraph_$typeTail" -Items @($typeGroup.Group) -Source "migrateresources type '$($typeGroup.Name)'" -Context $context
+        Add-HCSDatasetRecord -DatasetName "ResourceGraph_$typeTail" -Items @($typeGroup.Group) -Source "migrateresources type '$($typeGroup.Name)'" -Context $context
     }
-    Write-Log "Resource Graph: $($all.Count) records across $(@($byType).Count) types." 'PASS'
+    Write-HCSLog "Resource Graph: $($all.Count) records across $(@($byType).Count) types." 'PASS'
 }
 
 # === Main ===
 
-Write-Log 'Azure Migrate project export' 'HEADER'
+Write-HCSLog 'Azure Migrate project export' 'HEADER'
 
 # Modules
 foreach ($moduleName in @('Az.Accounts', 'Az.Resources')) { Install-HCSModuleIfMissing -Name $moduleName }
@@ -941,7 +944,7 @@ $validMethods = @('Interactive', 'ManagedIdentity', 'ServicePrincipal')
 $authMethodValue = $validMethods | Where-Object { $_ -eq $authMethodValue } | Select-Object -First 1
 if (-not $authMethodValue) { throw "AuthMethod must be one of: $($validMethods -join ', ')." }
 if (-not $script:canPrompt) {
-    Write-Log 'Non-interactive run: prompts are disabled, all values must come from parameters, config or environment.' 'INFO'
+    Write-HCSLog 'Non-interactive run: prompts are disabled, all values must come from parameters, config or environment.' 'INFO'
 }
 
 # Sign-in values
@@ -999,10 +1002,10 @@ if (-not $subscriptionIdValue) {
 try {
     Set-AzContext -Subscription $subscriptionIdValue -ErrorAction Stop | Out-Null
 } catch {
-    Write-Log "Cannot switch to subscription '$subscriptionIdValue': $($_.Exception.Message)" 'FAIL'
+    Write-HCSLog "Cannot switch to subscription '$subscriptionIdValue': $($_.Exception.Message)" 'FAIL'
     throw
 }
-Write-Log "Subscription: $subscriptionIdValue" 'PASS'
+Write-HCSLog "Subscription: $subscriptionIdValue" 'PASS'
 
 # Resource group and project
 $resourceGroupValue = Resolve-HCSSetting -Name 'ResourceGroupName' -ParameterValue $ResourceGroupName -ConfigKey 'resource_group_name' -EnvVarName 'WAGONMASTER_RESOURCE_GROUP' -Optional
@@ -1025,7 +1028,7 @@ if (-not ($resourceGroupValue -and $projectNameValue)) {
 # These values go into REST paths and a Resource Graph query, so reject anything unexpected.
 if ($resourceGroupValue -notmatch '^[\w\-\.\(\)]{1,90}$') { throw "ResourceGroupName '$resourceGroupValue' contains characters that are not valid in a resource group name." }
 if ($projectNameValue -notmatch '^[\w\-\.]{1,260}$') { throw "ProjectName '$projectNameValue' contains characters that are not valid in a project name." }
-Write-Log "Project: $projectNameValue (resource group: $resourceGroupValue)" 'PASS'
+Write-HCSLog "Project: $projectNameValue (resource group: $resourceGroupValue)" 'PASS'
 
 $outputRoot = Resolve-HCSSetting -Name 'OutputPath' -ParameterValue $OutputPath -ConfigKey 'output_path' -EnvVarName 'WAGONMASTER_OUTPUT_PATH' -PromptText 'Output folder' -DefaultValue $DefaultOutputPath
 
@@ -1038,7 +1041,7 @@ if ($projectRecords.Count -eq 0) {
     throw "Cannot read Azure Migrate project '$projectNameValue' in resource group '$resourceGroupValue'. Check the names and that this identity has Reader on the resource group. Detail: $reason"
 }
 $solutions = Add-HCSDataset -DatasetName 'Project_Solutions' -Path "$projectId/solutions?$projectApi" -Context ([ordered]@{ Project = $projectNameValue })
-$linkedIds = Get-HCSLinkedResourceIds -ProjectId $projectId -Solutions @($solutions) -ResourceGroup $resourceGroupValue
+$linkedIds = Get-HCSLinkedResourceId -Solutions @($solutions) -ResourceGroup $resourceGroupValue
 
 if ($DryRun) {
     Write-Host ''
@@ -1046,7 +1049,7 @@ if ($DryRun) {
     foreach ($id in ($linkedIds | Sort-Object)) { Write-Host "  $id" -ForegroundColor Yellow }
     if (-not $SkipResourceGraph) { Write-Host "  Resource Graph: migrateresources in '$resourceGroupValue'" -ForegroundColor Yellow }
     Write-Host "DRY RUN: output would be written under '$outputRoot'. No data APIs called, no files written." -ForegroundColor Yellow
-    Write-Log "Log file: $script:logFile" 'INFO'
+    Write-HCSLog "Log file: $script:logFile" 'INFO'
     return
 }
 
@@ -1065,11 +1068,11 @@ try {
     New-Item -ItemType Directory -Path $csvFolder -Force | Out-Null
     New-Item -ItemType Directory -Path $jsonFolder -Force | Out-Null
 } catch {
-    Write-Log "Cannot create output folder '$runFolder': $($_.Exception.Message)" 'FAIL'
+    Write-HCSLog "Cannot create output folder '$runFolder': $($_.Exception.Message)" 'FAIL'
     throw
 }
 
-Write-Log "Writing files to '$runFolder'..." 'HEADER'
+Write-HCSLog "Writing files to '$runFolder'..." 'HEADER'
 $exported = 0
 foreach ($datasetName in $script:datasets.Keys) {
     $records = @($script:datasets[$datasetName])
@@ -1078,7 +1081,7 @@ foreach ($datasetName in $script:datasets.Keys) {
         Export-HCSDataset -DatasetName $datasetName -Records $records -CsvFolder $csvFolder -JsonFolder $jsonFolder
         $exported++
     } catch {
-        Write-Log "Failed to write '$datasetName': $($_.Exception.Message)" 'FAIL'
+        Write-HCSLog "Failed to write '$datasetName': $($_.Exception.Message)" 'FAIL'
     }
 }
 
@@ -1120,7 +1123,7 @@ Write-Host ''
 $summary | Where-Object Records -gt 0 | Format-Table Dataset, Records, Status -AutoSize | Out-String | Write-Host
 $errorCount = @($summary | Where-Object Status -in 'Error', 'Partial').Count
 if ($errorCount -gt 0) {
-    Write-Log "$errorCount datasets had errors. See _Summary.csv for details." 'WARN'
+    Write-HCSLog "$errorCount datasets had errors. See _Summary.csv for details." 'WARN'
 }
-Write-Log "Done. $exported datasets exported to '$runFolder'." 'PASS'
-Write-Log 'Reminder: export dependency data from the portal (Manage Dependencies > Export dependencies); it has no public API.' 'INFO'
+Write-HCSLog "Done. $exported datasets exported to '$runFolder'." 'PASS'
+Write-HCSLog 'Reminder: export dependency data from the portal (Manage Dependencies > Export dependencies); it has no public API.' 'INFO'

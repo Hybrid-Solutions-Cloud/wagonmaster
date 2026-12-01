@@ -1,12 +1,10 @@
 @{
     Severity     = @('Error', 'Warning')
     ExcludeRules = @(
-        # Status output uses Write-Host with colors by design, through the Write-Log helper.
-        'PSAvoidUsingWriteHost',
-        # Write-Log is a local helper defined in each script.
-        'PSAvoidOverwritingBuiltInCmdlets',
-        # Script level switches are read inside helper functions through script scope.
-        'PSReviewUnusedParameter',
-        'PSUseSingularNouns'
+        # Console tools by design: colored status lines, interactive pickers and the dry run
+        # listing are for the person running the script, not for the pipeline.
+        'PSAvoidUsingWriteHost'
     )
+    # Every other suppression is scoped in the script with a SuppressMessageAttribute and a
+    # justification, so the rule stays active for new code.
 }
