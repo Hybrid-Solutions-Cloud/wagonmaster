@@ -26,7 +26,7 @@ If the HCS Governance MCP server is available (`.mcp.json`), call `bootstrap` fo
 
 ## Current state
 
-Manifest (`src/manifest/Export-WagonmasterManifest.ps1`) parses and passes static tests and mocked unit tests in CI, but has never been run against Azure. Tests dot-source the script, which loads its functions and returns before the main block. The open work list is in `.ai/state/HANDOFF.md`.
+Manifest (`src/manifest/Export-WagonmasterManifest.ps1`) passes static tests and mocked unit tests in CI, and has been run against a real Azure Catalyst project: every dataset came back without an error (#5). Tests dot-source the script, which loads its functions and returns before the main block. The open work list is in `.ai/state/HANDOFF.md`.
 
 Waypoint (`src/waypoint/`) is a preview built on the two sample exports in `samples/` (Azure and Azure Local targets). It has never read an export from a real project. All field access in the report goes through the `MAP` table in `template/waypoint.html`: fix paths there, never in a view. Values from the export must only ever be written with text nodes, never as HTML.
 

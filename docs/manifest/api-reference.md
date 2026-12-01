@@ -278,7 +278,7 @@ The script uses eight Az cmdlets. All are read only except sign in and context s
 
 ## Verification status
 
-Every path in this doc was checked against the Microsoft Learn resource type reference on 2026-11-30: each resource type exists at the API version the script uses. None of the calls has been run against a live project yet, so the shape of the records and the read permissions still need a first real run to confirm.
+Every path in this doc was checked against the Microsoft Learn resource type reference on 2026-11-30: each resource type exists at the API version the script uses. On 2026-12-01 every call ran against a large real project with Reader, and none failed. That project had VMware, SQL Server, IIS, Tomcat and project level assessment data, so those record shapes are confirmed. It had no Hyper-V, server or import sites, no group based assessments, and no business cases, waves or replication items yet: those calls returned empty lists, so their record shapes are still unconfirmed.
 
 | Area | Resource types checked | Version |
 | --- | --- | --- |

@@ -5,7 +5,7 @@ Wagonmaster is a family of free, open source tools for migrations to Azure and A
 Microsoft renamed Azure Migrate to Azure Catalyst in November 2026. Existing projects keep working unchanged, and during the transition the Azure portal may still show the old name.
 
 ::: warning Early release
-Manifest has been code reviewed but has not yet been run against a live Azure Catalyst project. Run it with `-DryRun` first and check `_Summary.csv` after your first full export.
+Manifest has been run against a real Azure Catalyst project, and every dataset came back without an error. It is still an early release: run it with `-DryRun` first and check `_Summary.csv` after your first full export.
 :::
 
 ## Pick your path
