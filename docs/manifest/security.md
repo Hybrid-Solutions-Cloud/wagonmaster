@@ -37,7 +37,7 @@ Optional custom role, scoped to the one resource group:
   "Description": "Read only access to Azure Catalyst project data for export.",
   "Actions": [
     "Microsoft.Migrate/migrateProjects/read",
-    "Microsoft.Migrate/migrateProjects/solutions/read",
+    "Microsoft.Migrate/migrateProjects/*/read",
     "Microsoft.Migrate/assessmentProjects/read",
     "Microsoft.Migrate/assessmentProjects/*/read",
     "Microsoft.OffAzure/*/read",
@@ -58,6 +58,8 @@ Optional custom role, scoped to the one resource group:
 ```powershell
 New-AzRoleDefinition -InputFile .\wagonmaster-manifest-reader.json
 ```
+
+`Microsoft.Migrate/migrateProjects/*/read` covers the project's solutions and Microsoft's waves, tasks, migration entities and entity groups. Every action in the role is a read.
 
 Validate a custom role with `-DryRun` and then one full run. Any dataset that the role blocks shows as Error in `_Summary.csv`. With the custom role, pass `-ResourceGroupName` and `-ProjectName` explicitly, because the project picker may not list anything.
 

@@ -44,8 +44,9 @@ All versions are set in one place, the `$ApiVersions` block near the top of the 
 | `DataReplication` | `2021-02-16-preview` | `Microsoft.DataReplication/replicationVaults` | Replication items in the newer vault type | `2024-09-01` and `2026-05-01` |
 | `ProjectAssessment` | `2024-03-03-preview` | `Microsoft.Migrate/assessmentProjects` | Project level assessments (all types except Container Apps) | None |
 | `ContainerAppsAssessment` | `2025-09-09-preview` | `Microsoft.Migrate/assessmentProjects` | Project level Container Apps assessments | None |
+| `MigrateProjectWaves` | `2026-06-01-preview` | `Microsoft.Migrate/migrateProjects` | Waves, tasks, migration entities and entity groups | `2026-08-01-preview` in Microsoft's REST API specs, not yet listed on Microsoft Learn |
 
-Five of the eight are preview versions. Preview versions carry the highest risk of change, so check them first when a dataset starts to fail. Every version in use was still listed on Microsoft Learn on 2026-11-30. Moving to the newer stable versions can change field names in the records, so it waits until a live run gives a baseline to compare against.
+Six of the nine are preview versions. Preview versions carry the highest risk of change, so check them first when a dataset starts to fail. Every version in use was still listed on Microsoft Learn on 2026-11-30. Moving to the newer stable versions can change field names in the records, so it waits until a live run gives a baseline to compare against.
 
 ## Call sequence
 
@@ -60,8 +61,9 @@ Calls run in a fixed order, and each stage uses resource IDs returned by the sta
 7. **Software inventory.** Only with `-IncludeSoftwareInventory`: one GET per discovered machine.
 8. **Assessments.** For each assessment project: the project, its machines and groups. For each group: each assessment type. For each assessment: its assessed items. Then each project level assessment type, and for each assessment found, its children.
 9. **Business cases.** For each assessment project: business cases, then their evaluated items.
-10. **Migration status.** For each linked vault, unless `-SkipMigrationStatus` is set.
-11. **Resource Graph.** One paged query, unless `-SkipResourceGraph` is set.
+10. **Waves.** Four list calls on the project: waves, tasks, migration entities and entity groups.
+11. **Migration status.** For each linked vault, unless `-SkipMigrationStatus` is set.
+12. **Resource Graph.** One paged query, unless `-SkipResourceGraph` is set.
 
 With `-DryRun`, the script stops after step 5 and prints the resource IDs it found.
 
@@ -76,6 +78,10 @@ These calls find out what belongs to the project. Everything later depends on th
 | `Project` | `{project}` | Confirms the project exists and is readable. The run stops if this fails. |
 | `Project_Solutions` | `{project}/solutions` | Lists the tools registered to the project. The response holds the resource IDs of linked sites, assessment projects and vaults. |
 | None | `{masterSite}` with the `OffAzure` version | Reads `properties.sites` to find the VMware, Hyper-V and server sites behind a master site. |
+| `Project_Waves` | `{project}/waves` with the `MigrateProjectWaves` version | Microsoft's migration waves: name, planned and actual dates, status and stage |
+| `Project_Tasks` | `{project}/tasks` with the `MigrateProjectWaves` version | Tasks inside waves, groups or workloads, with stage and status |
+| `Project_MigrationEntities` | `{project}/migrationEntities` with the `MigrateProjectWaves` version | Each workload being migrated: its wave, target, strategy, tool, path and execution status |
+| `Project_MigrationEntityGroups` | `{project}/migrationEntityGroups` with the `MigrateProjectWaves` version | Applications being migrated: their waves and execution status |
 
 The script searches the solutions response for resource IDs of these types:
 
@@ -256,6 +262,7 @@ Every path in this doc was checked against the Microsoft Learn resource type ref
 | Area | Resource types checked | Version |
 | --- | --- | --- |
 | Project | `migrateProjects/solutions` | `2018-09-01-preview` |
+| Waves | `migrateProjects/waves`, `tasks`, `migrationEntities` and `migrationEntityGroups`, from the `ListByParent` operations in the REST API specs | `2026-06-01-preview` |
 | Discovery sites | `vmwareSites` with `vcenters` and `machines`; `hypervSites` with `hosts`, `clusters` and `machines`; `serverSites/machines`; `importSites/machines`; `masterSites`, whose `properties.sites` lists its child sites | `2023-06-06` |
 | Software inventory | `machines/softwareInventories` under VMware, Hyper-V and server sites | `2023-06-06` |
 | SQL discovery | `masterSites/sqlSites` with `sqlServers`, `sqlDatabases` and `sqlAvailabilityGroups` | `2023-06-06` |
@@ -301,4 +308,5 @@ $response.Content | ConvertFrom-Json | ConvertTo-Json -Depth 20
 - [Microsoft.DataReplication resource types and versions](https://learn.microsoft.com/azure/templates/microsoft.datareplication/allversions)
 - [Replication migration items list (vault level request path)](https://learn.microsoft.com/dotnet/api/azure.resourcemanager.recoveryservicessiterecovery.mocking.mockablerecoveryservicessiterecoveryresourcegroupresource.getsiterecoverymigrationitems)
 - [Azure REST API specs for Azure Catalyst assessments](https://github.com/Azure/azure-rest-api-specs/tree/main/specification/migrate/resource-manager/Microsoft.Migrate)
+- [Azure REST API specs for Azure Catalyst waves](https://github.com/Azure/azure-rest-api-specs/tree/main/specification/migrate/resource-manager/Microsoft.Migrate/Waves)
 - [Agentless dependency analysis export](https://learn.microsoft.com/azure/migrate/how-to-create-group-machine-dependencies-agentless#export-dependency-data)
