@@ -29,6 +29,9 @@ All notable changes to this repository are recorded here. Each tool is versioned
 
 ### Unreleased
 
+- Data Replication vault calls (migration status for moves to Azure Local) use `2024-09-01`. Azure no longer accepts `2021-02-16-preview`, and the first live runs got no data from those vaults (#54).
+- A call rejected for an unsupported API version is recorded as Error with a message saying to update `$ApiVersions`, instead of NotAvailable, which hid it (#54).
+- Resource Graph: a page that fails with BadRequest is retried with smaller pages, and throttling or server errors are retried with a wait. A failure now logs the code and details from the error body. If the query still stops part way, the `ResourceGraph_*` datasets already written show Partial instead of OK (#55).
 - Fixed before release: the project and solutions datasets, read before the run folder exists, were not written after the change to write datasets per stage; and a relative `-OutputPath` could fail. Found by review of #50.
 - The run folder is created as soon as the project is confirmed. `export.log` in it is written live, with one line per API call (records, pages, status, seconds), progress through long loops and a "still reading" line for long lists. `_CallLog.csv` is filled in as each call finishes and gains `Pages` and `Seconds` columns.
 - Records are saved to the run folder as they arrive instead of being held in memory, and each stage's CSV and JSON files are written when the stage finishes. Resource Graph is stored page by page. Memory no longer grows with the size of the project, and a stopped run keeps every finished stage. JSON files now hold one record per line.

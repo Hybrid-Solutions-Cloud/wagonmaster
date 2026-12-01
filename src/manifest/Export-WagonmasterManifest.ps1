@@ -207,7 +207,7 @@ $ApiVersions = @{
     Assessment       = '2023-03-15'
     AssessmentPreview = '2023-04-01-preview'
     RecoveryServices = '2024-04-01'
-    DataReplication  = '2021-02-16-preview'
+    DataReplication  = '2024-09-01'
     ProjectAssessment = '2024-03-03-preview'
     ContainerAppsAssessment = '2025-09-09-preview'
     MigrateProjectWaves = '2026-06-01-preview'
@@ -582,14 +582,19 @@ function Add-HCSDataset {
         }
     } catch {
         $statusCode = if ($_.Exception.Data.Contains('StatusCode')) { [int]$_.Exception.Data['StatusCode'] } else { 0 }
-        if ($statusCode -in @(400, 404)) {
+        $message = $_.Exception.Message
+        if ($statusCode -eq 400 -and $message -match 'UnsupportedApiVersion|InvalidApiVersion|NoRegisteredProviderFound') {
+            # A retired or unknown api-version is a script problem, not a missing feature.
+            $status = 'Error'
+            $message = "The API version in the script is not supported by Azure. Update `$ApiVersions at the top of the script. $message"
+            Write-HCSLog "$DatasetName failed: $message" 'WARN'
+        } elseif ($statusCode -in @(400, 404)) {
             $status = 'NotAvailable'
-            Write-HCSLog "$DatasetName not available for this project ($($_.Exception.Message))." 'VERBOSE'
+            Write-HCSLog "$DatasetName not available for this project ($message)." 'VERBOSE'
         } else {
             $status = 'Error'
-            Write-HCSLog "$DatasetName failed: $($_.Exception.Message)" 'WARN'
+            Write-HCSLog "$DatasetName failed: $message" 'WARN'
         }
-        $message = $_.Exception.Message
     }
     $timer.Stop()
     Save-HCSDatasetRecord -DatasetName $DatasetName -Records $records.ToArray()
@@ -1122,6 +1127,57 @@ function Export-HCSMigrationData {
     }
 }
 
+function Get-HCSGraphErrorText {
+    # Search-AzGraph errors carry the useful detail (code, message, inner details) in the
+    # exception body, while the exception message is only "invalid status code 'BadRequest'".
+    param([Parameter(Mandatory)][System.Management.Automation.ErrorRecord]$ErrorRecord)
+    $parts = [System.Collections.Generic.List[string]]::new()
+    $parts.Add($ErrorRecord.Exception.Message)
+    $bodyProperty = $ErrorRecord.Exception.PSObject.Properties['Body']
+    $errorObject = if ($bodyProperty -and $bodyProperty.Value) { Get-HCSPropertyValue -InputObject $bodyProperty.Value -Name 'Error' }
+    if ($errorObject) {
+        $code = Get-HCSPropertyValue -InputObject $errorObject -Name 'Code'
+        $text = Get-HCSPropertyValue -InputObject $errorObject -Name 'Message'
+        if ($code -or $text) { $parts.Add("$code $text".Trim()) }
+        foreach ($detail in @(Get-HCSPropertyValue -InputObject $errorObject -Name 'Details')) {
+            if ($null -eq $detail) { continue }
+            $detailCode = Get-HCSPropertyValue -InputObject $detail -Name 'Code'
+            $detailText = Get-HCSPropertyValue -InputObject $detail -Name 'Message'
+            if ($detailCode -or $detailText) { $parts.Add("$detailCode $detailText".Trim()) }
+        }
+    }
+    return ($parts -join ' | ')
+}
+
+function Invoke-HCSGraphPage {
+    # Reads one Resource Graph page. A BadRequest part way through a long query is retried
+    # with smaller pages (1000, 500, 100), since a page of large records can exceed the
+    # response size limit. Throttling and server errors are retried with a short wait.
+    param([Parameter(Mandatory)][string]$Query, [Parameter(Mandatory)][string]$Subscription, [string]$SkipToken)
+    $pageSizes = @(1000, 500, 100)
+    $sizeIndex = 0
+    $transientRetries = 0
+    while ($true) {
+        $graphParams = @{ Query = $Query; Subscription = $Subscription; First = $pageSizes[$sizeIndex]; ErrorAction = 'Stop' }
+        if ($SkipToken) { $graphParams['SkipToken'] = $SkipToken }
+        try {
+            return Search-AzGraph @graphParams
+        } catch {
+            $text = Get-HCSGraphErrorText -ErrorRecord $_
+            if ($text -match 'BadRequest' -and $sizeIndex -lt $pageSizes.Count - 1) {
+                $sizeIndex++
+                Write-HCSLog "Resource Graph page failed ($text). Retrying with $($pageSizes[$sizeIndex]) records per page." 'WARN'
+            } elseif ($text -match 'TooManyRequests|RateLimiting|InternalServerError|ServiceUnavailable|GatewayTimeout' -and $transientRetries -lt 3) {
+                $transientRetries++
+                Write-HCSLog "Resource Graph page failed ($text). Waiting before retry $transientRetries of 3." 'WARN'
+                Start-Sleep -Seconds (5 * $transientRetries)
+            } else {
+                throw
+            }
+        }
+    }
+}
+
 function Export-HCSResourceGraphData {
     param([Parameter(Mandatory)][string]$Subscription, [Parameter(Mandatory)][string]$ResourceGroup, [string]$Project)
     Write-HCSLog 'Resource Graph: querying MigrateResources table...' 'HEADER'
@@ -1134,9 +1190,7 @@ function Export-HCSResourceGraphData {
     try {
         $skipToken = $null
         do {
-            $graphParams = @{ Query = $query; Subscription = $Subscription; First = 1000; ErrorAction = 'Stop' }
-            if ($skipToken) { $graphParams['SkipToken'] = $skipToken }
-            $result = Search-AzGraph @graphParams
+            $result = Invoke-HCSGraphPage -Query $query -Subscription $Subscription -SkipToken $skipToken
             $pages++
             $page = @(if ($result.PSObject.Properties['Data']) { $result.Data } else { $result }) | Where-Object { $null -ne $_ }
             foreach ($typeGroup in ($page | Group-Object -Property { [string](Get-HCSPropertyValue -InputObject $_ -Name 'type') })) {
@@ -1150,8 +1204,15 @@ function Export-HCSResourceGraphData {
             $skipToken = if ($result.PSObject.Properties['SkipToken']) { $result.SkipToken } else { $null }
         } while ($skipToken)
     } catch {
-        Write-HCSLog "Resource Graph query failed after $total records: $($_.Exception.Message)" 'WARN'
-        Add-HCSCallLogRow -Row (ConvertTo-HCSCallLogRow -Dataset 'ResourceGraph' -Source 'migrateresources' -Records 0 -Status 'Error' -Message $_.Exception.Message -Pages $pages)
+        $reason = Get-HCSGraphErrorText -ErrorRecord $_
+        Write-HCSLog "Resource Graph query failed after $total records: $reason" 'WARN'
+        Add-HCSCallLogRow -Row (ConvertTo-HCSCallLogRow -Dataset 'ResourceGraph' -Source 'migrateresources' -Records 0 -Status 'Error' -Message $reason -Pages $pages)
+        # The per type datasets already written hold only the pages read so far. An Error row
+        # next to their OK rows makes _Summary.csv show them as Partial.
+        foreach ($typeTail in $types) {
+            Add-HCSCallLogRow -Row (ConvertTo-HCSCallLogRow -Dataset "ResourceGraph_$typeTail" -Source 'migrateresources' -Records 0 -Status 'Error' `
+                -Message "Incomplete: the Resource Graph query stopped after $total records. $reason")
+        }
         return
     }
     Write-HCSLog "Resource Graph: $total records across $($types.Count) types." 'PASS'
