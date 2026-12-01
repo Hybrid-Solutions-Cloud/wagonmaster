@@ -162,8 +162,8 @@ Start with `_Summary.csv`. The Status column means:
 | --- | --- |
 | OK | Data was returned |
 | NotAvailable | The project does not use that feature, or the API does not offer it |
-| Error | The call failed. The Errors column says why. |
-| Partial | Some calls for that dataset worked and some failed |
+| Error | The call failed. The Errors column says why. An API version Azure no longer accepts is reported here, not as NotAvailable. |
+| Partial | Some calls for that dataset worked and some failed. A `ResourceGraph_*` dataset is Partial when the Resource Graph query stopped part way. |
 
 Reading the CSV files:
 
@@ -183,6 +183,8 @@ A failed dataset never stops the run. Check `_Summary.csv` first, then `export.l
 | "Missing required value" | An unattended run has no value for that setting | Set the parameter, config key or environment variable the error names. |
 | "No existing Azure session to reuse" | Interactive was chosen where no one can sign in | Sign in first, or use ManagedIdentity or ServicePrincipal. |
 | Web app assessment or business case shows Error | Those use preview API versions that Microsoft can change | Update the version in the `$ApiVersions` block at the top of the script. |
+| Error says "The API version in the script is not supported by Azure" | Microsoft retired that version | Set the version the message lists as supported in `$ApiVersions`, or update to the latest script. |
+| `ResourceGraph_*` datasets show Partial | The Resource Graph query stopped part way, even after retrying with smaller pages | The direct REST datasets hold the same data. Check the `ResourceGraph` row in `_Summary.csv` for the reason, or rerun with `-SkipResourceGraph`. |
 | SQL or web app datasets are empty | Not discovered, or the appliance lacks credentials | Fix discovery in the Azure Catalyst portal, then export again. |
 | Assessment numbers look old | Assessments are point in time snapshots | Recalculate the assessment in the portal, then export again. |
 | Device code sign in is refused | Conditional Access blocks device code flow | Run without `-UseDeviceCode`. |

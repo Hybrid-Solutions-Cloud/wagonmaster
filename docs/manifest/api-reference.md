@@ -41,12 +41,12 @@ All versions are set in one place, the `$ApiVersions` block near the top of the 
 | `Assessment` | `2023-03-15` | `Microsoft.Migrate/assessmentProjects` | Groups, Azure VM, AVS and SQL assessments | `2024-01-15` |
 | `AssessmentPreview` | `2023-04-01-preview` | `Microsoft.Migrate/assessmentProjects` | Web app assessments and business cases | `2024-01-15` for web app assessments; business cases are preview only, up to `2024-03-03-preview` |
 | `RecoveryServices` | `2024-04-01` | `Microsoft.RecoveryServices/vaults` | Replication and migration items | Many, up to `2026-07-01` |
-| `DataReplication` | `2021-02-16-preview` | `Microsoft.DataReplication/replicationVaults` | Replication items in the newer vault type | `2024-09-01` and `2026-05-01` |
+| `DataReplication` | `2024-09-01` | `Microsoft.DataReplication/replicationVaults` | Replication items in the newer vault type | `2026-05-01` |
 | `ProjectAssessment` | `2024-03-03-preview` | `Microsoft.Migrate/assessmentProjects` | Project level assessments (all types except Container Apps) | None |
 | `ContainerAppsAssessment` | `2025-09-09-preview` | `Microsoft.Migrate/assessmentProjects` | Project level Container Apps assessments | None |
 | `MigrateProjectWaves` | `2026-06-01-preview` | `Microsoft.Migrate/migrateProjects` | Waves, tasks, migration entities and entity groups | `2026-08-01-preview` in Microsoft's REST API specs, not yet listed on Microsoft Learn |
 
-Six of the nine are preview versions. Preview versions carry the highest risk of change, so check them first when a dataset starts to fail. Every version in use was still listed on Microsoft Learn on 2026-11-30. Moving to the newer stable versions can change field names in the records, so it waits until a live run gives a baseline to compare against.
+Five of the nine are preview versions. Preview versions carry the highest risk of change, so check them first when a dataset starts to fail. Every version in use was still listed on Microsoft Learn on 2026-11-30. Moving to the newer stable versions can change field names in the records, so it waits until a live run gives a baseline to compare against.
 
 ## Call sequence
 
@@ -217,7 +217,7 @@ These calls read replication and migration progress from vaults linked to the pr
 Notes:
 
 - The first three apply to Recovery Services vaults, which the classic Migration and modernization tool uses.
-- The last two apply to `Microsoft.DataReplication` vaults. Both `protectedItems` and `jobs` are documented for `2021-02-16-preview`.
+- The last two apply to `Microsoft.DataReplication` vaults. Both `protectedItems` and `jobs` are documented for `2024-09-01`. Azure stopped accepting `2021-02-16-preview` in late 2026; a live run returned `UnsupportedApiVersionValue`.
 - A project that has only been used for discovery and assessment has no vault. These datasets are then simply absent.
 
 ## Resource Graph query
@@ -232,10 +232,10 @@ migrateresources
 | Behavior | How it works |
 | --- | --- |
 | Cmdlet | `Search-AzGraph -Query <query> -Subscription <subscription-id> -First 1000` |
-| Paging | Repeats with the returned `SkipToken` until none is returned |
+| Paging | Repeats with the returned `SkipToken` until none is returned. A page that fails with BadRequest is retried with 500, then 100 records per page; throttling and server errors are retried up to three times with a short wait. |
 | Datasets | Rows are grouped by resource type. Each type becomes `ResourceGraph_<type>`, for example `ResourceGraph_vmwaresites_machines`. |
 | Input safety | The subscription ID and resource group name are validated before they are placed in the query. |
-| Failure | A failed query is recorded as an Error for `ResourceGraph`. The run continues. |
+| Failure | A failed query is recorded as an Error for `ResourceGraph`, with the code and details from the error body. If it stops part way, every `ResourceGraph_*` dataset already written is marked Partial, since it holds only the pages read. The run continues. |
 
 This data overlaps with the discovery calls. It is included because one query returns the whole estate quickly, and because it can surface resource types the direct calls do not cover. When the two disagree, treat the direct REST datasets as the reference, since Resource Graph can lag behind.
 
@@ -273,7 +273,7 @@ Every path in this doc was checked against the Microsoft Learn resource type ref
 | Project level assessments | `assessments`, `avsAssessments`, `sqlAssessments`, `webAppAssessments`, `aksAssessments`, `heterogeneousAssessments`, `webAppCompoundAssessments` and their children, from the `ListByParent` operations in the REST API specs | `2024-03-03-preview` |
 | Project level Container Apps assessments | `containerAppsAssessments` and its children | `2025-09-09-preview` |
 | Recovery Services | Vault level lists of `replicationMigrationItems`, `replicationProtectedItems` and `replicationJobs` | `2024-04-01` |
-| Data Replication | `replicationVaults/protectedItems` and `replicationVaults/jobs` | `2021-02-16-preview` |
+| Data Replication | `replicationVaults/protectedItems` and `replicationVaults/jobs` | `2024-09-01` |
 | Resource Graph | The `migrateresources` table | Not versioned |
 
 How to confirm after the first run: open `_CallLog.csv`. Each row shows one path and its status. A path that returns NotAvailable on a project that clearly has that data is a path to correct.

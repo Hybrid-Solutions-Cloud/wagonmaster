@@ -322,6 +322,15 @@ Describe 'Add-HCSDataset' {
         $script:datasets.Contains('Jobs') | Should -BeTrue
     }
 
+    It 'records an unsupported API version as Error, not NotAvailable' {
+        $script:httpStatus = 400
+        Mock Invoke-AzRestMethod { New-ArmResponse -StatusCode $script:httpStatus -Body @{ error = @{ code = 'UnsupportedApiVersionValue'; message = "Unsupported api-version '2021-02-16-preview'." } } }
+        [void](Add-HCSDataset -DatasetName 'Migration_DataReplication_Jobs' -Path '/vaults/v1/jobs?api-version=2021-02-16-preview')
+        $script:manifest[0].Status | Should -Be 'Error'
+        $script:manifest[0].Message | Should -BeLike '*Update $ApiVersions*UnsupportedApiVersionValue*'
+        Should -Invoke Write-HCSLog -ParameterFilter { $Level -eq 'WARN' } -Times 1 -Exactly
+    }
+
     It 'records other failures as Error and logs a warning' {
         Mock Invoke-AzRestMethod { New-ArmResponse -StatusCode 403 -Body @{ error = @{ code = 'AuthorizationFailed'; message = 'no' } } }
         [void](Add-HCSDataset -DatasetName 'Vaults' -Path '/vaults')
@@ -659,6 +668,97 @@ Describe 'Live run folder, progress log and writing datasets as they finish' {
         @($ok.PSObject.Properties.Name) | Should -Be @($err.PSObject.Properties.Name)
         @($ok.PSObject.Properties.Name) | Should -Be @('Dataset', 'Source', 'Records', 'Status', 'Pages', 'Seconds', 'Message')
         $ok.Seconds | Should -Be 1.3
+    }
+}
+
+Describe 'Resource Graph errors and retries' {
+    BeforeAll {
+        if (-not ('WagonmasterTest.FakeGraphException' -as [type])) {
+            Add-Type -TypeDefinition @'
+namespace WagonmasterTest {
+    public class FakeGraphException : System.Exception {
+        public FakeGraphException(string message, object body) : base(message) { Body = body; }
+        public object Body { get; private set; }
+    }
+}
+'@
+        }
+        function New-GraphError {
+            param([string]$Code = 'BadRequest', [string]$Text = 'Response too large')
+            $body = [pscustomobject]@{ Error = [pscustomobject]@{ Code = $Code; Message = 'Please provide below info when asking for support'
+                Details = @([pscustomobject]@{ Code = 'ResponsePayloadTooLarge'; Message = $Text }) } }
+            [WagonmasterTest.FakeGraphException]::new("Operation returned an invalid status code '$Code'", $body)
+        }
+    }
+    BeforeEach {
+        $script:datasets = [ordered]@{}
+        $script:manifest = [System.Collections.Generic.List[object]]::new()
+        $script:graphSizes = [System.Collections.Generic.List[int]]::new()
+    }
+
+    It 'reads the code and details from the error body' {
+        $record = try { throw (New-GraphError) } catch { $_ }
+        $text = Get-HCSGraphErrorText -ErrorRecord $record
+        $text | Should -BeLike "Operation returned an invalid status code 'BadRequest'*"
+        $text | Should -BeLike '*ResponsePayloadTooLarge Response too large*'
+    }
+
+    It 'uses only the exception message when there is no body' {
+        $record = try { throw 'plain failure' } catch { $_ }
+        Get-HCSGraphErrorText -ErrorRecord $record | Should -BeExactly 'plain failure'
+    }
+
+    It 'retries a BadRequest page with smaller pages and keeps the skip token' {
+        Mock Search-AzGraph {
+            $script:graphSizes.Add($First)
+            if ($First -gt 500) { throw (New-GraphError) }
+            [pscustomobject]@{ Data = @([pscustomobject]@{ id = 'x' }); SkipToken = $null }
+        }
+        $result = Invoke-HCSGraphPage -Query 'q' -Subscription $script:sub -SkipToken 'tok'
+        @($result.Data).Count | Should -Be 1
+        @($script:graphSizes) | Should -Be @(1000, 500)
+        Should -Invoke Search-AzGraph -ParameterFilter { $SkipToken -eq 'tok' } -Times 2 -Exactly
+    }
+
+    It 'gives up after the smallest page size fails' {
+        Mock Search-AzGraph { $script:graphSizes.Add($First); throw (New-GraphError) }
+        { Invoke-HCSGraphPage -Query 'q' -Subscription $script:sub } | Should -Throw '*BadRequest*'
+        @($script:graphSizes) | Should -Be @(1000, 500, 100)
+    }
+
+    It 'waits and retries throttling without shrinking the page' {
+        $script:graphCalls = 0
+        Mock Search-AzGraph {
+            $script:graphCalls++
+            $script:graphSizes.Add($First)
+            if ($script:graphCalls -eq 1) { throw (New-GraphError -Code 'TooManyRequests' -Text 'slow down') }
+            [pscustomobject]@{ Data = @(); SkipToken = $null }
+        }
+        [void](Invoke-HCSGraphPage -Query 'q' -Subscription $script:sub)
+        @($script:graphSizes) | Should -Be @(1000, 1000)
+        Should -Invoke Start-Sleep -Times 1 -Exactly
+    }
+
+    It 'marks the per type datasets as incomplete when paging stops part way' {
+        $script:graphCalls = 0
+        Mock Search-AzGraph {
+            $script:graphCalls++
+            if ($script:graphCalls -eq 1) {
+                return [pscustomobject]@{ Data = @([pscustomobject]@{ type = 'microsoft.offazure/vmwaresites/machines'; id = 'm1' }); SkipToken = 'next' }
+            }
+            throw (New-GraphError)
+        }
+        Export-HCSResourceGraphData -Subscription $script:sub -ResourceGroup 'rg' -Project 'p'
+        $rows = @($script:manifest | Where-Object Dataset -eq 'ResourceGraph_vmwaresites_machines')
+        @($rows.Status) | Should -Be @('OK', 'Error')
+        $rows[1].Message | Should -BeLike 'Incomplete: the Resource Graph query stopped after 1 records.*ResponsePayloadTooLarge*'
+        ($script:manifest | Where-Object Dataset -eq 'ResourceGraph').Message | Should -BeLike '*ResponsePayloadTooLarge*'
+    }
+}
+
+Describe 'API versions' {
+    It 'uses a Data Replication version Azure still supports' {
+        $ApiVersions.DataReplication | Should -Be '2024-09-01'
     }
 }
 
