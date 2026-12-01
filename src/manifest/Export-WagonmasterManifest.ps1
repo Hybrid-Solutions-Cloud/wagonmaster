@@ -295,7 +295,9 @@ function Install-HCSModuleIfMissing {
             throw
         }
     }
-    Import-Module $Name -ErrorAction Stop
+    # Az modules write a "Loaded Module" information record for themselves and each module
+    # they load, which pipelines and Automation show. Import each module once, quietly.
+    if (-not (Get-Module -Name $Name)) { Import-Module $Name -ErrorAction Stop 6>$null }
 }
 
 function Test-HCSInteractiveHost {
@@ -677,7 +679,7 @@ function Add-HCSCallLogRow {
     $script:manifest.Add($Row)
     if ($script:output) {
         try {
-            $Row | Export-Csv -Path $script:output.CallLogPath -Append -NoTypeInformation -Encoding utf8BOM
+            $Row | Export-Csv -Path $script:output.CallLogPath -Append -Encoding utf8BOM
         } catch {
             Write-HCSLog "Could not append to the call log: $($_.Exception.Message)" 'DEBUG'
         }
@@ -901,7 +903,7 @@ function Write-HCSCsvFile {
         $line = [ordered]@{}
         foreach ($column in $columns) { $line[$column] = if ($row.Contains($column)) { $row[$column] } else { $null } }
         [pscustomobject]$line
-    } | Export-Csv -Path $Path -NoTypeInformation -Encoding utf8BOM
+    } | Export-Csv -Path $Path -Encoding utf8BOM
 }
 
 function Export-HCSDataset {
@@ -977,7 +979,7 @@ function Initialize-HCSRunFolder {
     $script:logFile = $liveLog
     $script:output = $state
     foreach ($row in $script:manifest) {
-        $row | Export-Csv -Path $state.CallLogPath -Append -NoTypeInformation -Encoding utf8BOM
+        $row | Export-Csv -Path $state.CallLogPath -Append -Encoding utf8BOM
     }
     # Datasets read before the run folder existed (the project and its solutions) are still in
     # memory. Move them to disk so they are written with the first stage.
@@ -1040,7 +1042,10 @@ function Get-HCSLinkedResourceId {
         Write-HCSLog "Found $($ids.Count) Azure Catalyst resources in the resource group." 'PASS'
     }
 
-    # Master sites list the VMware, Hyper-V and server sites they aggregate.
+    # Master sites list the VMware, Hyper-V and server sites they aggregate, and on newer
+    # projects also application sites (Oracle, Mongo, PostgreSQL, storage), discovery hubs
+    # and dependency maps.
+    $beforeExpansion = $ids.Count
     foreach ($masterSiteId in @($ids | Where-Object { $_ -match '/MasterSites/' })) {
         try {
             $masterSite = Invoke-HCSArmRequest -Path "$($masterSiteId)?api-version=$($ApiVersions.OffAzure)"
@@ -1051,7 +1056,37 @@ function Get-HCSLinkedResourceId {
             Write-HCSLog "Could not read master site '$masterSiteId': $($_.Exception.Message)" 'WARN'
         }
     }
+    if ($ids.Count -gt $beforeExpansion) {
+        Write-HCSLog "Master sites list $($ids.Count - $beforeExpansion) more sites: $($ids.Count) linked resources in total." 'PASS'
+    }
     return , @($ids)
+}
+
+function Get-HCSExportPlan {
+    <#
+        Says how each linked resource will be exported, so a dry run can show it. Discovery
+        sites, assessment projects and vaults are read directly. Other types that master
+        sites list (application sites, discovery hubs, dependency maps) have no direct calls;
+        their records come only through Resource Graph.
+    #>
+    param([Parameter(Mandatory)][AllowEmptyCollection()][string[]]$ResourceIds, [string[]]$Areas = @())
+    $direct = @(
+        @{ Pattern = '/providers/Microsoft\.OffAzure/(VMwareSites|HyperVSites|ServerSites|ImportSites|MasterSites)/'; Stage = 'Discovery'; Needs = @('Discovery') }
+        @{ Pattern = '/providers/Microsoft\.Migrate/assessmentProjects/'; Stage = 'Assessments and business cases'; Needs = @('Assessments', 'BusinessCase') }
+        @{ Pattern = '/providers/(Microsoft\.RecoveryServices/vaults|Microsoft\.DataReplication/replicationVaults)/'; Stage = 'Migration status'; Needs = @('Migration') }
+    )
+    foreach ($id in $ResourceIds | Sort-Object) {
+        $type = if ($id -match '(?i)/providers/([^/]+/[^/]+)/') { $Matches[1] } else { 'unknown' }
+        $rule = $direct | Where-Object { $id -match "(?i)$($_.Pattern)" } | Select-Object -First 1
+        $handling = if ($rule) {
+            if (@($rule.Needs | Where-Object { $Areas -contains $_ }).Count -gt 0) { "Exported directly: $($rule.Stage)" } else { 'Not exported: area not selected' }
+        } elseif ($Areas -contains 'ResourceGraph') {
+            'Resource Graph only'
+        } else {
+            'Not exported: no direct calls, and ResourceGraph is not selected'
+        }
+        [pscustomobject][ordered]@{ Handling = $handling; Type = $type; Name = (Get-HCSResourceName $id); Id = $id }
+    }
 }
 
 function Get-HCSResourceName {
@@ -1535,10 +1570,13 @@ $linkedIds = Get-HCSLinkedResourceId -Solutions @($solutions) -ResourceGroup $re
 
 if ($DryRun) {
     Write-Host ''
-    Write-Host 'DRY RUN: these resources would be exported:' -ForegroundColor Yellow
-    foreach ($id in ($linkedIds | Sort-Object)) { Write-Host "  $id" -ForegroundColor Yellow }
-    if ($areas -contains 'ResourceGraph') { Write-Host "  Resource Graph: migrateresources in '$resourceGroupValue'" -ForegroundColor Yellow }
     Write-Host "DRY RUN: areas that would be exported: $($areas -join ', ')" -ForegroundColor Yellow
+    Write-Host "DRY RUN: $(@($linkedIds).Count) resources linked to the project:" -ForegroundColor Yellow
+    foreach ($group in (Get-HCSExportPlan -ResourceIds @($linkedIds) -Areas $areas | Group-Object Handling | Sort-Object Name)) {
+        Write-Host "  $($group.Name) ($($group.Count))" -ForegroundColor Yellow
+        foreach ($item in $group.Group) { Write-Host "    $($item.Type)  $($item.Name)" -ForegroundColor Yellow }
+    }
+    if ($areas -contains 'ResourceGraph') { Write-Host "  Resource Graph: one query of the migrateresources table in '$resourceGroupValue'" -ForegroundColor Yellow }
     Write-Host "DRY RUN: output would be written under '$outputRoot'. No data APIs called, no files written." -ForegroundColor Yellow
     Write-HCSLog "Log file: $script:logFile" 'INFO'
     return
@@ -1578,8 +1616,8 @@ Remove-Item -Path $run.PartsFolder -Recurse -Force -ErrorAction SilentlyContinue
 # Manifest: one row per dataset, so a PM can see what was found at a glance
 $summary = @(ConvertTo-HCSSummary -CallLog @($script:manifest))
 
-$summary | Export-Csv -Path (Join-Path $runFolder '_Summary.csv') -NoTypeInformation -Encoding utf8BOM
-$script:manifest | Export-Csv -Path (Join-Path $runFolder '_CallLog.csv') -NoTypeInformation -Encoding utf8BOM
+$summary | Export-Csv -Path (Join-Path $runFolder '_Summary.csv') -Encoding utf8BOM
+$script:manifest | Export-Csv -Path (Join-Path $runFolder '_CallLog.csv') -Encoding utf8BOM
 [pscustomobject]@{
     ExportedAtUtc   = (Get-Date).ToUniversalTime().ToString('o')
     ScriptVersion   = '1.2.1'

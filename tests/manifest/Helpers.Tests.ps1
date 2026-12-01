@@ -954,6 +954,60 @@ Describe 'Choosing export areas' {
     }
 }
 
+Describe 'Dry run plan and start up output' {
+    BeforeAll {
+        $script:rgPath = "/subscriptions/$($script:sub)/resourceGroups/rg/providers"
+        $script:planIds = @(
+            "$($script:rgPath)/Microsoft.OffAzure/MasterSites/ms1"
+            "$($script:rgPath)/Microsoft.OffAzure/VMwareSites/vm1"
+            "$($script:rgPath)/Microsoft.Migrate/assessmentProjects/ap1"
+            "$($script:rgPath)/Microsoft.RecoveryServices/vaults/v1"
+            "$($script:rgPath)/Microsoft.DataReplication/replicationVaults/dr1"
+            "$($script:rgPath)/Microsoft.ApplicationMigration/oracleSites/or1"
+            "$($script:rgPath)/Microsoft.DependencyMap/maps/map1"
+        )
+    }
+
+    It 'groups resources by how they will be exported' {
+        $plan = @(Get-HCSExportPlan -ResourceIds $script:planIds -Areas @('Discovery', 'Assessments', 'BusinessCase', 'Waves', 'Migration', 'ResourceGraph'))
+        $plan.Count | Should -Be 7
+        ($plan | Where-Object Name -eq 'vm1').Handling | Should -Be 'Exported directly: Discovery'
+        ($plan | Where-Object Name -eq 'ms1').Handling | Should -Be 'Exported directly: Discovery'
+        ($plan | Where-Object Name -eq 'ap1').Handling | Should -Be 'Exported directly: Assessments and business cases'
+        ($plan | Where-Object Name -eq 'dr1').Handling | Should -Be 'Exported directly: Migration status'
+        ($plan | Where-Object Name -eq 'or1').Handling | Should -Be 'Resource Graph only'
+        ($plan | Where-Object Name -eq 'or1').Type | Should -Be 'Microsoft.ApplicationMigration/oracleSites'
+        ($plan | Where-Object Name -eq 'map1').Handling | Should -Be 'Resource Graph only'
+    }
+
+    It 'marks resources whose area is not selected' {
+        $plan = @(Get-HCSExportPlan -ResourceIds $script:planIds -Areas @('Discovery'))
+        ($plan | Where-Object Name -eq 'vm1').Handling | Should -Be 'Exported directly: Discovery'
+        ($plan | Where-Object Name -eq 'v1').Handling | Should -Be 'Not exported: area not selected'
+        ($plan | Where-Object Name -eq 'or1').Handling | Should -BeLike 'Not exported: no direct calls*'
+    }
+
+    It 'counts the sites a master site adds' {
+        $ms = "$($script:rgPath)/Microsoft.OffAzure/MasterSites/ms1"
+        $solutions = @([pscustomobject]@{ properties = @{ details = @{ extendedDetails = @{ site = $ms } } } })
+        Mock Invoke-AzRestMethod { New-ArmResponse -Body @{ properties = @{ sites = @("$($script:rgPath)/Microsoft.OffAzure/VMwareSites/vm1", "$($script:rgPath)/Microsoft.ApplicationMigration/oracleSites/or1") } } }
+        $ids = Get-HCSLinkedResourceId -Solutions $solutions -ResourceGroup 'rg'
+        $ids.Count | Should -Be 3
+        Should -Invoke Write-HCSLog -ParameterFilter { $Message -eq 'Found 1 resources linked to the project through its solutions.' } -Times 1 -Exactly
+        Should -Invoke Write-HCSLog -ParameterFilter { $Message -eq 'Master sites list 2 more sites: 3 linked resources in total.' } -Times 1 -Exactly
+    }
+
+    It 'imports a module only when it is not loaded yet' {
+        Mock Get-Module { [pscustomobject]@{ Name = 'Az.Accounts' } }
+        Mock Import-Module { }
+        Install-HCSModuleIfMissing -Name 'Az.Accounts'
+        Should -Invoke Import-Module -Times 0 -Exactly
+        Mock Get-Module { $null } -ParameterFilter { -not $ListAvailable }
+        Install-HCSModuleIfMissing -Name 'Az.Accounts'
+        Should -Invoke Import-Module -Times 1 -Exactly
+    }
+}
+
 Describe 'API versions' {
     It 'uses a Data Replication version Azure still supports' {
         $ApiVersions.DataReplication | Should -Be '2024-09-01'

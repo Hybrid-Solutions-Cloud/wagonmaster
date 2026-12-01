@@ -44,7 +44,7 @@ Run the script with no parameters and answer the prompts. No IDs are needed.
 3. Choose **Interactive** when asked how to sign in, then sign in through the browser.
 4. Pick the subscription and the Azure Catalyst project from the numbered lists.
 5. Press Enter to accept the default output folder, or type another one.
-6. Check the list of resources the dry run prints. Then run the same command without `-DryRun`.
+6. Check the dry run list, which shows how each resource will be exported. Then run the same command without `-DryRun`.
 7. Open `_Summary.csv` in the new output folder to see what was exported.
 8. Optional: build a dashboard from the export with [Wagonmaster Waypoint](/waypoint/).
 
@@ -87,7 +87,7 @@ To use a config file, copy `config\wagonmaster-manifest.example.yml` to `config\
 
 | Switch | What it does |
 | --- | --- |
-| `-DryRun` | Signs in, finds the project, lists what would be exported, then stops. Writes no files. |
+| `-DryRun` | Signs in, finds the project, lists what would be exported and how, then stops. Writes no files. See [Reading the dry run](#reading-the-dry-run). |
 | `-IncludeSoftwareInventory` | Adds installed software for every machine. One call per machine, so it is slow on large estates. Same as adding `Software` to the areas. |
 | `-SkipResourceGraph` | Skips the Resource Graph `MigrateResources` query. Same as `-Exclude ResourceGraph`. |
 | `-SkipMigrationStatus` | Skips replication and migration status from linked vaults. Same as `-Exclude Migration`. |
@@ -96,6 +96,34 @@ To use a config file, copy `config\wagonmaster-manifest.example.yml` to `config\
 | `-ConfigPath <file>` | Uses a specific config file. If it does not exist, it is created from the example and the run stops. |
 
 `-AuthMethod` accepts `Interactive`, `ManagedIdentity` or `ServicePrincipal`.
+
+## Reading the dry run
+
+A dry run lists every resource linked to the project, grouped by how it will be exported:
+
+```text
+DRY RUN: areas that would be exported: Discovery, Assessments, BusinessCase, Waves, Migration, ResourceGraph
+DRY RUN: 14 resources linked to the project:
+  Exported directly: Assessments and business cases (1)
+    Microsoft.Migrate/assessmentProjects  contoso-assessment
+  Exported directly: Discovery (3)
+    Microsoft.OffAzure/MasterSites  contoso-mastersite
+    Microsoft.OffAzure/ServerSites  contoso-serversite
+    Microsoft.OffAzure/VMwareSites  contoso-vmwaresite
+  Exported directly: Migration status (2)
+    Microsoft.DataReplication/replicationVaults  contoso-replicationvault
+    Microsoft.RecoveryServices/vaults  contoso-vault
+  Resource Graph only (8)
+    Microsoft.ApplicationMigration/oracleSites  contoso-oraclesite
+    ...
+  Resource Graph: one query of the migrateresources table in 'rg-migrate'
+```
+
+- **Exported directly**: Manifest calls the resource's own API in that stage.
+- **Resource Graph only**: newer site types that a master site lists, such as Oracle, Mongo, PostgreSQL and storage sites, discovery hubs and dependency maps. Manifest has no direct calls for them, so their records come only from the Resource Graph query. If the ResourceGraph area is not chosen, they are listed as not exported.
+- **Not exported: area not selected**: the resource belongs to an area left out with `-Include` or `-Exclude`.
+
+The log line "Found N resources linked to the project through its solutions" counts what the solutions name. When a master site lists more sites, a second line gives the total, which matches the dry run count.
 
 ## Choosing what to export
 
