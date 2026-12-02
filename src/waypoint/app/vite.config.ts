@@ -20,5 +20,7 @@ export default defineConfig({
     include: ['**/*.test.tsx'],
     environment: 'jsdom',
     globals: true,
+    // Some tests open the whole sample export and every item in it; give them room on slower machines.
+    testTimeout: 30000,
   },
 });
