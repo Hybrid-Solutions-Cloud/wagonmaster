@@ -5,6 +5,7 @@ import { THEMES, applyTheme, readTheme, saveTheme, type Theme } from './theme';
 import { useExport } from './data/ExportContext';
 import { OpenExport } from './components/OpenExport';
 import { ExportOverview } from './components/ExportOverview';
+import { InventorySummary } from './components/InventorySummary';
 
 const ISSUES = 'https://github.com/Hybrid-Solutions-Cloud/wagonmaster/issues/';
 
@@ -79,7 +80,7 @@ function Start() {
         Waypoint reports on everything Wagonmaster Manifest exported from an Azure Catalyst project: servers, operating systems,
         databases, web apps, software, file shares and applications. It runs entirely in this browser and sends nothing anywhere.
       </p>
-      {state.status === 'ready' ? <ExportOverview source={state.source} /> : <OpenExport />}
+      {state.status === 'ready' ? <><InventorySummary /><ExportOverview source={state.source} /></> : <OpenExport />}
       <h2>Sections</h2>
       <ul className="cards">
         {SECTIONS.map((s) => (

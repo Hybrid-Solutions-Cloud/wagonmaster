@@ -37,7 +37,10 @@ export function ExportProvider({ children, embedded }: { children: ReactNode; em
   const cache = useRef(new Map<string, Promise<unknown[]>>());
   const generation = useRef(0);
 
-  const fail = (e: unknown) => setState({ status: 'error', message: (e as Error).message || String(e) });
+  // An error from an attempt the user has since replaced (or closed) must not overwrite the newer state.
+  const fail = (gen: number) => (e: unknown) => {
+    if (gen === generation.current) setState({ status: 'error', message: (e as Error).message || String(e) });
+  };
 
   const fromRefs = useCallback(async (refs: FileRef[], label: string, kind: 'folder' | 'zip', gen: number) => {
     const candidates = findExports(refs);
@@ -58,13 +61,13 @@ export function ExportProvider({ children, embedded }: { children: ReactNode; em
     if (files.length === 1 && isZip(files[0])) {
       const zip = files[0];
       setState({ status: 'opening', what: zip.name });
-      zipFileRefs(zip).then((refs) => fromRefs(refs, zip.name, 'zip', gen)).catch(fail);
+      zipFileRefs(zip).then((refs) => fromRefs(refs, zip.name, 'zip', gen)).catch(fail(gen));
       return;
     }
     const refs = fileListRefs(files);
     const top = refs[0]?.path.split('/')[0] || 'the folder';
     setState({ status: 'opening', what: top });
-    fromRefs(refs, top, 'folder', gen).catch(fail);
+    fromRefs(refs, top, 'folder', gen).catch(fail(gen));
   }, [fromRefs]);
 
   const openDrop = useCallback((items: DataTransferItemList) => {
@@ -76,7 +79,7 @@ export function ExportProvider({ children, embedded }: { children: ReactNode; em
         return zipFileRefs(zip).then((zr) => fromRefs(zr, zip.name, 'zip', gen));
       }
       return fromRefs(refs, refs[0]?.path.split('/')[0] || 'the dropped items', 'folder', gen);
-    }).catch(fail);
+    }).catch(fail(gen));
   }, [fromRefs]);
 
   const stateRef = useRef(state);
@@ -89,7 +92,7 @@ export function ExportProvider({ children, embedded }: { children: ReactNode; em
     setState({ status: 'opening', what: label });
     openCandidate(candidate, label, s.kind)
       .then((source) => { if (gen === generation.current) { cache.current.clear(); setState({ status: 'ready', source }); } })
-      .catch(fail);
+      .catch(fail(gen));
   }, []);
 
   const close = useCallback(() => { generation.current++; cache.current.clear(); setState({ status: 'none' }); }, []);
