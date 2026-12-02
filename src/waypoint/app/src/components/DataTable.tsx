@@ -142,7 +142,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
           <span className="visually-hidden">Filter {caption}</span>
           <input type="search" placeholder={`Filter ${caption.toLowerCase()}`} value={search} onChange={(e) => state.set('q', e.target.value)} />
         </label>
-        {facets.map((c) => <Facet key={c.id} column={c} rows={rows} value={facetValues[c.id]} onChange={(v) => state.set(`f.${c.id}`, v)} />)}
+        {facets.filter((c) => facetValues[c.id] || visible.includes(c)).map((c) => <Facet key={c.id} column={c} rows={rows} value={facetValues[c.id]} onChange={(v) => state.set(`f.${c.id}`, v)} />)}
         <details className="dt-columns">
           <summary>Columns</summary>
           <fieldset>
