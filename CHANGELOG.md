@@ -4,6 +4,10 @@ All notable changes to this repository are recorded here. Each tool is versioned
 
 ## Wagonmaster Waypoint
 
+### Unreleased
+
+- Tests: the app tests allow 30 seconds each. The test that opens every item in the larger sample took about five seconds on a busy machine, past the 5 second default. No change to the app.
+
 ### 1.0.0 (2026-12-02)
 
 Waypoint 1.0, the inventory report. A rebuild that reports on everything Manifest discovered, for any project and any migration target: one HTML file, built with React and TypeScript, that opens an export folder or zip in the browser and sends nothing anywhere. Search, drill down, CSV, Excel and JSON downloads, and PDF and Word reports. Checked against a real export of about 800 servers.
