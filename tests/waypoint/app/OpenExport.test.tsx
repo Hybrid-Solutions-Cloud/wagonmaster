@@ -1,41 +1,9 @@
-import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { join, relative, resolve } from 'node:path';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { render, screen, waitFor, within, fireEvent } from '@testing-library/react';
 import { App } from '../../../src/waypoint/app/src/App';
-import { ExportProvider as BareProvider } from '../../../src/waypoint/app/src/data/ExportContext';
-import { ModelProvider } from '../../../src/waypoint/app/src/model/ModelContext';
-import type { ReactNode } from 'react';
+import { Providers as ExportProvider, folderFiles, openFolder, repo, sample } from './helpers';
 
-function ExportProvider({ children, embedded }: { children: ReactNode; embedded?: string }) {
-  return <BareProvider embedded={embedded}><ModelProvider>{children}</ModelProvider></BareProvider>;
-}
-
-(globalThis as Record<string, unknown>).__WAYPOINT_VERSION__ = 'test';
-// Vitest runs from src/waypoint/app.
-const repo = resolve(process.cwd(), '../../..');
-const sample = join(repo, 'samples', 'manifest-export');
-
-// Files as the browser gives them for <input webkitdirectory>: relative path under the picked folder.
-function folderFiles(dir: string, under: string): File[] {
-  const out: File[] = [];
-  const walk = (d: string) => {
-    for (const name of readdirSync(d)) {
-      const p = join(d, name);
-      if (statSync(p).isDirectory()) walk(p);
-      else {
-        const f = new File([readFileSync(p)], name);
-        Object.defineProperty(f, 'webkitRelativePath', { value: (under + '/' + relative(dir, p)).replace(/\\/g, '/') });
-        out.push(f);
-      }
-    }
-  };
-  walk(dir);
-  return out;
-}
-
-function openFolder(files: File[]) {
-  fireEvent.change(screen.getByLabelText('Export folder'), { target: { files } });
-}
 
 beforeEach(() => { window.location.hash = ''; });
 
