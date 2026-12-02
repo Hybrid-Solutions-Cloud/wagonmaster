@@ -1,39 +1,58 @@
 # Roadmap
 
-Wagonmaster has three tools, built in order: each one is finished before the next grows, because each builds on the data the one before it produces. Every tool works for migrations to Azure and to Azure Local.
+Wagonmaster has three tools, built in order: each one is finished before the next grows, because each builds on the data the one before it produces.
 
 | Tool | In one line | Status |
 | --- | --- | --- |
-| [Manifest](/manifest/) | Gets the data out: exports everything in an Azure Catalyst (formerly Azure Migrate) project to CSV and JSON | Available, early release |
-| [Waypoint](/waypoint/) | Shows the data: a one file HTML report built from a Manifest export | Preview, built on sample data |
-| [Trailboss](/trailboss/) | Plans the move: groups, waves, target choice and Azure Local readiness | Planned |
+| [Manifest](/manifest/) | Gets the data out: exports everything in an Azure Catalyst (formerly Azure Migrate) project to CSV and JSON | Released, 1.3.0 |
+| [Waypoint](/waypoint/) | Shows the data: reports on a Manifest export | 0.x preview; 1.0 being rebuilt |
+| [Trailboss](/trailboss/) | Plans the move: one solution per migration path | Planned |
 
-Azure Local cluster sizing is done by [Azure Local Surveyor](https://azurelocal.cloud/azurelocal-surveyor/). Trailboss will write the files Surveyor imports.
+Reporting comes in three tiers. Waypoint covers the first two; Trailboss is the third.
 
-## Now: finish Manifest
+| Tier | Answers | Tool |
+| --- | --- | --- |
+| 1. Inventory | What do we have? | Waypoint 1.0 |
+| 2. Azure Catalyst results | What did Azure already calculate? | Waypoint 1.x |
+| 3. Migration solutions | Where should each workload go, and is it ready? | Trailboss |
 
-Manifest is finished when it:
+## Done: Manifest
 
-1. Exports every documented read only dataset, including business case summaries and Microsoft's waves and migration entities
-2. Has run against a real project with no unexplained errors
-3. Has unit tests for its export functions, with CI green
-4. Has accurate docs, including the Word downloads
-5. Is released as a 1.x version on GitHub
+Manifest 1.3.0 is released. It has run against a real project, exports every documented read only dataset, has unit tests with CI green, and has current docs and Word downloads.
 
-Later, without blocking that: publish to the PowerShell Gallery, and add dependency data if Microsoft publishes a supported API for it.
+Next for Manifest, without blocking Waypoint:
 
-## Next: Waypoint
+- Release the fix for project level server assessments, whose assessed machines 1.3.0 missed
+- The optional least privilege custom role, once it has been validated
+- Publish to the PowerShell Gallery
+- Dependency data, if Microsoft publishes a supported API for it
 
-- Read real exports, for both Azure and Azure Local targets
-- Show project level assessments, the kind the current portal creates
-- Remove the Azure Local sizing estimate in favor of Surveyor, so Waypoint only reports
+## Now: Waypoint 1.0, the inventory report
+
+Everything Manifest discovered, laid out so people can explore it, drill in and take it away. Details are in the [Waypoint 1.0 plan](/waypoint/plan).
+
+- Summary, estate, servers, operating systems, compute and storage, databases, web apps, software, file shares, applications and export health
+- Search, filters and a detail page for every item, linked both ways
+- Export to CSV, Excel, JSON, PDF and Word, with a report builder for PDF and Word
+- Opens an export folder or zip in the browser, so large projects work
+- Built with React into a single HTML file that runs offline
+
+## Next: Waypoint 1.x, Azure Catalyst results
+
+- Server, SQL, web app, AVS, AKS and Container Apps assessments, group based and project level
+- Business cases, Microsoft's waves and migration entities
+- Replication and migration progress
 - Compare two exports to show progress over time
 
-## Then: Trailboss
+## Then: Trailboss, one solution per migration path
 
-- Move groups and waves
-- Target choice per workload, using Microsoft's assessments for Azure targets
-- Azure Local migration readiness
-- An import file for Azure Local Surveyor
+Each path is its own solution with its own readiness rules, report and outputs:
+
+- VMware to Azure
+- VMware to Azure VMware Solution
+- VMware to Azure Local, including the import file for [Azure Local Surveyor](https://azurelocal.cloud/azurelocal-surveyor/), which sizes the cluster
+- VMware to Hyper-V
+
+Shared across paths: move groups, waves and target choice per workload.
 
 Progress is tracked in the [GitHub milestones](https://github.com/Hybrid-Solutions-Cloud/wagonmaster/milestones). Have an idea? [Open an issue](https://github.com/Hybrid-Solutions-Cloud/wagonmaster/issues).

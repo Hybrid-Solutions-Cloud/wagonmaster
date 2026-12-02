@@ -1,6 +1,6 @@
 # Repo intent: Wagonmaster
 
-**Free, open source tools for planning and running migrations to Azure and Azure Local.**
+**Free, open source tools for planning and running migrations to Azure, Azure Local and Hyper-V.**
 
 ## The problem
 
@@ -15,10 +15,12 @@ Anyone in IT planning or running a migration: project managers, architects, admi
 | Tool | In one line | Does | Does not |
 | --- | --- | --- | --- |
 | **Manifest** | Gets the data out | Exports everything an Azure Catalyst project holds to CSV and JSON. Read only. | Analyse, judge readiness or size anything |
-| **Waypoint** | Shows the data | Turns a Manifest export into a one file HTML report: inventory, Microsoft's assessments, cost and migration progress | Calculate its own readiness or sizing |
-| **Trailboss** (planned) | Plans the move | Move groups and waves, target choice per workload, Azure Local migration readiness, and an import file for Azure Local Surveyor | Size Azure Local clusters |
+| **Waypoint** | Shows the data | Reports on a Manifest export. 1.0: the inventory, to explore, drill into and export as CSV, Excel, JSON, PDF or Word. 1.x: Microsoft's assessments, business cases, waves and migration progress as Azure reported them. | Calculate its own readiness or sizing, or favour any target |
+| **Trailboss** (planned) | Plans the move | One solution per migration path: VMware to Azure, to Azure VMware Solution, to Azure Local (with an import file for Azure Local Surveyor) and to Hyper-V. Move groups, waves and target choice per workload. | Size Azure Local clusters |
 
-Every tool works for migrations to Azure and to Azure Local, from any source Azure Catalyst supports: VMware, Hyper-V, physical servers and other clouds. It is not specific to one company.
+Reporting comes in three tiers: the inventory (Waypoint 1.0), Azure Catalyst's own results (Waypoint 1.x) and migration solutions (Trailboss). A migration path is never a tab in the inventory report.
+
+Every tool works for migrations to Azure, Azure Local and Hyper-V, from any source Azure Catalyst supports: VMware, Hyper-V, physical servers and other clouds. It is not specific to one company.
 
 Related tools outside this repo: [Azure Local Surveyor](https://azurelocal.cloud/azurelocal-surveyor/) sizes Azure Local clusters, and Azure Local Trailwright designs the deployment from Surveyor's sizing.
 
@@ -34,7 +36,7 @@ Manifest is finished when:
 4. The website, README and Word downloads are accurate.
 5. It is released as a 1.x version on GitHub.
 
-The GitHub milestones track this: Manifest complete, Waypoint (after Manifest), Trailboss (after Waypoint).
+The GitHub milestones track this: Manifest complete, Waypoint 1.0 (inventory report), Waypoint 1.x (Azure Catalyst results), Trailboss (after Waypoint).
 
 ## Shape
 
@@ -46,4 +48,4 @@ The GitHub milestones track this: Manifest complete, Waypoint (after Manifest), 
 
 ## Status
 
-Early release. Manifest has been run against a real project, and every dataset came back without an error. Waypoint is a preview built on sample data. Trailboss is planned.
+Manifest 1.3.0 is released and has been run against a real project. Waypoint 0.x is a preview that has read one real export; Waypoint 1.0, the inventory report, is being built. Trailboss is planned.

@@ -4,48 +4,33 @@ Last updated: 2026-12-01
 
 ## Where things stand
 
-- **Manifest works against a real project.** On 2026-12-01 it was run against a large production Azure Catalyst project (about 800 VMware servers, 1,100 SQL databases, 31,000 assessed web apps). With Reader on the resource group, every dataset came back without an error: 70 datasets, about 1 GB, 1 hour 43 minutes for a full run. Results, without names or IDs, are on #5.
-- Lessons from the live runs, all fixed and merged:
-  - Memory: records now stream to the run folder and each stage is written when it finishes (#48, #49). A full run no longer grows to gigabytes.
-  - `export.log` and `_CallLog.csv` fill in live in the run folder.
-  - Data Replication vault calls needed `2024-09-01`; Azure had retired `2021-02-16-preview` (#54).
-  - Resource Graph pages of 1,000 large records exceeded its 16 MB response limit. Pages are retried at 500 and 100, and incomplete datasets show Partial (#55).
-  - An expired PIM activation turned the later stages into 403s. 403 is now its own `AccessDenied` status with the missing permission, repeat calls under the same resource are skipped, and account details are removed from error text (#52).
-- New since 2026-11-30, all merged and checked live:
-  - `-Include` and `-Exclude` choose areas: Discovery, Software, Assessments, BusinessCase, Waves, Migration, ResourceGraph (#47). `-Include Discovery, Waves` took 77 seconds on the large project.
-  - One Resource Graph query finds every project the identity can read across subscriptions; `-ListProjects` prints them (#46).
-  - The dry run groups linked resources by how they are exported, and its counts agree with the log (#53).
-  - Project level assessments (`AssessmentV2_*`), business case summaries, web app service plans, and waves, tasks and migration entities are all exported (#27, #25, #28).
-- Codex (the OpenAI review bot on PRs) has caught a real bug in most PRs, often after merge. Check its review state before calling a PR done: `gh api repos/Hybrid-Solutions-Cloud/wagonmaster/issues/<n>/comments` and look for `has_unresolved_findings`.
-- Local test counts: 142 Pester tests (Manifest and Waypoint scripts) and the analyzer pass. Waypoint template tests unchanged.
-- Waypoint 0.2.0 is unchanged and parked. It has still never read a real export. It shows the new `AccessDenied` and `Skipped` statuses with a neutral chip.
-- Word downloads in `docs/public/downloads/` lag the Markdown. This machine has no pandoc; python3 is only in WSL.
+- **Manifest 1.3.0 is released** (tag `manifest-v1.3.0`) after live runs against a large production Azure Catalyst project. #5, #9 and #12 are closed.
+- **Unreleased Manifest fix (#68):** the project level machine assessment list comes back wrapped twice (`{"value":{"value":[...]}}`), so 1.3.0 saved it as one record and never fetched `AssessmentV2_Machine_AssessedMachines` or `_Summaries`. Fixed on main; a live check with `-Include Assessments` was started on 2026-12-01.
+- **Waypoint 0.x read its first real export (#7, #67) and project level assessments (#35, #69).** Lessons: a full real export embedded in the HTML is 524 MB (per web app assessment datasets dominate), so embedding does not scale.
+- **Direction set by the owner on 2026-12-01:** reporting comes in three tiers. Waypoint 1.0 is the inventory report (Phase I); Waypoint 1.x shows Azure Catalyst's own results (Phase II); Trailboss holds one solution per migration path (VMware to Azure, to AVS, to Azure Local, to Hyper-V). Plan: `docs/waypoint/plan.md`.
+- Codex (the OpenAI review bot on PRs) has caught a real bug in most PRs. Check its review state before calling a PR done: `gh api repos/Hybrid-Solutions-Cloud/wagonmaster/issues/<n>/comments` and look for `has_unresolved_findings`.
+- Real exports from the live runs are in `C:\WagonmasterExports` on the owner's machine, outside the repo. Never commit them or quote names from them.
 
 ## Open work, in order
 
-**Manifest first.** The owner decided on 2026-11-30 to finish Manifest completely before more Waypoint work. Manifest issues are in the "Manifest complete" milestone (epic #9).
+1. **Waypoint 1.0, the inventory report** (milestone "Waypoint 1.0: inventory report"). React and TypeScript, Vite, one HTML file, opens an export folder or zip in the browser, exports to CSV, Excel, JSON, PDF and Word.
+2. Release Manifest 1.3.1 with the #68 fix once the live check passes.
+3. #6: validate the optional custom role. Needs an identity that holds only that role.
+4. Waypoint 1.x (Azure Catalyst results), then Trailboss.
 
-1. #12: release Manifest 1.3.0. The version, changelog and doc pages are bumped. Still to do: regenerate the Word downloads with `bash tools/Build-WordDocs.sh` (needs pandoc, not on this machine), then the owner creates the GitHub release.
-2. #6: validate the optional custom role. Needs an identity that holds only that role.
-3. #5: close once the owner is satisfied; every dataset has now come back from a real project.
-
-Done since the last update: #24 moved to stable API versions (`MigrateProject` 2020-05-01, `Assessment` and `WebAppAssessment` 2024-01-15). Microsoft Learn lists 2023-01-01 for Migrate projects but Azure rejects it.
-
-Then Waypoint (#7 first: build a report from a real export and fix field mapping, then #35 for `AssessmentV2_*`), then Trailboss. Started Waypoint work for #35 sits on the local branch `feat/waypoint-assessment-v2` (not pushed).
-
-GitHub issues are the source of truth. This list mirrors them.
+GitHub issues are the source of truth. This list mirrors them. Keep CHANGELOG.md, `docs/project/changelog.md`, `docs/project/roadmap.md` and the website current with every change (owner, 2026-12-01).
 
 ## Running a live check
 
-Confirm with the owner first; AGENTS.md requires it for anything that calls Azure. The owner's identity gets Reader through PIM, so ask them to activate it for longer than the run. Quick checks that write no export data: `-ListProjects`, and `-DryRun` with only `-ProjectName`. A short real export: `-Include Discovery, Waves`. Never put tenant, subscription, project or account names in issues, commits or memory.
+Confirm with the owner first; AGENTS.md requires it for anything that calls Azure. The owner's identity gets Reader through PIM, so ask them to activate it for longer than the run. If calls return 403 right after activation, the cached token predates it: the owner signs in again with `Connect-AzAccount`. Quick checks that write no export data: `-ListProjects`, and `-DryRun` with only `-ProjectName`. A short real export: `-Include Discovery, Waves`. Never put tenant, subscription, project or account names in issues, commits or memory.
 
 ## Decisions already made
 
-- Manifest first: finish Manifest (coverage, live run, docs, release) before resuming Waypoint. Decided by the owner on 2026-11-30.
-- Name: Wagonmaster. Tools: Manifest gets the data out (early release), Waypoint shows it (report, preview), Trailboss plans the move (planned; named Muster until 2026-11-30). Azure Local cluster sizing belongs to Azure Local Surveyor (AzureLocal/azurelocal-surveyor); Trailboss writes its import files. Waypoint keeps no planning logic: its readiness rules move to Trailboss (#37) and its sizing calculator is removed (#40).
+- Order: Manifest (done), Waypoint 1.0 inventory, Waypoint 1.x Azure Catalyst results, Trailboss. Decided by the owner on 2026-12-01.
+- Name: Wagonmaster. Tools: Manifest gets the data out, Waypoint shows it, Trailboss plans the move (named Muster until 2026-11-30). Azure Local cluster sizing belongs to Azure Local Surveyor (AzureLocal/azurelocal-surveyor); Trailboss writes its import files.
+- Migration paths are separate solutions in Trailboss, never tabs in the Waypoint report. Waypoint 1.0 drops the 0.x Azure Local readiness check and sizing estimate.
+- Waypoint 1.0 is built with React and TypeScript into a single HTML file that runs offline. It loads an export at runtime instead of embedding it, with embedding kept for small reports. All field access goes through one mapping table, and export values are only ever written as text.
 - Microsoft renamed Azure Migrate to Azure Catalyst in November 2026. Prose says Azure Catalyst; API identifiers, the `migrateresources` table and built in role names keep "Migrate".
-- Waypoint is a single HTML file generated by PowerShell, with no build step and no external dependencies. A browser app is a possible later step.
-- Waypoint must surface as much of the export as possible: curated views plus a data explorer for every dataset and field.
 - Public repo under Hybrid-Solutions-Cloud, docs on labs.hybridsolutions.cloud via GitHub Pages, VitePress to match hybrid-health-monitoring.
 - Not specific to Azure Local or to any employer. Keep examples generic.
-- PRs: squash merge after CI when the owner says so; never force-push. Fix Codex findings in a follow-up PR when they arrive after merge.
+- PRs: squash merge after CI when the owner says so; never force-push. Fix Codex findings before merge when they arrive in time, in a follow-up PR when they arrive after.

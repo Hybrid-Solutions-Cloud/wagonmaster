@@ -1,6 +1,6 @@
 # Start here
 
-Wagonmaster is a family of free, open source tools for migrations to Azure and Azure Local. **Manifest** gets the data out of an Azure Catalyst (formerly Azure Migrate) project, **Waypoint** shows it as a report, and **Trailboss** (planned) will plan the move.
+Wagonmaster is a family of free, open source tools for migrations to Azure, Azure Local and Hyper-V. **Manifest** gets the data out of an Azure Catalyst (formerly Azure Migrate) project, **Waypoint** shows it as a report, and **Trailboss** (planned) will plan the move.
 
 Microsoft renamed Azure Migrate to Azure Catalyst in November 2026. Existing projects keep working unchanged, and during the transition the Azure portal may still show the old name.
 
@@ -44,7 +44,7 @@ cd ../waypoint
 | Tool | What it does | Status |
 | --- | --- | --- |
 | [Manifest](/manifest/) | Gets the data out: exports everything in an Azure Catalyst project to CSV and JSON | Available, early release |
-| [Waypoint](/waypoint/) | Shows the data: a one file HTML report built from a Manifest export | Preview, built on sample data |
-| [Trailboss](/trailboss/) | Plans the move: groups, waves, target choice and Azure Local readiness | Planned |
+| [Waypoint](/waypoint/) | Shows the data: reports on a Manifest export. 1.0, the inventory report, is being built | 0.x preview; [1.0 plan](/waypoint/plan) |
+| [Trailboss](/trailboss/) | Plans the move: one solution per migration path (VMware to Azure, to AVS, to Azure Local, to Hyper-V) | Planned |
 
 Every tool works for migrations to Azure and to Azure Local. Azure Local cluster sizing is done by [Azure Local Surveyor](https://azurelocal.cloud/azurelocal-surveyor/).

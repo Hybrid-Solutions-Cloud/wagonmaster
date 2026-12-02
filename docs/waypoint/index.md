@@ -2,7 +2,11 @@
 
 Waypoint turns a Wagonmaster Manifest export into one HTML dashboard, for migrations to Azure or to Azure Local. The file needs no server, no internet access and no sign in: open it in any browser, email it, or put it on a file share.
 
-Version 0.2.0. Last updated 2026-11-12.
+Version 0.2.0. Last updated 2026-12-01.
+
+::: tip Waypoint 1.0 is being built
+This page describes the 0.x preview. Waypoint 1.0 is a rebuild that reports on the inventory first, for any target, with search, drill down and exports to CSV, Excel, JSON, PDF and Word. Migration paths such as Azure Local move to Trailboss. See the [Waypoint 1.0 plan](/waypoint/plan).
+:::
 
 ## Live demos
 
