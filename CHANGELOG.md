@@ -7,6 +7,8 @@ All notable changes to this repository are recorded here. Each tool is versioned
 ### Unreleased
 
 - First report built from a real export (#7). Discovery, SQL Server and web app fields matched, with three fixes: the SQL Server version name is read from `properties.version` and the build from `productSupportStatus.currentVersion` (they were the other way round), and a SQL database's host from `properties.hostname`. The sample generator now writes the real field names.
+- Reads project level (AssessmentV2) server assessments, the kind the current portal creates (#35). They appear in the Assessments tab next to group based ones, labelled by kind, and feed the overview cost and readiness, the Servers tab and the Azure Local utilization sizing. Their security and management costs show in the cost split. Other project level assessment types are listed as tables. SQL readiness from project level assessments is not shown yet.
+- Exports from Manifest 1.3.0 hold the project level server assessment list as one wrapped record and no assessed machines. Waypoint unwraps the record and reads the assessed machines from the Resource Graph copy, with a note saying so.
 - A large report names its three largest datasets in the size warning, instead of always suggesting the software inventory.
 - Report text says Azure Catalyst, the new name for Azure Migrate.
 - `Get-Help -Full` now shows the script's help. A blank line was missing after `#Requires`, so PowerShell ignored the whole help block.

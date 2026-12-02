@@ -11,7 +11,7 @@
   --page: #f9f9f7; --surface-1: #fcfcfb; --surface-2: #f0efec;
   --text-primary: #0b0b0b; --text-secondary: #52514e; --text-muted: #898781;
   --grid: #e1e0d9; --axis: #c3c2b7; --border: rgba(11,11,11,0.10);
-  --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a;
+  --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; --series-4: #8a5cd1;
   --good: #0ca30c; --warning: #fab219; --serious: #ec835a; --critical: #d03b3b; --unknown: #898781;
   --brand: #0b2a4a; --brand-accent: #f2c46d; --link: #0067b8;
 }
@@ -21,7 +21,7 @@
     --page: #0d0d0d; --surface-1: #1a1a19; --surface-2: #2c2c2a;
     --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #898781;
     --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,0.10);
-    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --link: #4aa8ff;
+    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #9b72e0; --link: #4aa8ff;
   }
 }
 :root[data-theme="dark"] .viz-root {
@@ -29,7 +29,7 @@
   --page: #0d0d0d; --surface-1: #1a1a19; --surface-2: #2c2c2a;
   --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #898781;
   --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,0.10);
-  --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --link: #4aa8ff;
+  --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #9b72e0; --link: #4aa8ff;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
@@ -115,6 +115,25 @@ var DATA;
 try { DATA = JSON.parse(document.getElementById('wm-data').textContent); }
 catch (e) { DATA = { meta: {}, manifest: {}, summary: [], datasets: {}, loadError: String(e) }; }
 var DS = DATA.datasets || {};
+// Manifest 1.3.0 saved one preview list wrapped twice: a single record holding the list
+// in `value`, with no id. Unwrap such records and keep their context columns.
+Object.keys(DS).forEach(function (name) {
+  if (!Array.isArray(DS[name])) return;
+  var out = [], changed = false;
+  DS[name].forEach(function (rec) {
+    if (rec && typeof rec === 'object' && !rec.id && Array.isArray(rec.value)) {
+      changed = true;
+      rec.value.forEach(function (item) {
+        if (!item || typeof item !== 'object') return;
+        var copy = {};
+        for (var k in rec) if (k.charAt(0) === '_') copy[k] = rec[k];
+        for (var j in item) copy[j] = item[j];
+        out.push(copy);
+      });
+    } else out.push(rec);
+  });
+  if (changed) DS[name] = out;
+});
 function ds(name) { return Array.isArray(DS[name]) ? DS[name] : []; }
 
 // ---------------------------------------------------------------------------
@@ -156,6 +175,28 @@ var MAP = {
     compute: ['properties.monthlyComputeCostForRecommendedSize', 'properties.monthlyComputeCost'],
     storage: ['properties.monthlyStorageCost'], bandwidth: ['properties.monthlyBandwidthCost'],
     confidence: ['properties.confidenceRatingInPercentage']
+  },
+  // Project level (AssessmentV2) machine assessments, API 2024-03-03-preview.
+  assessmentProject: { id: ['id'] },
+  assessmentV2: {
+    id: ['id'], project: ['_AssessmentProject'], name: ['name'], location: ['properties.settings.azureLocation'], currency: ['properties.settings.currency'],
+    sizing: ['properties.settings.sizingCriterion'], status: ['properties.details.status'],
+    confidence: ['properties.details.confidenceRatingInPercentage'], updated: ['properties.details.updatedTimestamp'],
+    reserved: ['properties.settings.savingsSettings.savingsOptions'], hybrid: ['properties.settings.azureHybridUseBenefit'],
+    environment: ['properties.settings.environmentType']
+  },
+  assessedV2: {
+    id: ['id'], project: ['_AssessmentProject'], machineId: ['properties.linkages[kind=Machine].armId'], name: ['properties.extendedDetails.displayName', 'name'],
+    assessment: ['_Assessment'], os: ['properties.extendedDetails.operatingSystemName'],
+    suitability: ['properties.recommendations.0.migrationSuitability.readiness'],
+    explanation: ['properties.recommendations.0.migrationIssues[issueCategory=Issue].issueDescription'],
+    size: ['properties.recommendations.0.skus[type=Compute].displayName'],
+    cores: ['properties.extendedDetails.numberOfCores'], memoryMb: ['properties.extendedDetails.megabytesOfMemory'],
+    cpuPct: ['properties.extendedDetails.percentageCoresUtilization'], memPct: ['properties.extendedDetails.percentageMemoryUtilization'],
+    compute: ['properties.recommendations.0.totalCost.0.costDetail[name=MonthlyComputeCost].value'],
+    storage: ['properties.recommendations.0.totalCost.0.costDetail[name=MonthlyStorageCost].value'],
+    total: ['properties.recommendations.0.totalCost.0.costDetail[name=TotalMonthlyCost].value'],
+    confidence: ['properties.recommendations.0.confidenceScore']
   },
   sqlServer: {
     name: ['properties.sqlServerName', 'properties.instanceName', 'name'], host: ['properties.hostName', 'properties.machineName'],
@@ -200,9 +241,20 @@ var MAP = {
   }
 };
 var coverage = {};
+// A path segment is a property name, an array index, or `name[key=value]`, which picks
+// the first element of the array `name` whose `key` equals `value`.
 function get(obj, path) {
   var cur = obj, parts = path.split('.');
-  for (var i = 0; i < parts.length; i++) { if (cur == null || typeof cur !== 'object') return undefined; cur = cur[parts[i]]; }
+  for (var i = 0; i < parts.length; i++) {
+    if (cur == null || typeof cur !== 'object') return undefined;
+    var m = /^([^[]+)\[([^=\]]+)=([^\]]*)\]$/.exec(parts[i]);
+    if (m) {
+      var list = cur[m[1]], found;
+      if (!Array.isArray(list)) return undefined;
+      for (var j = 0; j < list.length; j++) if (list[j] && String(list[j][m[2]]) === m[3]) { found = list[j]; break; }
+      cur = found;
+    } else cur = cur[parts[i]];
+  }
   return cur;
 }
 function F(rec, entity, field) {
@@ -503,7 +555,67 @@ ds('Assessment_AzureVM_AssessedMachines').forEach(function (rec) {
     confidence: F(rec, 'assessed', 'confidence') };
   r.total = r.compute + r.storage + r.bandwidth;
   var key = lower(r.group) + '|' + lower(r.assessment), a = assessmentByKey[key];
+  r.key = key;
   if (!a) { a = { rec: null, name: r.assessment || 'Unnamed assessment', group: r.group, currency: 'USD', machines: 0, compute: 0, storage: 0, bandwidth: 0, rows: [], key: key, derived: true }; assessmentByKey[key] = a; assessments.push(a); }
+  a.rows.push(r);
+  var m = machineById[lower(r.machineId)] || machineByName[lower(r.name)];
+  if (m) m.assessed.push(r);
+});
+assessments.forEach(function (a) { a.model = 'Group based'; });
+
+// Project level (AssessmentV2) machine assessments, the kind the current portal creates.
+// Assessed machines come from Manifest's AssessmentV2_Machine_AssessedMachines, or from
+// the Resource Graph copy when the export has none (Manifest 1.3.0 missed them).
+// Assessments are keyed by their ARM id, so same-named assessments in two assessment
+// projects stay apart.
+function assessmentIdOf(id) { var x = /^(.*\/assessments\/[^/]+)/i.exec(id || ''); return x ? lower(x[1]) : ''; }
+function assessmentProjectIdOf(id) { var x = /^(.*\/assessmentprojects\/[^/]+)/i.exec(id || ''); return x ? lower(x[1]) : ''; }
+function assessmentNameFromId(id) { var x = /\/assessments\/([^/]+)/i.exec(id || ''); return x ? x[1] : null; }
+var v2Assessments = ds('AssessmentV2_Machine'), v2Rows = ds('AssessmentV2_Machine_AssessedMachines'), v2Source = 'AssessmentV2_Machine_AssessedMachines';
+if (!v2Rows.length && ds('ResourceGraph_assessmentprojects_assessments_assessedmachines').length) {
+  // Resource Graph returns everything in the resource group. Keep only rows under the
+  // assessment projects this project links to, when the export names them.
+  var linkedProjects = {};
+  ds('Assessment_Projects').forEach(function (rec) { var p = assessmentProjectIdOf(F(rec, 'assessmentProject', 'id')); if (p) linkedProjects[p] = true; });
+  v2Assessments.forEach(function (rec) { var p = assessmentProjectIdOf(F(rec, 'assessmentV2', 'id')); if (p) linkedProjects[p] = true; });
+  var anyLinked = Object.keys(linkedProjects).length > 0;
+  var linked = function (rec, entity) { return !anyLinked || linkedProjects[assessmentProjectIdOf(F(rec, entity, 'id'))]; };
+  v2Rows = ds('ResourceGraph_assessmentprojects_assessments_assessedmachines').filter(function (rec) { return linked(rec, 'assessedV2'); });
+  v2Source = 'ResourceGraph_assessmentprojects_assessments_assessedmachines';
+  if (!v2Assessments.length) v2Assessments = ds('ResourceGraph_assessmentprojects_assessments').filter(function (rec) { return linked(rec, 'assessmentV2'); });
+}
+function v2Assessment(id, name, project, rec) {
+  var key = 'v2|' + (id || lower(project) + '|' + lower(name)), a = assessmentByKey[key];
+  if (a) { if (rec && !a.rec) a.rec = rec; return a; }
+  a = { rec: rec || null, name: name || 'Unnamed assessment', group: null, model: 'Project level', currency: 'USD',
+    machines: 0, compute: 0, storage: 0, bandwidth: 0, rows: [], key: key, derived: !rec };
+  if (rec) {
+    a.location = F(rec, 'assessmentV2', 'location'); a.currency = F(rec, 'assessmentV2', 'currency') || 'USD';
+    a.sizing = F(rec, 'assessmentV2', 'sizing'); a.confidence = F(rec, 'assessmentV2', 'confidence');
+    a.updated = F(rec, 'assessmentV2', 'updated'); a.status = F(rec, 'assessmentV2', 'status');
+    a.reserved = F(rec, 'assessmentV2', 'reserved'); a.hybrid = F(rec, 'assessmentV2', 'hybrid');
+    a.environment = F(rec, 'assessmentV2', 'environment');
+  }
+  assessmentByKey[key] = a; assessments.push(a);
+  return a;
+}
+v2Assessments.forEach(function (rec) {
+  v2Assessment(assessmentIdOf(F(rec, 'assessmentV2', 'id')), F(rec, 'assessmentV2', 'name'), F(rec, 'assessmentV2', 'project'), rec);
+});
+v2Rows.forEach(function (rec) {
+  var rowId = F(rec, 'assessedV2', 'id');
+  var r = { rec: rec, name: F(rec, 'assessedV2', 'name'), machineId: F(rec, 'assessedV2', 'machineId'),
+    assessment: F(rec, 'assessedV2', 'assessment') || assessmentNameFromId(rowId), group: null,
+    os: F(rec, 'assessedV2', 'os'), suitability: F(rec, 'assessedV2', 'suitability'), explanation: F(rec, 'assessedV2', 'explanation'),
+    size: F(rec, 'assessedV2', 'size'), cores: F(rec, 'assessedV2', 'cores'), memoryGb: num(F(rec, 'assessedV2', 'memoryMb')) / 1024,
+    cpuPct: F(rec, 'assessedV2', 'cpuPct'), memPct: F(rec, 'assessedV2', 'memPct'),
+    compute: num(F(rec, 'assessedV2', 'compute')), storage: num(F(rec, 'assessedV2', 'storage')), bandwidth: 0,
+    confidence: F(rec, 'assessedV2', 'confidence') };
+  var total = num(F(rec, 'assessedV2', 'total'));
+  r.total = total || r.compute + r.storage;
+  r.other = Math.max(0, r.total - r.compute - r.storage);
+  var a = v2Assessment(assessmentIdOf(rowId), r.assessment, F(rec, 'assessedV2', 'project'), null);
+  r.key = a.key;
   a.rows.push(r);
   var m = machineById[lower(r.machineId)] || machineByName[lower(r.name)];
   if (m) m.assessed.push(r);
@@ -511,15 +623,27 @@ ds('Assessment_AzureVM_AssessedMachines').forEach(function (rec) {
 assessments.forEach(function (a) {
   if (!a.machines) a.machines = a.rows.length;
   if (!a.compute && !a.storage) { a.compute = sumBy(a.rows, function (r) { return r.compute; }); a.storage = sumBy(a.rows, function (r) { return r.storage; }); a.bandwidth = sumBy(a.rows, function (r) { return r.bandwidth; }); }
-  a.total = a.compute + a.storage + a.bandwidth;
+  a.other = sumBy(a.rows, function (r) { return r.other || 0; });
+  a.total = a.compute + a.storage + a.bandwidth + a.other;
 });
 assessments.sort(function (a, b) { return b.rows.length - a.rows.length; });
 var primary = assessments[0] || null;
 function primaryRow(m) {
   if (!primary) return null;
-  for (var i = 0; i < m.assessed.length; i++) if (lower(m.assessed[i].group) + '|' + lower(m.assessed[i].assessment) === primary.key) return m.assessed[i];
+  for (var i = 0; i < m.assessed.length; i++) if (m.assessed[i].key === primary.key) return m.assessed[i];
   return m.assessed[0] || null;
 }
+// Assessment lists shown as tables: group based, then project level.
+var OTHER_ASSESSMENTS = [
+  ['Assessment_AVS', 'Azure VMware Solution assessments (group based)'], ['Assessment_SQL', 'SQL assessments (group based)'],
+  ['Assessment_WebApp', 'Web app assessments (group based)'],
+  ['AssessmentV2_AVS', 'Azure VMware Solution assessments (project level)'], ['AssessmentV2_SQL', 'SQL assessments (project level)'],
+  ['AssessmentV2_WebApp', 'Web app assessments (project level)'], ['AssessmentV2_AKS', 'AKS assessments (project level)'],
+  ['AssessmentV2_ContainerApps', 'Container Apps assessments (project level)'],
+  ['AssessmentV2_Heterogeneous', 'Cross workload assessments (project level)'],
+  ['AssessmentV2_WebAppCompound', 'Compound web app assessments (project level)']
+];
+var otherAssessmentCount = OTHER_ASSESSMENTS.reduce(function (t, x) { return t + ds(x[0]).length; }, 0);
 
 var sqlServers = ds('Discovery_Sql_Servers').map(function (rec) {
   var s = { rec: rec, name: F(rec, 'sqlServer', 'name'), host: F(rec, 'sqlServer', 'host'), version: F(rec, 'sqlServer', 'version') || 'Unknown',
@@ -652,8 +776,10 @@ function supportSegments(rows) {
     .map(function (s) { s.color = STATUS[s.level].color; return s; });
 }
 function costSegments(a) {
-  return [{ label: 'Compute', value: a.compute, color: 'var(--series-1)' }, { label: 'Storage', value: a.storage, color: 'var(--series-2)' },
+  var segs = [{ label: 'Compute', value: a.compute, color: 'var(--series-1)' }, { label: 'Storage', value: a.storage, color: 'var(--series-2)' },
     { label: 'Bandwidth', value: a.bandwidth, color: 'var(--series-3)' }];
+  if (a.other) segs.push({ label: 'Security and management', value: a.other, color: 'var(--series-4)' });
+  return segs;
 }
 
 function viewOverview() {
@@ -666,7 +792,7 @@ function viewOverview() {
     tile('Cores', fmtInt(totalCores)), tile('Memory', fmtInt(totalMem) + ' GB'), tile('Disk allocated', fmt1(totalDisk / 1024) + ' TB'),
     tile('SQL Server instances', fmtInt(sqlServers.length), fmtInt(sqlDatabases.length) + ' databases'),
     tile('Web apps', fmtInt(webApps.length)),
-    tile('Assessments', fmtInt(assessments.length + ds('Assessment_AVS').length + ds('Assessment_SQL').length + ds('Assessment_WebApp').length)),
+    tile('Assessments', fmtInt(assessments.length + otherAssessmentCount)),
     primary ? tile('Estimated monthly cost', fmtMoney(primary.total, primary.currency), 'Assessment: ' + primary.name) : (azlTarget ? null : tile('Estimated monthly cost', 'No assessment')),
     azlTarget ? tile('Azure Local nodes', fmtInt(azlSize(AZL_DEFAULTS).nodes), 'Waypoint estimate, default settings') : null,
     tile('Servers in migration', fmtInt(migrations.length), fmtInt(migrated) + ' migrated')));
@@ -728,14 +854,19 @@ function viewServers() {
 
 function viewAssessments() {
   var root = h('div', null, h('h2', { text: 'Assessments' }));
-  if (!assessments.length && !ds('Assessment_AVS').length) { root.appendChild(h('div', { class: 'card empty', text: 'This export contains no Azure VM or AVS assessments.' })); return root; }
-  root.appendChild(h('p', { class: 'lead', text: 'Sizing, readiness and cost as calculated by Azure Catalyst. Assessments are point in time snapshots: recalculate in the portal and export again for fresh numbers.' }));
+  if (!assessments.length && !otherAssessmentCount) { root.appendChild(h('div', { class: 'card empty', text: 'This export contains no assessments.' })); return root; }
+  root.appendChild(h('p', { class: 'lead', text: 'Sizing, readiness and cost as calculated by Azure Catalyst. Assessments are point in time snapshots: recalculate in the portal and export again for fresh numbers. Group based assessments are the older kind, made for a group of servers; project level assessments are the kind the current portal creates.' }));
   var body = h('div');
   if (assessments.length) {
     var sel = h('select', { 'aria-label': 'Assessment' });
-    assessments.forEach(function (a, i) { sel.appendChild(h('option', { value: i, text: a.name + (a.group ? '  (group: ' + a.group + ', ' + a.rows.length + ' servers)' : '') })); });
+    assessments.forEach(function (a, i) {
+      sel.appendChild(h('option', { value: i, text: a.name + '  (' + (a.group ? 'group: ' + a.group : a.model.toLowerCase()) + ', ' + a.rows.length + ' servers)' }));
+    });
     sel.addEventListener('change', function () { draw(assessments[sel.value]); });
-    root.appendChild(h('div', { class: 'controls' }, h('label', null, 'Azure VM assessment: ', sel)));
+    root.appendChild(h('div', { class: 'controls' }, h('label', null, 'Server assessment: ', sel)));
+  }
+  if (v2Rows.length && v2Source.indexOf('ResourceGraph_') === 0) {
+    root.appendChild(h('p', { class: 'note', text: 'Project level server results are read from the Resource Graph copy (' + v2Source + '), because this export has no AssessmentV2_Machine_AssessedMachines. Manifest 1.3.0 did not export them; a newer Manifest does.' }));
   }
   root.appendChild(body);
   function draw(a) {
@@ -776,11 +907,10 @@ function viewAssessments() {
         onRow: function (r) { openDrawer(r.name, [{ title: 'Assessed machine record', value: r.rec }]); },
         filters: [{ label: 'Readiness', get: function (r) { return readiness(r.suitability)[0]; } }, { label: 'Size', get: function (r) { return r.size; } }] })));
     }
-    ['Assessment_AVS', 'Assessment_SQL', 'Assessment_WebApp'].forEach(function (name) {
-      if (!ds(name).length) return;
-      var label = { Assessment_AVS: 'Azure VMware Solution assessments', Assessment_SQL: 'SQL assessments', Assessment_WebApp: 'Web app assessments' }[name];
+    OTHER_ASSESSMENTS.forEach(function (x) {
+      if (!ds(x[0]).length) return;
       body.appendChild(h('div', { style: 'height:14px' }));
-      body.appendChild(card(label, explorerTable(name, ds(name))));
+      body.appendChild(card(x[1], explorerTable(x[0], ds(x[0]))));
     });
   }
   draw(assessments[0]);
@@ -1012,7 +1142,7 @@ function viewQuality() {
 var TABS = [
   { id: 'overview', label: 'Overview', view: viewOverview },
   { id: 'servers', label: 'Servers', count: machines.length, view: viewServers },
-  { id: 'assessments', label: 'Assessments', count: assessments.length + ds('Assessment_AVS').length + ds('Assessment_SQL').length + ds('Assessment_WebApp').length, view: viewAssessments },
+  { id: 'assessments', label: 'Assessments', count: assessments.length + otherAssessmentCount, view: viewAssessments },
   { id: 'azurelocal', label: 'Azure Local', view: viewAzureLocal },
   { id: 'sql', label: 'SQL Server', count: sqlServers.length, view: viewSql },
   { id: 'web', label: 'Web apps', count: webApps.length, view: viewWeb },

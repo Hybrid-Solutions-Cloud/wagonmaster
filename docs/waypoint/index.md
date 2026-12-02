@@ -10,11 +10,11 @@ Both demos are built from fictional data every time the site is published.
 
 | Demo | What it shows |
 | --- | --- |
-| <a href="/wagonmaster/waypoint-demo/index.html" target="_blank" rel="noopener"><strong>Migrating to Azure</strong></a> | 240 servers on VMware, Hyper-V and physical hardware, with Azure VM, AVS and SQL assessments, a business case and migrations in flight |
+| <a href="/wagonmaster/waypoint-demo/index.html" target="_blank" rel="noopener"><strong>Migrating to Azure</strong></a> | 240 servers on VMware, Hyper-V and physical hardware, with Azure VM (group based and project level), AVS and SQL assessments, a business case and migrations in flight |
 | <a href="/wagonmaster/waypoint-demo-azure-local/index.html" target="_blank" rel="noopener"><strong>Migrating to Azure Local</strong></a> | 180 VMware VMs moving to an Azure Local instance, with readiness, a cluster sizing estimate and replication progress |
 
 ::: warning Preview
-Waypoint was built against sample data that follows Microsoft's published API schemas, and has now read one export from a real Azure Catalyst (formerly Azure Migrate) project. Discovery, SQL Server and web app fields matched. Projects that use only project level assessments, the kind the current portal creates, show no assessment results yet. The Data quality tab shows how well it could read each field, so any mismatch with your data is visible and quick to fix.
+Waypoint was built against sample data that follows Microsoft's published API schemas, and has now read one export from a real Azure Catalyst (formerly Azure Migrate) project. Discovery, SQL Server, web app and project level server assessment fields matched. The Data quality tab shows how well it could read each field, so any mismatch with your data is visible and quick to fix.
 
 On a large project, the per web app assessment datasets can make the report hundreds of megabytes. When the report is big, Waypoint names the largest datasets; leave them out with `-ExcludeDataset`.
 :::
@@ -27,7 +27,7 @@ Waypoint includes every dataset in the export. Curated views sit on top, and the
 | --- | --- |
 | Overview | Server, core, memory and disk totals, SQL and web app counts, Azure readiness, operating system support status, estimated monthly cost, migration state |
 | Servers | Every discovered server joined to its assessment, SQL, web app and migration data. Select a row for everything known about that server. |
-| Assessments | Per assessment: cost and its split, readiness, readiness issues, recommended VM sizes, CPU and memory utilization bands, every assessed server. AVS, SQL and web app assessments are listed too. |
+| Assessments | Per server assessment, group based or project level: cost and its split, readiness, readiness issues, recommended VM sizes, CPU and memory utilization bands, every assessed server. AVS, SQL, web app, AKS, Container Apps, cross workload and compound web app assessments are listed as tables. |
 | Azure Local | Readiness of every server for Azure Local, the conditions found, checks to do by hand, and an adjustable cluster sizing estimate |
 | SQL Server | Instances by version, edition and support status, databases with sizes, recommended Azure SQL targets and cost |
 | Web apps | IIS and Tomcat apps by server type and framework |

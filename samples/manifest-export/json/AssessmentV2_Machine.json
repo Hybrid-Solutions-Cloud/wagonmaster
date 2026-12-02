@@ -1,0 +1,36 @@
+[
+ {
+  "_Project": "iic-migrate",
+  "_AssessmentProject": "iic-migrate-assessment",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.Migrate/assessmentProjects/iic-migrate-assessment/assessments/vmware-as-is",
+  "name": "vmware-as-is",
+  "type": "Microsoft.Migrate/assessmentprojects/assessments",
+  "properties": {
+   "scope": {
+    "scopeType": "AzureResourceGraphQuery",
+    "serverGroupId": null
+   },
+   "settings": {
+    "azureLocation": "EastUs",
+    "currency": "USD",
+    "sizingCriterion": "AsOnPremises",
+    "environmentType": "Production",
+    "azureHybridUseBenefit": "Yes",
+    "linuxAzureHybridUseBenefit": "Yes",
+    "scalingFactor": 1.1,
+    "discountPercentage": 0,
+    "savingsSettings": {
+     "savingsOptions": "RI3Year",
+     "azureOfferCode": "MSAZR0003P"
+    }
+   },
+   "details": {
+    "assessmentType": "MachineAssessment",
+    "status": "Completed",
+    "confidenceRatingInPercentage": 70,
+    "createdTimestamp": "2026-11-08T10:00:00Z",
+    "updatedTimestamp": "2026-11-10T14:00:00Z"
+   }
+  }
+ }
+]

@@ -1,4 +1,6 @@
 ﻿Dataset,Records,Status,Calls,Errors,CsvFile
+AssessmentV2_Machine,1,OK,1,,csv/AssessmentV2_Machine.csv
+AssessmentV2_Machine_AssessedMachines,160,OK,1,,csv/AssessmentV2_Machine_AssessedMachines.csv
 Assessment_AVS,1,OK,1,,csv/Assessment_AVS.csv
 Assessment_AVS_AssessedMachines,160,OK,1,,csv/Assessment_AVS_AssessedMachines.csv
 Assessment_AzureVM,2,OK,1,,csv/Assessment_AzureVM.csv

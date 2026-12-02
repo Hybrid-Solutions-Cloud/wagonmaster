@@ -243,6 +243,8 @@ else:
         aname = f'{gname}-azure-vm'
         aid = f'{gid}/assessments/{aname}'
         rows = [assessed(m, gname, aname, aid) for m in members]
+        if gname == 'all-servers':
+            base_rows = rows
         add('Assessment_AzureVM_AssessedMachines', rows)
         comp = sum(r['properties']['monthlyComputeCostForRecommendedSize'] for r in rows)
         stor = sum(r['properties']['monthlyStorageCost'] for r in rows)
@@ -254,6 +256,46 @@ else:
                                                    'monthlyComputeCost': round(comp, 2), 'monthlyStorageCost': round(stor, 2), 'monthlyBandwidthCost': round(band, 2),
                                                    'confidenceRatingInPercentage': 70, 'pricesTimestamp': NOW, 'createdTimestamp': '2026-11-08T10:00:00Z', 'updatedTimestamp': NOW,
                                                    'perfDataStartTime': '2026-11-03T00:00:00Z', 'perfDataEndTime': '2026-11-10T00:00:00Z'}}])
+    # Project level (AssessmentV2) machine assessment of the VMware servers, in the shape of
+    # API 2024-03-03-preview as seen in a real export. Built from the group based results
+    # without new random draws, so the other sample datasets do not change.
+    v2_name = 'vmware-as-is'
+    v2_id = f'{aproj}/assessments/{v2_name}'
+    vmware_ids = {m['id'] for m, _, _, k in machines if k == 'VMware'}
+    v2_rows = []
+    for r in base_rows:
+        p = r['properties']
+        if p['datacenterMachineArmId'] not in vmware_ids:
+            continue
+        ok = p['suitability'] in ('Suitable', 'ConditionallySuitable')
+        compute, storage = p['monthlyComputeCostForRecommendedSize'], p['monthlyStorageCost']
+        security = 15.0 if ok else 0
+        issues = [] if p['suitability'] == 'Suitable' else [{'issueCategory': 'Issue', 'issueCode': p['suitabilityExplanation'], 'issueDescription': p['suitabilityExplanation'],
+                                                                'possibleCause': None, 'recommendedActions': None, 'moreInformation': None}]
+        v2_rows.append({'_Project': PROJECT, '_AssessmentProject': 'iic-migrate-assessment', '_Assessment': v2_name,
+                        'id': f"{v2_id}/assessedMachines/{r['name']}", 'name': r['name'], 'type': 'Microsoft.Migrate/assessmentprojects/assessments/assessedmachines',
+                        'properties': {'workloadType': 'Machine',
+                                       'linkages': [{'linkageType': 'Source', 'kind': 'Machine', 'armId': p['datacenterMachineArmId'], 'workloadName': r['name']}],
+                                       'extendedDetails': {'displayName': p['displayName'], 'operatingSystemName': p['operatingSystemName'], 'operatingSystemType': p['operatingSystemType'],
+                                                           'numberOfCores': p['numberOfCores'], 'megabytesOfMemory': p['megabytesOfMemory'], 'bootType': p['bootType'],
+                                                           'percentageCoresUtilization': p['percentageCoresUtilization'], 'percentageMemoryUtilization': p['percentageMemoryUtilization']},
+                                       'recommendations': [{'migrationSuitability': {'readiness': p['suitability']}, 'migrationType': 'Rehost', 'migrationPlatform': 'IaaS',
+                                                            'confidenceScore': p['confidenceRatingInPercentage'], 'configuration': {'azureTarget': 'AzureVM', 'sizingCriterion': 'AsOnPremises'},
+                                                            'migrationIssues': issues,
+                                                            'skus': [{'kind': 'Details', 'type': 'Compute', 'displayName': p['recommendedSize'], 'id': p['recommendedSize'] + '+Compute'}] if ok else [],
+                                                            'totalCost': [{'savingsOptions': 'None', 'costDetail': [
+                                                                {'name': 'MonthlyComputeCost', 'value': compute}, {'name': 'MonthlyStorageCost', 'value': storage},
+                                                                {'name': 'MonthlySecurityCost', 'value': security}, {'name': 'MonthlyManagementCost', 'value': 0},
+                                                                {'name': 'TotalMonthlyCost', 'value': round(compute + storage + security, 2)}]}]}]}})
+    add('AssessmentV2_Machine_AssessedMachines', v2_rows)
+    add('AssessmentV2_Machine', [{'_Project': PROJECT, '_AssessmentProject': 'iic-migrate-assessment', 'id': v2_id, 'name': v2_name,
+                                  'type': 'Microsoft.Migrate/assessmentprojects/assessments',
+                                  'properties': {'scope': {'scopeType': 'AzureResourceGraphQuery', 'serverGroupId': None},
+                                                 'settings': {'azureLocation': 'EastUs', 'currency': 'USD', 'sizingCriterion': 'AsOnPremises', 'environmentType': 'Production',
+                                                              'azureHybridUseBenefit': 'Yes', 'linuxAzureHybridUseBenefit': 'Yes', 'scalingFactor': 1.1, 'discountPercentage': 0,
+                                                              'savingsSettings': {'savingsOptions': 'RI3Year', 'azureOfferCode': 'MSAZR0003P'}},
+                                                 'details': {'assessmentType': 'MachineAssessment', 'status': 'Completed', 'confidenceRatingInPercentage': 70,
+                                                             'createdTimestamp': '2026-11-08T10:00:00Z', 'updatedTimestamp': NOW}}}])
     # AVS assessment for the VMware estate
     gid = f'{aproj}/groups/all-servers'
     avs_id = f'{gid}/avsAssessments/vmware-to-avs'
