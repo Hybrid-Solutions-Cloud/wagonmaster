@@ -177,15 +177,16 @@ var MAP = {
     confidence: ['properties.confidenceRatingInPercentage']
   },
   // Project level (AssessmentV2) machine assessments, API 2024-03-03-preview.
+  assessmentProject: { id: ['id'] },
   assessmentV2: {
-    name: ['name'], location: ['properties.settings.azureLocation'], currency: ['properties.settings.currency'],
+    id: ['id'], project: ['_AssessmentProject'], name: ['name'], location: ['properties.settings.azureLocation'], currency: ['properties.settings.currency'],
     sizing: ['properties.settings.sizingCriterion'], status: ['properties.details.status'],
     confidence: ['properties.details.confidenceRatingInPercentage'], updated: ['properties.details.updatedTimestamp'],
     reserved: ['properties.settings.savingsSettings.savingsOptions'], hybrid: ['properties.settings.azureHybridUseBenefit'],
     environment: ['properties.settings.environmentType']
   },
   assessedV2: {
-    machineId: ['properties.linkages[kind=Machine].armId'], name: ['properties.extendedDetails.displayName', 'name'],
+    id: ['id'], project: ['_AssessmentProject'], machineId: ['properties.linkages[kind=Machine].armId'], name: ['properties.extendedDetails.displayName', 'name'],
     assessment: ['_Assessment'], os: ['properties.extendedDetails.operatingSystemName'],
     suitability: ['properties.recommendations.0.migrationSuitability.readiness'],
     explanation: ['properties.recommendations.0.migrationIssues[issueCategory=Issue].issueDescription'],
@@ -565,15 +566,26 @@ assessments.forEach(function (a) { a.model = 'Group based'; });
 // Project level (AssessmentV2) machine assessments, the kind the current portal creates.
 // Assessed machines come from Manifest's AssessmentV2_Machine_AssessedMachines, or from
 // the Resource Graph copy when the export has none (Manifest 1.3.0 missed them).
+// Assessments are keyed by their ARM id, so same-named assessments in two assessment
+// projects stay apart.
+function assessmentIdOf(id) { var x = /^(.*\/assessments\/[^/]+)/i.exec(id || ''); return x ? lower(x[1]) : ''; }
+function assessmentProjectIdOf(id) { var x = /^(.*\/assessmentprojects\/[^/]+)/i.exec(id || ''); return x ? lower(x[1]) : ''; }
+function assessmentNameFromId(id) { var x = /\/assessments\/([^/]+)/i.exec(id || ''); return x ? x[1] : null; }
 var v2Assessments = ds('AssessmentV2_Machine'), v2Rows = ds('AssessmentV2_Machine_AssessedMachines'), v2Source = 'AssessmentV2_Machine_AssessedMachines';
 if (!v2Rows.length && ds('ResourceGraph_assessmentprojects_assessments_assessedmachines').length) {
-  v2Rows = ds('ResourceGraph_assessmentprojects_assessments_assessedmachines');
+  // Resource Graph returns everything in the resource group. Keep only rows under the
+  // assessment projects this project links to, when the export names them.
+  var linkedProjects = {};
+  ds('Assessment_Projects').forEach(function (rec) { var p = assessmentProjectIdOf(F(rec, 'assessmentProject', 'id')); if (p) linkedProjects[p] = true; });
+  v2Assessments.forEach(function (rec) { var p = assessmentProjectIdOf(F(rec, 'assessmentV2', 'id')); if (p) linkedProjects[p] = true; });
+  var anyLinked = Object.keys(linkedProjects).length > 0;
+  var linked = function (rec, entity) { return !anyLinked || linkedProjects[assessmentProjectIdOf(F(rec, entity, 'id'))]; };
+  v2Rows = ds('ResourceGraph_assessmentprojects_assessments_assessedmachines').filter(function (rec) { return linked(rec, 'assessedV2'); });
   v2Source = 'ResourceGraph_assessmentprojects_assessments_assessedmachines';
-  if (!v2Assessments.length) v2Assessments = ds('ResourceGraph_assessmentprojects_assessments');
+  if (!v2Assessments.length) v2Assessments = ds('ResourceGraph_assessmentprojects_assessments').filter(function (rec) { return linked(rec, 'assessmentV2'); });
 }
-function assessmentNameFromId(id) { var x = /\/assessments\/([^/]+)/i.exec(id || ''); return x ? x[1] : null; }
-function v2Assessment(name, rec) {
-  var key = 'v2|' + lower(name), a = assessmentByKey[key];
+function v2Assessment(id, name, project, rec) {
+  var key = 'v2|' + (id || lower(project) + '|' + lower(name)), a = assessmentByKey[key];
   if (a) { if (rec && !a.rec) a.rec = rec; return a; }
   a = { rec: rec || null, name: name || 'Unnamed assessment', group: null, model: 'Project level', currency: 'USD',
     machines: 0, compute: 0, storage: 0, bandwidth: 0, rows: [], key: key, derived: !rec };
@@ -587,10 +599,13 @@ function v2Assessment(name, rec) {
   assessmentByKey[key] = a; assessments.push(a);
   return a;
 }
-v2Assessments.forEach(function (rec) { v2Assessment(F(rec, 'assessmentV2', 'name'), rec); });
+v2Assessments.forEach(function (rec) {
+  v2Assessment(assessmentIdOf(F(rec, 'assessmentV2', 'id')), F(rec, 'assessmentV2', 'name'), F(rec, 'assessmentV2', 'project'), rec);
+});
 v2Rows.forEach(function (rec) {
+  var rowId = F(rec, 'assessedV2', 'id');
   var r = { rec: rec, name: F(rec, 'assessedV2', 'name'), machineId: F(rec, 'assessedV2', 'machineId'),
-    assessment: F(rec, 'assessedV2', 'assessment') || assessmentNameFromId(rec.id), group: null,
+    assessment: F(rec, 'assessedV2', 'assessment') || assessmentNameFromId(rowId), group: null,
     os: F(rec, 'assessedV2', 'os'), suitability: F(rec, 'assessedV2', 'suitability'), explanation: F(rec, 'assessedV2', 'explanation'),
     size: F(rec, 'assessedV2', 'size'), cores: F(rec, 'assessedV2', 'cores'), memoryGb: num(F(rec, 'assessedV2', 'memoryMb')) / 1024,
     cpuPct: F(rec, 'assessedV2', 'cpuPct'), memPct: F(rec, 'assessedV2', 'memPct'),
@@ -599,7 +614,7 @@ v2Rows.forEach(function (rec) {
   var total = num(F(rec, 'assessedV2', 'total'));
   r.total = total || r.compute + r.storage;
   r.other = Math.max(0, r.total - r.compute - r.storage);
-  var a = v2Assessment(r.assessment, null);
+  var a = v2Assessment(assessmentIdOf(rowId), r.assessment, F(rec, 'assessedV2', 'project'), null);
   r.key = a.key;
   a.rows.push(r);
   var m = machineById[lower(r.machineId)] || machineByName[lower(r.name)];

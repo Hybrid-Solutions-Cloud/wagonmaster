@@ -191,15 +191,41 @@ test('reads a list wrapped twice and falls back to the Resource Graph copy of as
     writeFileSync(join(dir, 'json', 'AssessmentV2_Machine.json'), JSON.stringify([{ _Project: list[0]._Project, value: list.map(strip) }]));
     const rows = readSample('AssessmentV2_Machine_AssessedMachines').map((r) => ({ _Project: r._Project, ...strip(r) }));
     rmSync(join(dir, 'json', 'AssessmentV2_Machine_AssessedMachines.json'));
-    writeFileSync(join(dir, 'json', 'ResourceGraph_assessmentprojects_assessments_assessedmachines.json'), JSON.stringify(rows));
+    // Resource Graph also returns an assessment project this project does not link to.
+    const unrelated = { ...rows[0], id: rows[0].id.replace('/assessmentProjects/iic-migrate-assessment/', '/assessmentProjects/other-team/').replace('/vmware-as-is/', '/other-team-servers/') };
+    writeFileSync(join(dir, 'json', 'ResourceGraph_assessmentprojects_assessments_assessedmachines.json'), JSON.stringify([...rows, unrelated]));
     const { win, doc, errors } = await load(buildReport(dir, template));
     assert.deepEqual(errors, []);
-    assert.equal(win.WagonmasterWaypoint.model.assessments, 3, 'the wrapped list is unwrapped, not counted as a second assessment');
+    assert.equal(win.WagonmasterWaypoint.model.assessments, 3, 'the wrapped list is unwrapped and the unrelated assessment project is left out');
     win.WagonmasterWaypoint.show('assessments');
     assert.match(doc.querySelector('main').textContent, /read from the Resource Graph copy/);
     const { opt } = optionFor(doc, /vmware-as-is\s+\(project level, (\d+) servers\)/);
     assert.ok(opt, 'rows joined to the assessment by the name in their id');
     assert.match(opt.textContent, new RegExp(`, ${rows.length} servers`));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('same-named project level assessments in two assessment projects stay apart', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'waypoint-'));
+  try {
+    cpSync(sample, dir, { recursive: true });
+    const other = (id) => id.replace('/assessmentProjects/iic-migrate-assessment/', '/assessmentProjects/second-project/');
+    const list = readSample('AssessmentV2_Machine');
+    const twin = { ...list[0], _AssessmentProject: 'second-project', id: other(list[0].id), properties: { ...list[0].properties, settings: { ...list[0].properties.settings, currency: 'EUR' } } };
+    writeFileSync(join(dir, 'json', 'AssessmentV2_Machine.json'), JSON.stringify([...list, twin]));
+    const rows = readSample('AssessmentV2_Machine_AssessedMachines');
+    const twinRow = { ...rows[0], _AssessmentProject: 'second-project', id: other(rows[0].id) };
+    writeFileSync(join(dir, 'json', 'AssessmentV2_Machine_AssessedMachines.json'), JSON.stringify([...rows, twinRow]));
+    const { win, doc, errors } = await load(buildReport(dir, template));
+    assert.deepEqual(errors, []);
+    assert.equal(win.WagonmasterWaypoint.model.assessments, 4);
+    win.WagonmasterWaypoint.show('assessments');
+    const labels = [...doc.querySelector('main select[aria-label=Assessment]').options].map((o) => o.textContent).filter((t) => /vmware-as-is/.test(t));
+    assert.equal(labels.length, 2);
+    assert.ok(labels.some((t) => new RegExp(`, ${rows.length} servers`).test(t)), 'first keeps its own rows');
+    assert.ok(labels.some((t) => /, 1 servers/.test(t)), 'second has only its own row');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
