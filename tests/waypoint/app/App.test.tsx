@@ -57,6 +57,15 @@ test('theme choice applies and is remembered', async () => {
   expect(document.documentElement.hasAttribute('data-theme')).toBe(false);
 });
 
+test('a malformed address shows not found instead of crashing, on load and on change', () => {
+  window.location.hash = '#/%';
+  render(<App />);
+  expect(screen.getByRole('heading', { level: 1, name: 'Page not found' })).toBeTruthy();
+  go('#/%E0%A4%A');
+  expect(screen.getByRole('heading', { level: 1, name: 'Page not found' })).toBeTruthy();
+  expect(parseHash('#/servers/%')).toEqual(['servers', '%']);
+});
+
 test('hash routes round trip, including characters that need encoding', () => {
   expect(parseHash(toHash(['servers', 'web 01/a']))).toEqual(['servers', 'web 01/a']);
   expect(parseHash('')).toEqual([]);
