@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
 import { useExport } from '../data/ExportContext';
 import { useModel } from '../model/ModelContext';
-import { buildReport, DEFAULT_OPTIONS, estimatePages, optionsToQuery, REPORT_SECTIONS, type ReportOptions } from '../report/build';
+import { buildReport, estimatePages, optionsFromQuery, optionsToQuery, REPORT_SECTIONS, type ReportOptions } from '../report/build';
 import { toDocx } from '../report/docx';
 import { fileName, saveFile } from '../export/writers';
-import { navigate, toHash } from '../router';
+import { navigate, setQuery, toHash, useLocation } from '../router';
 
 /** Reports longer than this need a tick before they are made. */
 export const PAGE_GUARD = 150;
@@ -16,7 +16,10 @@ export function ReportBuilder() {
   const model = useModel();
   const { state } = useExport();
   const source = state.status === 'ready' ? state.source : null;
-  const [o, setO] = useState<ReportOptions>(DEFAULT_OPTIONS);
+  // Options live in the address, so returning from the print layout keeps them and the
+  // Word file always matches the PDF.
+  const { query } = useLocation();
+  const [o, setO] = useState<ReportOptions>(() => optionsFromQuery(query));
   const [ok, setOk] = useState(false);
   const doc = useMemo(() => (model.status === 'ready' ? buildReport(model.model, source, o) : null), [model, source, o]);
 
@@ -34,7 +37,7 @@ export function ReportBuilder() {
   const omitted = doc.sections.reduce((t, s) => t + s.tables.reduce((r, x) => r + x.omitted, 0), 0);
   const big = pages > PAGE_GUARD;
   const ready = o.sections.length > 0 && (!big || ok);
-  const set = (p: Partial<ReportOptions>) => { setO({ ...o, ...p }); setOk(false); };
+  const set = (p: Partial<ReportOptions>) => { const next = { ...o, ...p }; setO(next); setOk(false); setQuery({ ...optionsToQuery(next), title: next.title || null }); };
   const sites = [...new Set(m.servers.map((s) => s.site).filter(Boolean))].sort();
   const sources = [...new Set(m.servers.map((s) => s.source))].sort();
 

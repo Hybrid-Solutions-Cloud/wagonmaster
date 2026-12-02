@@ -119,7 +119,8 @@ export function buildReport(model: Model, source: ExportSource | null, o: Report
   const has = (list: Server[]) => !scoped || list.some((s) => inScope.has(s));
   const sql = model.sqlInstances.filter((i) => !scoped || (i.server && inScope.has(i.server)));
   const sqlSet = new Set(sql);
-  const dbs = model.sqlDatabases.filter((d) => d.instance && sqlSet.has(d.instance));
+  // Databases not linked to an instance still belong in an all-servers report.
+  const dbs = model.sqlDatabases.filter((d) => !scoped || (d.instance && sqlSet.has(d.instance)));
   const ags = model.availabilityGroups.filter((a) => !scoped || a.replicas.some((r) => r.instance && sqlSet.has(r.instance)));
   const other = model.databases.filter((d) => !scoped || (d.server && inScope.has(d.server)));
   const web = model.webApps.filter((w) => has(w.servers));
@@ -222,10 +223,14 @@ export function buildReport(model: Model, source: ExportSource | null, o: Report
     'export-health': () => {
       const summary = source?.summary ?? [];
       const problems = summary.filter((r) => ['error', 'partial', 'accessdenied'].includes((r.Status ?? '').toLowerCase()));
+      const unreadable = model.datasetErrors;
       return {
-        id: 'export-health', title: 'Export health', intro: problems.length ? 'Datasets that did not export cleanly, and dataset statuses.' : 'Every dataset exported without an error.',
-        facts: [['Datasets', n(summary.length)], ['Problems', n(problems.length)], ['Manifest version', String(source?.manifest?.ScriptVersion ?? 'Not recorded')]],
+        id: 'export-health', title: 'Export health',
+        intro: unreadable.length ? 'Some datasets could not be read, so parts of this report may be incomplete. Dataset problems and statuses follow.'
+          : problems.length ? 'Datasets that did not export cleanly, and dataset statuses.' : 'Every dataset exported without an error.',
+        facts: [['Datasets', n(summary.length)], ['Problems', n(problems.length)], ['Datasets Waypoint could not read', n(unreadable.length)], ['Manifest version', String(source?.manifest?.ScriptVersion ?? 'Not recorded')]],
         tables: [
+          ...(unreadable.length ? [table('Datasets Waypoint could not read', ['Dataset', 'Error'], [], unreadable.map((e) => [e.name, e.error]), 0)] : []),
           ...(problems.length ? [table('Problems', ['Dataset', 'Status', 'Missing permission', 'Error'], [], problems.map((r) => [r.Dataset, r.Status, r.MissingPermissions ?? '', r.Errors ?? '']), 0)] : []),
           countTable('Datasets by status', 'Status', counts(summary, (r) => r.Status)),
         ],

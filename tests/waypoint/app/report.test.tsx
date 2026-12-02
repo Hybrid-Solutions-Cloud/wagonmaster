@@ -96,6 +96,32 @@ test('the builder estimates pages, downloads Word, and opens the print layout', 
   const servers = within(report).getByRole('heading', { level: 2, name: 'Servers' }).closest('section')!;
   expect(within(servers).getAllByRole('row').length).toBe(1 + 1 + 20);
   expect(screen.getByRole('button', { name: 'Print or save as PDF' })).toBeTruthy();
+  // Back to the builder keeps the choices, so a Word file made now matches the PDF.
+  go(screen.getByRole('link', { name: 'Back to the report builder' }).getAttribute('href')!);
+  expect((screen.getByLabelText('Servers to cover') as HTMLSelectElement).value).toBe('source:Physical or other cloud');
+  expect((screen.getByRole('checkbox', { name: 'Servers' }) as HTMLInputElement).checked).toBe(true);
+  expect((screen.getByRole('checkbox', { name: 'Summary' }) as HTMLInputElement).checked).toBe(false);
+});
+
+test('an all-servers report keeps unlinked databases, and the health part names unreadable datasets', async () => {
+  const m = await buildModel({
+    datasets: [{ name: 'Discovery_VMware_Machines' }, { name: 'Discovery_Sql_Databases' }, { name: 'Discovery_HyperV_Machines' }],
+    load: async (name) => {
+      if (name === 'Discovery_HyperV_Machines') throw new Error('damaged file');
+      if (name === 'Discovery_Sql_Databases') return [{ id: '/d/1', properties: { databaseName: 'orphan', sqlServerName: 'NOPE', hostname: 'ghost' } }];
+      return [{ id: '/a', properties: { displayName: 'A' } }];
+    },
+  });
+  const doc = buildReport(m, null, { ...DEFAULT_OPTIONS, sections: ['databases', 'export-health'] });
+  const dbTable = doc.sections[0].tables.find((t) => t.caption === 'SQL databases')!;
+  expect(dbTable.rows.map((r) => r[0])).toEqual(['orphan']);
+  expect(doc.sections[0].facts).toContainEqual(['SQL databases', '1']);
+  const scoped = buildReport(m, null, { ...DEFAULT_OPTIONS, sections: ['databases'], scope: 'source:VMware' });
+  expect(scoped.sections[0].tables.find((t) => t.caption === 'SQL databases')!.rows).toHaveLength(0);
+  const health = doc.sections[1];
+  expect(health.intro).toMatch(/could not be read/);
+  expect(health.facts).toContainEqual(['Datasets Waypoint could not read', '1']);
+  expect(health.tables[0].rows).toEqual([['Discovery_HyperV_Machines', 'damaged file']]);
 });
 
 test('a very long report needs a tick before it is made', async () => {
