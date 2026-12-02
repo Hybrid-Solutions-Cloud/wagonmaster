@@ -149,9 +149,22 @@ export function DataTable<T>(props: DataTableProps<T>) {
     }
   };
 
+  // Download is offered on every table, short ones in detail pages included.
+  const downloadMenu = (
+    <details className="dt-download">
+      <summary>Download</summary>
+      <div className="menu" role="group" aria-label={`Download ${caption}`}>
+        <button type="button" onClick={() => download('csv')}>CSV</button>
+        <button type="button" onClick={() => download('xlsx')}>Excel</button>
+        <button type="button" onClick={() => download('json')}>JSON</button>
+        <p className="fine">{filtered.length === rows.length ? 'All rows' : `The ${NUM.format(filtered.length)} filtered rows`}, shown columns, in this order.</p>
+      </div>
+    </details>
+  );
+
   return (
     <div className="datatable">
-      {!compact && <div className="dt-controls">
+      {compact ? <div className="dt-controls compact">{downloadMenu}</div> : <div className="dt-controls">
         <label className="dt-search">
           <span className="visually-hidden">Filter {caption}</span>
           <input type="search" placeholder={`Filter ${caption.toLowerCase()}`} value={search} onChange={(e) => state.set('q', e.target.value)} />
@@ -171,15 +184,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
             })}
           </fieldset>
         </details>
-        <details className="dt-download">
-          <summary>Download</summary>
-          <div className="menu" role="group" aria-label={`Download ${caption}`}>
-            <button type="button" onClick={() => download('csv')}>CSV</button>
-            <button type="button" onClick={() => download('xlsx')}>Excel</button>
-            <button type="button" onClick={() => download('json')}>JSON</button>
-            <p className="fine">{filtered.length === rows.length ? 'All rows' : `The ${NUM.format(filtered.length)} filtered rows`}, shown columns, in this order.</p>
-          </div>
-        </details>
+        {downloadMenu}
         <span className="dt-count" role="status" aria-live="polite">
           {filtered.length === rows.length ? rowsText(rows.length) : `${NUM.format(filtered.length)} of ${rowsText(rows.length)}`}
         </span>

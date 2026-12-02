@@ -98,9 +98,27 @@ test('a detail page downloads the item, its links as references, and its raw rec
   fireEvent.click(screen.getByRole('button', { name: 'Download as JSON' }));
   expect(saved[0].name).toMatch(/^waypoint-server-iic-sql-/);
   const item = JSON.parse(await saved[0].blob.text());
-  expect(item.type).toBe('server');
-  expect(item.sqlInstances[0]).toEqual(expect.objectContaining({ type: 'sql-instance', key: expect.any(String), name: expect.any(String) }));
+  expect(item.itemType).toBe('server');
+  expect(item.sqlInstances[0]).toEqual(expect.objectContaining({ itemType: 'sql-instance', key: expect.any(String), name: expect.any(String) }));
   expect(item.sqlInstances[0].databases).toBeUndefined();
   expect(item.record.id).toBe(item.id);
   expect(Array.isArray(item.disks)).toBe(true);
+  // A short table on a detail page (Disks) can be downloaded too.
+  const disks = screen.getByRole('group', { name: 'Download Disks' });
+  fireEvent.click(within(disks).getByRole('button', { name: 'CSV' }));
+  expect(saved[1].name).toMatch(/^waypoint-disks-/);
+  expect((await saved[1].blob.text()).split('\r\n')[0]).toBe('Disk,Size GB,Provisioning,Path');
+});
+
+test('an item whose own fields include type keeps it next to itemType', async () => {
+  render(<Providers><App /></Providers>);
+  openFolder(folderFiles(sample, 'manifest-export'));
+  await screen.findByRole('table', { name: 'What was discovered' });
+  go('#/web-apps');
+  const table = screen.getByRole('table', { name: 'Web apps' });
+  go(within(table).getAllByRole('link')[0].getAttribute('href')!);
+  fireEvent.click(screen.getByRole('button', { name: 'Download as JSON' }));
+  const item = JSON.parse(await saved[0].blob.text());
+  expect(item.itemType).toBe('web-app');
+  expect(['IIS', 'Tomcat']).toContain(item.type);
 });
