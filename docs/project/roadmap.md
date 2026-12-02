@@ -54,6 +54,16 @@ Each path is its own solution with its own readiness rules, report and outputs:
 
 Shared across paths: move groups, waves and target choice per workload.
 
+## Later: bring your own intelligence
+
+Not started, and designed before any code ([#101](https://github.com/Hybrid-Solutions-Cloud/wagonmaster/issues/101)). The idea is to let people connect the language model or MCP server of their choice to Waypoint, Trailboss or both, to add intelligence the tools do not have on their own.
+
+- **Waypoint as an MCP server.** A read only server that exposes an export, so a person's own client can search servers, follow links and summarise sections.
+- **A model connection in the app.** The person adds the endpoint of a model they choose, including a local one, for help in context such as explaining a server or drafting a report's narrative.
+- **Outside knowledge in Trailboss.** MCP servers the person configures, such as a configuration database or a pricing source.
+
+It stays opt in and off by default. The report still works fully offline with no model, nothing leaves the machine unless the person configures an endpoint, keys are never stored in a file or the repo, and model output is always labelled as such and never replaces Azure Catalyst's own results.
+
 ## How the tools ship
 
 Every release is on [GitHub Releases](https://github.com/Hybrid-Solutions-Cloud/wagonmaster/releases) and the website. Manifest may also go to the PowerShell Gallery as a single script. Waypoint and Trailboss do not go to the Gallery, and none of the tools ship as PowerShell modules. The name Wagonmaster is kept free for a possible combined tool later.
