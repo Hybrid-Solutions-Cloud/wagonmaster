@@ -2,7 +2,13 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { render, screen, waitFor, within, fireEvent } from '@testing-library/react';
 import { App } from '../../../src/waypoint/app/src/App';
-import { ExportProvider } from '../../../src/waypoint/app/src/data/ExportContext';
+import { ExportProvider as BareProvider } from '../../../src/waypoint/app/src/data/ExportContext';
+import { ModelProvider } from '../../../src/waypoint/app/src/model/ModelContext';
+import type { ReactNode } from 'react';
+
+function ExportProvider({ children, embedded }: { children: ReactNode; embedded?: string }) {
+  return <BareProvider embedded={embedded}><ModelProvider>{children}</ModelProvider></BareProvider>;
+}
 
 (globalThis as Record<string, unknown>).__WAYPOINT_VERSION__ = 'test';
 // Vitest runs from src/waypoint/app.
@@ -40,6 +46,9 @@ test('opening the sample export folder shows the project and its datasets', asyn
   expect(screen.getByText('iic-migrate', { selector: 'dd' })).toBeTruthy();
   expect(screen.getByText('iic-migrate', { selector: '.project' })).toBeTruthy();
   expect(screen.getByText(/fictional sample data/)).toBeTruthy();
+  const inventory = await screen.findByRole('table', { name: 'What was discovered' });
+  expect(within(inventory).getByRole('row', { name: /^Servers 240$/ })).toBeTruthy();
+  expect(within(inventory).getByRole('row', { name: /^Hyper-V hosts 4$/ })).toBeTruthy();
   const table = screen.getByRole('table', { name: 'Datasets in the export' });
   const rows = within(table).getAllByRole('row').slice(1);
   expect(rows).toHaveLength(readdirSync(join(sample, 'json')).length);
