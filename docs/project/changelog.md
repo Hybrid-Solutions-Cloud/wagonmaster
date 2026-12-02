@@ -6,6 +6,8 @@ The full history is in [CHANGELOG.md](https://github.com/Hybrid-Solutions-Cloud/
 
 | Version | Date | Changes |
 | --- | --- | --- |
+| 1.0.0 | 2026-12-02 | Waypoint 1.0, the inventory report. One HTML file that opens an export folder or zip in the browser: summary, estate, servers, operating systems, compute and storage, databases, web apps, software, file shares, applications and export health; search and a detail page for every item, linked both ways; CSV, Excel and JSON downloads; PDF and Word reports. Checked against a real export of about 800 servers. |
+| 0.3.0 | 2026-12-02 | Last 0.x preview release: field mapping fixes from the first real export, project level server assessments, a size warning that names the largest datasets, and `-TemplatePath` to embed an export in a 1.0 build. |
 | 0.2.0 | 2026-11-12 | Azure Local support: readiness rules, adjustable cluster sizing estimate, replication tracking for Azure Local targets, and a second live demo. |
 | 0.1.0 | 2026-11-12 | Initial preview. One file HTML dashboard with overview, servers, assessments, SQL Server, web apps, software, migration, project, data explorer and data quality views. Built on sample data. |
 

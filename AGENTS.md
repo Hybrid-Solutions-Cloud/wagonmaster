@@ -8,7 +8,7 @@ Three tools, built in this order. Keep each inside its line:
 - **Waypoint** shows the data. 1.0 is the inventory report (React, one HTML file, exports to CSV, Excel, JSON, PDF and Word); 1.x adds Azure Catalyst's own results. No readiness or sizing calculations of its own, and no target specific views. Plan: `docs/waypoint/plan.md`.
 - **Trailboss** (planned) plans the move: one separate solution per migration path (VMware to Azure, to AVS, to Azure Local, to Hyper-V), plus groups, waves and target choice. Azure Local cluster sizing belongs to Surveyor, not this repo.
 
-Manifest is complete (1.3.0). Now: Waypoint 1.0, then Waypoint 1.x, then Trailboss. Keep the changelogs, roadmap (`docs/project/roadmap.md`) and website current with every change.
+Manifest is complete (1.3.0) and Waypoint 1.0.0 is released. Now: Waypoint 1.x, then Trailboss. Keep the changelogs, roadmap (`docs/project/roadmap.md`) and website current with every change.
 
 ## Session start
 
@@ -28,7 +28,9 @@ If the HCS Governance MCP server is available (`.mcp.json`), call `bootstrap` fo
 
 Manifest (`src/manifest/Export-WagonmasterManifest.ps1`) passes static tests and mocked unit tests in CI, and has been run against a real Azure Catalyst project: every dataset came back without an error (#5). Tests dot-source the script, which loads its functions and returns before the main block. The open work list is in `.ai/state/HANDOFF.md`.
 
-Waypoint 0.x (`src/waypoint/`) is a preview built on the two sample exports in `samples/` (Azure and Azure Local targets). It has read one real export (#7): discovery, SQL, web app and project level server assessment fields match. Waypoint 1.0 replaces it (see `docs/waypoint/plan.md`); fix 0.x only for real bugs. All field access in the report goes through the `MAP` table in `template/waypoint.html`: fix paths there, never in a view. Values from the export must only ever be written with text nodes, never as HTML.
+Waypoint 1.0.0 (`src/waypoint/app`) is released: React and TypeScript in one HTML file, opening an export in the browser. All of its field access goes through `MAP` in `src/model/fields.ts`; export values are only ever rendered as text (React). Its tests live in `tests/waypoint/app`, and every change was checked against a real export kept outside the repo.
+
+Waypoint 0.x (`src/waypoint/template`, last release 0.3.0) is the older preview; fix it only for real bugs. All field access in the report goes through the `MAP` table in `template/waypoint.html`: fix paths there, never in a view. Values from the export must only ever be written with text nodes, never as HTML.
 
 ## Commands
 

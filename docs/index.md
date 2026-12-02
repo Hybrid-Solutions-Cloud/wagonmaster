@@ -33,7 +33,7 @@ features:
     link: /manifest/security
     linkText: Security and access
   - title: Waypoint
-    details: "Shows the data. Waypoint 1.0, being built, is the inventory report: everything discovered, to search, drill into and export as CSV, Excel, JSON, PDF or Word. Then Azure Catalyst's own assessments and progress. The 0.x preview has two live demos."
+    details: "Shows the data. Waypoint 1.0 is the inventory report: everything discovered, to search, drill into and export as CSV, Excel, JSON, PDF or Word. Then Azure Catalyst's own assessments and progress. The 0.x preview has two live demos."
     link: /waypoint/
     linkText: Explore Waypoint
   - title: Trailboss (planned)

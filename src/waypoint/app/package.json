@@ -1,6 +1,6 @@
 {
   "name": "wagonmaster-waypoint",
-  "version": "1.0.0-alpha.1",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "Wagonmaster Waypoint 1.0: the inventory report. Builds into one self contained HTML file.",

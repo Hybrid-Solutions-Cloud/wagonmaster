@@ -4,7 +4,7 @@ Waypoint reports on a Wagonmaster Manifest export. Waypoint 1.0 is the inventory
 
 Waypoint is one HTML file. It runs in your browser, needs no server, no internet access and no sign in, and never sends the export anywhere.
 
-Version 1.0, in development. Last updated 2026-12-02.
+Version 1.0.0. Last updated 2026-12-02.
 
 ## Try it
 
@@ -97,7 +97,7 @@ Waypoint 1.x adds Azure Catalyst's own results: assessments, business cases, wav
 
 ## Waypoint 0.x preview
 
-The 0.x preview stays available until 1.0 is released. It is one HTML file built by `New-WagonmasterWaypoint.ps1` with the export embedded, and it also shows assessments and an Azure Local estimate, which 1.0 leaves to 1.x and Trailboss.
+The 0.x preview (last release 0.3.0) stays available for now. It is one HTML file built by `New-WagonmasterWaypoint.ps1` with the export embedded, and it also shows assessments and an Azure Local estimate, which 1.0 leaves to 1.x and Trailboss.
 
 | Demo | What it shows |
 | --- | --- |
