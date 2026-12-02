@@ -1646,7 +1646,11 @@ function Export-HCSDependencyData {
             if ($extension -notmatch '^\.[A-Za-z0-9]{1,5}$') { $extension = '.zip' }
             $folder = Join-Path $OutputFolder 'dependencies'
             New-Item -ItemType Directory -Path $folder -Force | Out-Null
-            $fileName = "$($mapName -replace '[^\w\-]', '_')-dependencies$extension"
+            # A short hash of the full map ID keeps maps that share a name, or that sanitize to the same name, apart.
+            $hasher = [System.Security.Cryptography.SHA256]::Create()
+            try { $mapHash = $hasher.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($mapId.ToLowerInvariant())) } finally { $hasher.Dispose() }
+            $mapKey = ([System.BitConverter]::ToString($mapHash) -replace '-', '').Substring(0, 12).ToLowerInvariant()
+            $fileName = "$($mapName -replace '[^\w\-]', '_')-$mapKey-dependencies$extension"
             Save-HCSExportFile -Link $link -Path (Join-Path $folder $fileName)
             $size = (Get-Item -Path (Join-Path $folder $fileName)).Length
             $message = "Saved dependencies/$fileName ($([math]::Round($size / 1KB, 1)) KB), as Microsoft produced it."

@@ -167,7 +167,7 @@ For each dependency map linked to the project, Manifest:
 1. Reads the map and its discovery sources with GET calls (`Dependencies_Maps` and `Dependencies_DiscoverySources`).
 2. Sends **one POST** to the map's `exportDependencies` action, naming the project's discovery appliances. This is the only call in Manifest that is not a GET. It reads data and changes nothing in the project.
 3. Waits for the export to finish, which can take several minutes, then downloads the file from the temporary link Azure returns.
-4. Saves the file unchanged under `dependencies/` in the run folder, for example `dependencies/<map>-dependencies.zip`. Manifest does not open or convert it, and Waypoint does not read it yet.
+4. Saves the file unchanged under `dependencies/` in the run folder, for example `dependencies/<map>-<id>-dependencies.zip`, where `<id>` is a short code from the full map ID, so maps that share a name do not overwrite each other. Manifest does not open or convert it, and Waypoint does not read it yet.
 
 Each map gets a `Dependencies_Export` row in `_Summary.csv` and `_CallLog.csv`. A map that cannot export is a row with a status and a message, and the rest of the run carries on. A project with no dependency map, or no discovery appliance, gets a `NotAvailable` row and nothing is sent.
 

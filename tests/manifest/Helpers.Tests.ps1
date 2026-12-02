@@ -1336,12 +1336,14 @@ Describe 'Dependency export' {
             Export-HCSDependencyData -ResourceIds @($script:siteId, $script:mapId) -OutputFolder $script:runOut -Project 'p'
 
             Should -Invoke Invoke-AzRestMethod -Times 1 -Exactly -ParameterFilter { $Method -eq 'POST' -and $Path -eq $script:postPath -and $Payload -eq '{"applianceNameList":["site1"]}' }
-            Should -Invoke Invoke-WebRequest -Times 1 -Exactly -ParameterFilter { $Uri -eq $script:blobLink -and $OutFile -eq "$(Join-Path (Join-Path $script:runOut 'dependencies') 'map1-dependencies.csv').partial" }
-            Join-Path (Join-Path $script:runOut 'dependencies') 'map1-dependencies.csv' | Should -Exist
+            Should -Invoke Invoke-WebRequest -Times 1 -Exactly -ParameterFilter { $Uri -eq $script:blobLink -and $OutFile -like (Join-Path (Join-Path $script:runOut 'dependencies') 'map1-????????????-dependencies.csv.partial') }
+            $saved = @(Get-ChildItem -Path (Join-Path $script:runOut 'dependencies'))
+            $saved.Count | Should -Be 1
+            $saved[0].Name | Should -Match '^map1-[0-9a-f]{12}-dependencies\.csv$'
             $row = $script:manifest | Where-Object Dataset -eq 'Dependencies_Export'
             $row.Status | Should -Be 'OK'
             $row.Source | Should -Be "$($script:mapId)/exportDependencies"
-            $row.Message | Should -BeLike 'Saved dependencies/map1-dependencies.csv*'
+            $row.Message | Should -BeLike "Saved dependencies/$($saved[0].Name) *"
             $script:datasets['Dependencies_Maps'][0]._Project | Should -Be 'p'
             $script:datasets.Contains('Dependencies_DiscoverySources') | Should -BeTrue
             (ConvertTo-Json -InputObject @($script:manifest) -Depth 5) | Should -Not -Match 'SECRETSIG'
@@ -1364,6 +1366,19 @@ Describe 'Dependency export' {
             $row.Message | Should -BeLike '*not on an Azure management host*'
             Should -Invoke Invoke-AzRestMethod -Times 0 -Exactly -ParameterFilter { $Uri -like '*evil*' }
             Should -Invoke Invoke-WebRequest -Times 0 -Exactly
+        }
+
+        It 'keeps the files of maps that share a name apart, and keeps the name stable between runs' {
+            $other = "/subscriptions/$($script:sub)/resourceGroups/rg2/providers/Microsoft.DependencyMap/maps/map1"
+            Export-HCSDependencyData -ResourceIds @($script:siteId, $script:mapId, $other) -OutputFolder $script:runOut -Project 'p'
+            $names = @(Get-ChildItem -Path (Join-Path $script:runOut 'dependencies') | ForEach-Object Name)
+            $names.Count | Should -Be 2
+            @($names | Select-Object -Unique).Count | Should -Be 2
+            @($script:manifest | Where-Object { $_.Dataset -eq 'Dependencies_Export' -and $_.Status -eq 'OK' }).Count | Should -Be 2
+            $second = Join-Path $TestDrive "again-$([guid]::NewGuid())"
+            New-Item -ItemType Directory -Path $second | Out-Null
+            Export-HCSDependencyData -ResourceIds @($script:siteId, $script:mapId, $other) -OutputFolder $second -Project 'p'
+            @(Get-ChildItem -Path (Join-Path $second 'dependencies') | ForEach-Object Name | Sort-Object) | Should -Be @($names | Sort-Object)
         }
 
         It 'follows the Location header when there is no Azure-AsyncOperation header' {

@@ -235,7 +235,7 @@ Used only with `-IncludeDependencies`. It uses the `DependencyMap` version, `202
 | `Dependencies_DiscoverySources` | GET `{map}/discoverySources` | The sources the map reads |
 | `Dependencies_Export` | **POST** `{map}/exportDependencies` with the body `{"applianceNameList":["<site name>", ...]}` | Starts the export. The response carries an `Azure-AsyncOperation` or `Location` header. |
 | None | GET the operation address, every 10 seconds for up to 15 minutes | Waits for `status` to be `Succeeded`. The result holds `properties.exportedDataSasUri`, a link to the file. |
-| None | GET the file link with `Invoke-WebRequest`, with no Azure sign in | Downloads the file to `dependencies/<map>-dependencies.<ext>`, unchanged |
+| None | GET the file link with `Invoke-WebRequest`, with no Azure sign in | Downloads the file to `dependencies/<map>-<id>-dependencies.<ext>`, unchanged |
 
 How the POST is kept narrow:
 
