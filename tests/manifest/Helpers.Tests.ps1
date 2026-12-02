@@ -280,6 +280,18 @@ Describe 'Get-HCSArmCollection' {
         @($items | ForEach-Object id) | Should -Be @(1, 2, 3)
     }
 
+    It 'unwraps a list wrapped twice and follows its inner nextLink' {
+        Mock Invoke-AzRestMethod -ParameterFilter { $Path } {
+            New-ArmResponse -Body @{ value = @{ value = @(@{ id = 'a' }, @{ id = 'b' }); nextLink = 'https://management.azure.com/next' } }
+        }
+        Mock Invoke-AzRestMethod -ParameterFilter { $Uri -eq 'https://management.azure.com/next' } {
+            New-ArmResponse -Body @{ value = @{ value = @(@{ id = 'c' }) } }
+        }
+        $items = Get-HCSArmCollection -Path '/nested'
+        $items.Count | Should -Be 3
+        @($items | ForEach-Object id) | Should -Be @('a', 'b', 'c')
+    }
+
     It 'returns a single object response as one item' {
         Mock Invoke-AzRestMethod { New-ArmResponse -Body @{ id = 'only' } }
         $items = Get-HCSArmCollection -Path '/one'

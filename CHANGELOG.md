@@ -29,6 +29,10 @@ All notable changes to this repository are recorded here. Each tool is versioned
 
 ## Wagonmaster Manifest
 
+### Unreleased
+
+- Fix: project level machine assessments (`AssessmentV2_Machine`) were saved as one record holding the whole list, because that preview API wraps its list twice. Their assessed machines and summaries were never exported. List calls now unwrap a second `value` level and follow its `nextLink`.
+
 ### 1.3.0 (2026-12-01)
 
 First release checked against a real Azure Catalyst project.
