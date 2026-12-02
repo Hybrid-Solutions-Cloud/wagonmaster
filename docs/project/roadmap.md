@@ -5,7 +5,7 @@ Wagonmaster has three tools, built in order: each one is finished before the nex
 | Tool | In one line | Status |
 | --- | --- | --- |
 | [Manifest](/manifest/) | Gets the data out: exports everything in an Azure Catalyst (formerly Azure Migrate) project to CSV and JSON | Released, 1.3.0 |
-| [Waypoint](/waypoint/) | Shows the data: reports on a Manifest export | 0.x preview; 1.0 being rebuilt |
+| [Waypoint](/waypoint/) | Shows the data: reports on a Manifest export | Released, 1.0.0 |
 | [Trailboss](/trailboss/) | Plans the move: one solution per migration path | Planned |
 
 Reporting comes in three tiers. Waypoint covers the first two; Trailboss is the third.
@@ -27,9 +27,9 @@ Next for Manifest, without blocking Waypoint:
 - Publish to the PowerShell Gallery
 - Dependency data, if Microsoft publishes a supported API for it
 
-## Now: Waypoint 1.0, the inventory report
+## Done: Waypoint 1.0, the inventory report
 
-Everything Manifest discovered, laid out so people can explore it, drill in and take it away. Details are in the [Waypoint 1.0 plan](/waypoint/plan).
+Waypoint 1.0.0 is released: everything Manifest discovered, laid out so people can explore it, drill in and take it away. See the [Waypoint page](/waypoint/) and the [Waypoint 1.0 plan](/waypoint/plan).
 
 - Summary, estate, servers, operating systems, compute and storage, databases, web apps, software, file shares, applications and export health
 - Search, filters and a detail page for every item, linked both ways
@@ -37,7 +37,7 @@ Everything Manifest discovered, laid out so people can explore it, drill in and 
 - Opens an export folder or zip in the browser, so large projects work
 - Built with React into a single HTML file that runs offline
 
-## Next: Waypoint 1.x, Azure Catalyst results
+## Now: Waypoint 1.x, Azure Catalyst results
 
 - Server, SQL, web app, AVS, AKS and Container Apps assessments, group based and project level
 - Business cases, Microsoft's waves and migration entities

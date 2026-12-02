@@ -44,7 +44,7 @@ cd ../waypoint
 | Tool | What it does | Status |
 | --- | --- | --- |
 | [Manifest](/manifest/) | Gets the data out: exports everything in an Azure Catalyst project to CSV and JSON | Available, early release |
-| [Waypoint](/waypoint/) | Shows the data: reports on a Manifest export. 1.0, the inventory report, is being built | 0.x preview; [1.0 plan](/waypoint/plan) |
+| [Waypoint](/waypoint/) | Shows the data: the inventory report, opened in your browser, with CSV, Excel, JSON, PDF and Word output | Released, 1.0.0 |
 | [Trailboss](/trailboss/) | Plans the move: one solution per migration path (VMware to Azure, to AVS, to Azure Local, to Hyper-V) | Planned |
 
 Every tool works for migrations to Azure and to Azure Local. Azure Local cluster sizing is done by [Azure Local Surveyor](https://azurelocal.cloud/azurelocal-surveyor/).

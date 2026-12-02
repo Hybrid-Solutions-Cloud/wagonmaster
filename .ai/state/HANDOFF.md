@@ -16,7 +16,7 @@ Last updated: 2026-12-02
 
 ## Open work, in order
 
-1. **Waypoint 1.0**: Phase I is complete (#71 to #80). Release 1.0 and close #70; decide whether 0.x and its demos are retired then.
+1. **Waypoint 1.0.0** release: version, changelogs and docs are prepared; the owner creates the GitHub release (tag `waypoint-v1.0.0`, built app attached). Then close #70 and decide when 0.x and its demos are retired.
 2. Release Manifest 1.3.1 with the bare array fix (#86).
 3. #6: validate the optional custom role. Needs an identity that holds only that role.
 4. Waypoint 1.x (Azure Catalyst results), then Trailboss.
