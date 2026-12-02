@@ -178,6 +178,7 @@ if (Test-Path -Path $summaryPath) {
 $builder = [System.Text.StringBuilder]::new()
 $included = 0
 $skipped = 0
+$datasetSizes = @{}
 foreach ($file in Get-ChildItem -Path $jsonFolder -Filter '*.json' | Sort-Object Name) {
     $datasetName = $file.BaseName
     if ($ExcludeDataset | Where-Object { $datasetName -like $_ }) {
@@ -195,6 +196,7 @@ foreach ($file in Get-ChildItem -Path $jsonFolder -Filter '*.json' | Sort-Object
     }
     if ($included -gt 0) { [void]$builder.Append(',') }
     [void]$builder.Append((ConvertTo-Json -InputObject $datasetName -Compress)).Append(':').Append($text)
+    $datasetSizes[$datasetName] = $text.Length
     $included++
 }
 if ($included -eq 0) { throw "No datasets found in '$jsonFolder'." }
@@ -224,7 +226,9 @@ try {
 $sizeMb = [math]::Round((Get-Item -Path $outputFile).Length / 1MB, 1)
 Write-Status "Datasets included: $included$(if ($skipped) { ", skipped: $skipped" })"
 if ($sizeMb -gt $WarnSizeMb) {
-    Write-Status "The report is $sizeMb MB. Large reports open slowly. Consider -ExcludeDataset Discovery_SoftwareInventory." 'WARN'
+    $largest = @($datasetSizes.GetEnumerator() | Sort-Object Value -Descending | Select-Object -First 3 |
+        ForEach-Object { '{0} ({1} MB)' -f $_.Key, [math]::Round($_.Value / 1MB, 1) })
+    Write-Status "The report is $sizeMb MB. Large reports open slowly or not at all. Largest datasets: $($largest -join ', '). Leave them out with -ExcludeDataset." 'WARN'
 }
 Write-Status "Done. Report written to '$outputFile' ($sizeMb MB)." 'PASS'
 Write-Status 'The report contains project data. Handle it as confidential.'

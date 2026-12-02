@@ -13,8 +13,10 @@ Both demos are built from fictional data every time the site is published.
 | <a href="/wagonmaster/waypoint-demo/index.html" target="_blank" rel="noopener"><strong>Migrating to Azure</strong></a> | 240 servers on VMware, Hyper-V and physical hardware, with Azure VM, AVS and SQL assessments, a business case and migrations in flight |
 | <a href="/wagonmaster/waypoint-demo-azure-local/index.html" target="_blank" rel="noopener"><strong>Migrating to Azure Local</strong></a> | 180 VMware VMs moving to an Azure Local instance, with readiness, a cluster sizing estimate and replication progress |
 
-::: warning Preview, built on sample data
-Waypoint was built against sample data that follows Microsoft's published API schemas. It has not yet been run on an export from a real Azure Catalyst (formerly Azure Migrate) project. The Data quality tab shows how well it could read each field, so any mismatch with real data is visible and quick to fix.
+::: warning Preview
+Waypoint was built against sample data that follows Microsoft's published API schemas, and has now read one export from a real Azure Catalyst (formerly Azure Migrate) project. Discovery, SQL Server and web app fields matched. Projects that use only project level assessments, the kind the current portal creates, show no assessment results yet. The Data quality tab shows how well it could read each field, so any mismatch with your data is visible and quick to fix.
+
+On a large project, the per web app assessment datasets can make the report hundreds of megabytes. When the report is big, Waypoint names the largest datasets; leave them out with `-ExcludeDataset`.
 :::
 
 ## What it shows
