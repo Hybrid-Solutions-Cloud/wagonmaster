@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "waypoint-preview",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["--prefix", "src/waypoint/app", "vite", "preview", "src/waypoint/app", "--port", "4173", "--strictPort"],
+      "port": 4173
+    }
+  ]
+}

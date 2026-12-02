@@ -6,6 +6,8 @@ import { useExport } from './data/ExportContext';
 import { OpenExport } from './components/OpenExport';
 import { ExportOverview } from './components/ExportOverview';
 import { InventorySummary } from './components/InventorySummary';
+import { DetailPage } from './components/DetailPage';
+import { SearchBox, SearchPage } from './components/SearchPage';
 
 const ISSUES = 'https://github.com/Hybrid-Solutions-Cloud/wagonmaster/issues/';
 
@@ -13,6 +15,7 @@ export function App() {
   const route = useRoute();
   const sectionId = route[0] ?? '';
   const section = sectionId ? findSection(sectionId) : undefined;
+  const path = route.join('/');
   const mainRef = useRef<HTMLElement>(null);
   const first = useRef(true);
   const { state, close } = useExport();
@@ -23,7 +26,7 @@ export function App() {
   useEffect(() => {
     if (first.current) { first.current = false; return; }
     mainRef.current?.focus();
-  }, [sectionId]);
+  }, [path]);
 
   useEffect(() => {
     document.title = (section ? section.title + ' · ' : '') + (project ? project + ' · ' : '') + 'Wagonmaster Waypoint';
@@ -36,6 +39,7 @@ export function App() {
         <a className="brand" href={toHash([])}>Wagonmaster <strong>Waypoint</strong></a>
         <span className="version">{__WAYPOINT_VERSION__}</span>
         {project ? <span className="project" title="Open export">{project}</span> : null}
+        <SearchBox />
         <ThemePicker />
         {state.status === 'ready' && state.source.kind !== 'embedded' ? <button type="button" className="small" onClick={close}>Close export</button> : null}
       </header>
@@ -49,7 +53,10 @@ export function App() {
         </ul>
       </nav>
       <main id="main" ref={mainRef} tabIndex={-1}>
-        {!sectionId ? <Start /> : section ? <SectionPage section={section} /> : <NotFound id={sectionId} />}
+        {!sectionId ? <Start />
+          : sectionId === 'item' && route.length === 3 ? <DetailPage type={route[1]} itemKey={route[2]} />
+          : sectionId === 'search' ? <SearchPage />
+          : section ? <SectionPage section={section} /> : <NotFound id={sectionId} />}
       </main>
     </div>
   );
