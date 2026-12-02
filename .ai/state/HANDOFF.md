@@ -4,7 +4,7 @@ Last updated: 2026-12-02
 
 ## Where things stand
 
-- **Released:** Waypoint 1.0.0 (tag `waypoint-v1.0.0`) and Manifest 1.3.1 (`manifest-v1.3.1`). Manifest 1.4.0 is prepared (see below). Nothing else is open as a pull request.
+- **Released:** Waypoint 1.0.0 (tag `waypoint-v1.0.0`), Manifest 1.3.1 and Manifest 1.4.0 (tag `manifest-v1.4.0`, script and example config attached). Nothing is open as a pull request.
 - **Manifest 1.4.0 (this session, 2026-12-02):** the optional dependency export, `-IncludeDependencies` (area `Dependencies`, off by default). For each dependency map: GET the map and its discovery sources, one POST to `exportDependencies` (preview `2025-07-01-preview`, the only non GET call, approved by the owner), poll the operation, download the file from the SAS link and save it unchanged under `dependencies/`. **It has not been run against a real project.** The first live run (needs the owner's PIM and a go ahead) must confirm: that the appliance names sent (the discovery site names) are the ones the API expects, that the status document or the `Location` result carries `properties.exportedDataSasUri`, the permission name `Microsoft.DependencyMap/maps/exportDependencies/action`, and the default time range. #15 stays open until then.
 - The POST is kept narrow: `Invoke-HCSArmPost` builds the path and body from a map ID (segment checked), operation addresses are followed only on Azure management hosts, the file link is used only on Azure blob storage with no redirects and is never logged, and a static test requires every other call to be a GET. Two rounds of review by other models through the HCS Foundry gateway (second-opinion, adversary, iac roles) found the token leak, redirect, partial file, Location fallback and dot segment problems before release. Use that gateway again to check code before merging: `foundry_compare_models` times out when grok is in the set, so use second-opinion and iac, or one model at a time, at low effort.
 - Gallery metadata (`PSScriptInfo`) is in the script, checked by `Test-ScriptFileInfo` in the tests (#14). Publishing is an owner approved release action and has not been done. Decision on 2026-12-02: only Manifest goes to the PowerShell Gallery, as a single script (`Install-Script Export-WagonmasterManifest`), never as modules; Waypoint and Trailboss ship through GitHub Releases and the website.
@@ -16,8 +16,8 @@ Last updated: 2026-12-02
 
 ## Open work, in order
 
-1. Merge the Manifest 1.4.0 PR, tag `manifest-v1.4.0` and attach the script and the example config.
-2. Publish `Export-WagonmasterManifest` to the PowerShell Gallery (#14) once the owner approves. The owner says the Gallery key is reachable through the HCS MCP server (`get_kv_secret`); the secret name was not found yet and the server has no list tool, so ask the owner for the name. Never print the value. Then add the install steps to the docs.
+1. Done: Manifest 1.4.0 merged (#100) and released.
+2. Publish `Export-WagonmasterManifest` 1.4.0 to the PowerShell Gallery (#14). **Blocked on the key.** The owner said the key is reachable through the HCS MCP server (`get_kv_secret`, vault `kv-hcs-vault-01`, tenant `hcs`), but there is no list tool and these names were not found: `hcs-platform-powershell-gallery-api-key`, `hcs-platform-psgallery-api-key`, `hcs-platform-powershellgallery-api-key`, `hcs-wagonmaster-powershell-gallery-api-key`. Ask the owner for the exact secret name. Do not search the machine for stored credentials (the harness blocks it). Never print the key. After publishing, add the `Install-Script` steps to the docs and close #14.
 3. #15: first live check of the dependency export. #6: validate the optional custom role (needs an identity that holds only that role).
 4. Waypoint 1.x (Azure Catalyst results: #30, #31, #16, #17, #20, #7, #8), then Trailboss.
 
