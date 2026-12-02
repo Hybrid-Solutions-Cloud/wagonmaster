@@ -85,8 +85,81 @@ test('Compute and storage: totals match the servers, distributions add up, group
 
 test('sections that are not built yet still say which issue builds them', async () => {
   await openSample();
+  go('#/export-health');
+  expect(screen.getByRole('status').textContent).toMatch(/issue #77/);
+});
+
+test('Databases: SQL instances, databases and version bars that filter the instance table', async () => {
+  await openSample();
   go('#/databases');
-  expect(screen.getByRole('status').textContent).toMatch(/issue #76/);
+  expect(Number(tile('SQL Server instances'))).toBeGreaterThan(0);
+  const instances = screen.getByRole('table', { name: 'SQL Server instances' });
+  const total = within(instances).getAllByRole('row').length - 1;
+  const versions = chart('SQL Server versions');
+  const link = within(versions).getAllByRole('link')[0];
+  const n = Number(link.closest('li')!.querySelector('.bar-value')!.textContent);
+  go(link.getAttribute('href')!);
+  const status = [...document.querySelectorAll('.dt-count')][0].textContent;
+  expect(status).toBe(n === total ? `${total} rows` : `${n} of ${total} rows`);
+  expect(screen.getByRole('table', { name: 'SQL databases' })).toBeTruthy();
+  expect(screen.getByText(/None in this export/)).toBeTruthy();
+});
+
+test('Web apps: by type and framework, with every web app listed', async () => {
+  await openSample();
+  go('#/web-apps');
+  expect(tile('Web apps')).toBe('111');
+  expect(within(chart('Web apps by type')).getAllByRole('link').length).toBeGreaterThan(0);
+  expect(screen.getByRole('table', { name: 'Web apps' })).toBeTruthy();
+});
+
+test('Software: products counted across servers; an export without software explains how to get it', async () => {
+  await openSample();
+  go('#/software');
+  expect(Number(tile('Products'))).toBeGreaterThan(0);
+  const products = screen.getByRole('table', { name: 'Products' });
+  const first = within(products).getAllByRole('link')[0];
+  expect(first.getAttribute('href')).toMatch(/^#\/software\?inst\.q=/);
+  go(first.getAttribute('href')!);
+  const installs = [...document.querySelectorAll('.dt-count')][1].textContent!;
+  expect(installs).toMatch(/^\d+ of [\d,]+ rows$/);
+});
+
+const vm = '/subscriptions/s/resourceGroups/rg/providers/Microsoft.OffAzure/VMwareSites/site/machines/vm1';
+const app = '/subscriptions/s/resourceGroups/rg/providers/microsoft.applicationmigration/discoveryHubs/h/applications/a1';
+const embedded = JSON.stringify({ meta: {}, manifest: { Project: 'rg-demo' }, summary: [], datasets: {
+  Discovery_VMware_Machines: [{ id: vm, properties: { displayName: 'FS01', vmFqdn: 'fs01.corp.example' } }],
+  ResourceGraph_microsoft_applicationmigration_storagesites_fileshares: [
+    { id: '/f/1', properties: { fileShareName: 'users', serverName: 'FS01.corp.example', protocolType: 'SMB', fileShareEstimatedSizeInGb: 120, machineArmIds: [vm] } },
+    { id: '/f/2', properties: { fileShareName: 'logs', serverName: 'FS01.corp.example', protocolType: 'NFS', fileShareEstimatedSizeInGb: 0.5, machineArmIds: [vm] } },
+  ],
+  ResourceGraph_microsoft_applicationmigration_discoveryhubs_applications: [{ id: app, properties: { displayName: 'Payroll', businessCriticality: 'High', complexity: 'Low', applicationType: 'Custom' } }],
+  ResourceGraph_microsoft_applicationmigration_discoveryhubs_applications_members: [{ id: app + '/members/m1', properties: { memberResourceId: vm } }],
+} });
+
+test('File shares and applications from Resource Graph', async () => {
+  render(<Providers embedded={embedded}><App /></Providers>);
+  go('#/');
+  await screen.findByRole('table', { name: 'What was discovered' });
+  go('#/file-shares');
+  expect(tile('File shares')).toBe('2');
+  expect(tile('Servers with shares')).toBe('1');
+  const protocols = chart('Shares by protocol');
+  go(within(protocols).getByRole('link', { name: 'NFS' }).getAttribute('href')!);
+  expect(document.querySelector('.dt-count')!.textContent).toBe('1 of 2 rows');
+  go('#/applications');
+  expect(tile('Applications')).toBe('1');
+  expect(tile('Servers in an application')).toBe('1');
+  const table = screen.getByRole('table', { name: 'Applications' });
+  expect(within(table).getByRole('link', { name: 'Payroll' })).toBeTruthy();
+});
+
+test('empty sections explain what is missing', async () => {
+  await openSample();
+  go('#/file-shares');
+  expect(screen.getByText(/This export has no file shares/)).toBeTruthy();
+  go('#/applications');
+  expect(screen.getByText(/This export has no applications/)).toBeTruthy();
 });
 
 test('a dataset that could not be read is flagged on every section, not only the start page', async () => {
