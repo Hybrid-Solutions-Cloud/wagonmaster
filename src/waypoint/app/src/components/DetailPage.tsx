@@ -71,7 +71,8 @@ export function DetailPage({ type, itemKey }: { type: string; itemKey: string })
     <article aria-labelledby="item-title">
       <p className="kind">{t === 'estate' ? (item as EstateItem).kind : ITEM_TYPES[t].label}</p>
       <h1 id="item-title">{item.name}</h1>
-      <Body type={t} item={item} />
+      {/* Keyed by item, so tables, filters and scroll position start fresh on every item. */}
+      <Body key={`${t}|${itemKey}`} type={t} item={item} />
       <RawRecord item={item} />
     </article>
   );

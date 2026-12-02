@@ -53,7 +53,7 @@ export function buildSearchIndex(model: Model): SearchEntry[] {
   for (const type of ITEM_TYPE_IDS) {
     for (const item of ITEM_TYPES[type].list(model) as Base[]) {
       const { detail, extra } = searchFields(type, item);
-      out.push({ type, item, detail, text: [item.name, ...extra].join(' ').toLowerCase() });
+      out.push({ type, item, detail, text: [item.name, detail, ...extra].join(' ').toLowerCase() });
     }
   }
   return out;

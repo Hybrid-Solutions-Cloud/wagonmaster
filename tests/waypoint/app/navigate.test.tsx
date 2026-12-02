@@ -86,3 +86,28 @@ test('an unknown item, and an item before an export is open, explain themselves'
   go('#/item/not-a-type/x');
   expect(screen.getByRole('heading', { name: 'Item not found' })).toBeTruthy();
 });
+
+test('search finds items by the version and details it shows', async () => {
+  const m = await buildModel({
+    datasets: [{ name: 'Discovery_VMware_Machines' }, { name: 'Discovery_Sql_Servers' }],
+    load: async (name) => name === 'Discovery_Sql_Servers'
+      ? [{ id: '/i/1', properties: { sqlServerName: 'MSSQLSERVER', hostName: 'h1', version: 'SQL Server 2019' } }]
+      : [{ id: '/a', properties: { displayName: 'h1' } }],
+  });
+  expect(search(buildSearchIndex(m), 'sql 2019').map((r) => r.type)).toEqual(['sql-instance']);
+});
+
+test('moving to another item starts its tables fresh', async () => {
+  await openSample();
+  go('#/search?q=iic-sql');
+  const servers = screen.getByRole('heading', { level: 2, name: /^Servers/ }).parentElement!;
+  const [a, b] = within(servers).getAllByRole('link');
+  go(a.getAttribute('href')!);
+  // Sort the first table (Disks) by size; every server page has it in the same position.
+  const sizeHeader = () => screen.getAllByRole('columnheader', { name: /Size GB/ })[0];
+  fireEvent.click(within(sizeHeader()).getByRole('button'));
+  expect(sizeHeader().getAttribute('aria-sort')).toBe('ascending');
+  go(b.getAttribute('href')!);
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(b.textContent);
+  expect(sizeHeader().getAttribute('aria-sort')).toBe('none');
+});
