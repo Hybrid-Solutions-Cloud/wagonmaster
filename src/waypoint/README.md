@@ -23,6 +23,14 @@ npm run typecheck
 
 The build inlines every script and style, so the file opens offline and loads nothing from the network. `npm run check:singlefile` confirms that after a build.
 
+Open `app/dist/index.html` in a browser, then open an export: the run folder Manifest wrote (with `_Manifest.json` and `json/`), its parent folder (Waypoint lists the runs it finds), or a zip of either. Files are read in the browser and only when a view needs them.
+
+To send a small report as one file with the data inside, embed the export in a build:
+
+```powershell
+./New-WagonmasterWaypoint.ps1 -ExportPath <export folder> -TemplatePath ./app/dist/index.html -OutputPath ./report.html
+```
+
 ## Waypoint 0.x
 
 ```powershell

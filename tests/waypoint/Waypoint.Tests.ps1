@@ -70,6 +70,23 @@ Describe 'New-WagonmasterWaypoint.ps1' {
         $data.datasets.Keys | Should -Not -Contain 'Assessment_AzureVM'
     }
 
+    It 'embeds the export in another template with -TemplatePath (Waypoint 1.0)' {
+        # Stands in for src/waypoint/app/dist/index.html, which CI builds in another job.
+        $template = Join-Path $TestDrive 'app.html'
+        Set-Content -Path $template -Value '<!doctype html><div id="root"></div><script id="wm-data" type="application/json">__WAGONMASTER_DATA__</script>' -NoNewline
+        $out = Join-Path $TestDrive 'waypoint-1.0.html'
+        & $script:scriptPath -ExportPath $script:samplePath -TemplatePath $template -OutputPath $out -NonInteractive
+        (Get-Content -Path $out -Raw) | Should -Match '^<!doctype html><div id="root"></div>'
+        $data = Get-EmbeddedData -Path $out
+        $data.manifest.Project | Should -Be 'iic-migrate'
+        $data.datasets.Keys.Count | Should -Be 32
+    }
+
+    It 'stops when -TemplatePath does not exist' {
+        { & $script:scriptPath -ExportPath $script:samplePath -TemplatePath (Join-Path $TestDrive 'missing.html') -OutputPath (Join-Path $TestDrive 'x.html') -NonInteractive } |
+            Should -Throw '*Report template not found*'
+    }
+
     It 'honors -ExcludeDataset with wildcards' {
         $out = Join-Path $TestDrive 'waypoint-excluded.html'
         & $script:scriptPath -ExportPath $script:samplePath -OutputPath $out -ExcludeDataset 'Discovery_SoftwareInventory', 'BusinessCase*' -NonInteractive

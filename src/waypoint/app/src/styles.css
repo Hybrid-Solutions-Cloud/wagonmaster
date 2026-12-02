@@ -55,3 +55,36 @@ main { padding: 24px 28px; min-width: 0; outline: none; }
   .top, .side, .skip { display: none; }
   .shell { display: block; }
 }
+
+/* Buttons */
+button { font: inherit; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button:disabled { opacity: 0.6; cursor: default; }
+button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+button.small { padding: 2px 8px; font-size: 0.85rem; }
+.top button.small { margin-left: 4px; }
+.project { font-weight: 600; padding: 2px 8px; border-radius: 6px; background: var(--surface-2); max-width: 30ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 0.9em; background: var(--surface-2); padding: 0 4px; border-radius: 4px; }
+
+/* Open an export */
+.open { max-width: 760px; margin: 16px 0; display: grid; gap: 12px; }
+.drop { border: 2px dashed var(--border); border-radius: 12px; padding: 18px 20px; background: var(--surface); }
+.drop.over { border-color: var(--accent); background: var(--surface-2); }
+.drop h2 { margin-top: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 6px; }
+.fine { color: var(--text-muted); font-size: 0.85rem; }
+.card.error { border-color: #c4314b; }
+.card.warn { border-color: #c98a00; }
+.runs { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
+
+/* Export overview */
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 8px 0 12px; }
+.facts dt { color: var(--text-muted); }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+table.grid { border-collapse: collapse; width: 100%; max-width: 980px; margin: 12px 0; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+table.grid caption { text-align: left; font-weight: 600; padding: 6px 0; }
+table.grid th, table.grid td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--border); font-size: 0.9rem; vertical-align: top; }
+table.grid thead th { background: var(--surface-2); font-weight: 600; }
+table.grid tbody th { font-weight: 400; overflow-wrap: anywhere; }
+table.grid .num { text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) { table.grid { display: block; overflow-x: auto; } }
