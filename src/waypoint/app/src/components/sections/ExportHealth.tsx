@@ -83,7 +83,10 @@ function Health({ model: m, source, calls }: {
   }), [m]);
   const problems = summary.filter((r) => PROBLEM.has((r.Status ?? '').toLowerCase()));
   const byStatus = countBy(summary, (r) => r.Status);
-  const seconds = calls?.rows.reduce((t, r) => t + (Number(r.Seconds) || 0), 0) ?? 0;
+  // Skipped rows (areas left out, calls skipped after a denial) never reached Azure: not API calls.
+  const made = calls?.rows.filter((r) => (r.Status ?? '').toLowerCase() !== 'skipped') ?? [];
+  const skippedCalls = (calls?.rows.length ?? 0) - made.length;
+  const seconds = made.reduce((t, r) => t + (Number(r.Seconds) || 0), 0);
   const areas = (manifest?.Areas as string[] | undefined) ?? [];
   const skippedAreas = (manifest?.SkippedAreas as string[] | undefined) ?? [];
 
@@ -94,7 +97,7 @@ function Health({ model: m, source, calls }: {
         <Tile label="Exported cleanly" value={NUM.format(byStatus.get('OK') ?? 0)} />
         <Tile label="Problems" value={NUM.format(problems.length)} sub="Error, Partial or AccessDenied" />
         <Tile label="Not available" value={NUM.format(byStatus.get('NotAvailable') ?? 0)} sub="The project does not use them" />
-        {calls?.rows.length ? <Tile label="API calls" value={NUM.format(calls.rows.length)} sub={`${NUM.format(Math.round(seconds / 60))} minutes`} /> : null}
+        {calls?.rows.length ? <Tile label="API calls" value={NUM.format(made.length)} sub={`${NUM.format(Math.round(seconds / 60))} minutes${skippedCalls ? `, ${NUM.format(skippedCalls)} skipped` : ''}`} /> : null}
         <Tile label="Fields found in every record" value={`${NUM.format(coverage.filter((c) => c.level === 'Full').length)} of ${NUM.format(coverage.length)}`} />
       </Tiles>
 

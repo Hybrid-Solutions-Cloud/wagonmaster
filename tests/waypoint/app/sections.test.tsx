@@ -109,7 +109,7 @@ test('Export health lists problems with the missing permission, and every API ca
   openFolder([
     file('run/_Manifest.json', JSON.stringify({ Project: 'health', ScriptVersion: '1.3.0', Areas: ['Discovery'], SkippedAreas: ['Software'] })),
     file('run/_Summary.csv', 'Dataset,Records,Status,Calls,Skipped,MissingPermissions,Errors\nDiscovery_VMware_Machines,1,OK,1,0,,\nDiscovery_Sql_Servers,0,AccessDenied,1,0,Microsoft.OffAzure/MasterSites/SqlSites/read,\n'),
-    file('run/_CallLog.csv', 'Dataset,Source,Records,Status,Pages,Seconds,Action,Message\nDiscovery_VMware_Machines,/s/m,1,OK,1,0.5,,\nDiscovery_Sql_Servers,/s/q,0,AccessDenied,0,0.2,Microsoft.OffAzure/MasterSites/SqlSites/read,denied\n'),
+    file('run/_CallLog.csv', 'Dataset,Source,Records,Status,Pages,Seconds,Action,Message\nDiscovery_VMware_Machines,/s/m,1,OK,1,0.5,,\nDiscovery_Sql_Servers,/s/q,0,AccessDenied,0,0.2,Microsoft.OffAzure/MasterSites/SqlSites/read,denied\nArea: Software,not selected,0,Skipped,0,0,,\n'),
     file('run/json/Discovery_VMware_Machines.json', JSON.stringify([{ id: '/a', properties: { displayName: 'A' } }])),
   ]);
   await screen.findByRole('table', { name: 'What was discovered' });
@@ -119,8 +119,9 @@ test('Export health lists problems with the missing permission, and every API ca
   expect(problems.textContent).toMatch(/Discovery_Sql_Servers: AccessDenied \(needs Microsoft\.OffAzure\/MasterSites\/SqlSites\/read\)/);
   expect(within(screen.getByRole('region', { name: 'Export' })).getByText('Software')).toBeTruthy();
   const calls = await screen.findByRole('table', { name: 'API calls' });
-  expect(within(calls).getAllByRole('row')).toHaveLength(3);
+  expect(within(calls).getAllByRole('row')).toHaveLength(4);
   expect(tile('API calls')).toBe('2');
+  expect(screen.getByText(/1 skipped/)).toBeTruthy();
 });
 
 test('Databases: SQL instances, databases and version bars that filter the instance table', async () => {
