@@ -15,10 +15,10 @@ It is for anyone in IT planning a migration: project managers, architects, admin
 | Tool | What it does | Status |
 | --- | --- | --- |
 | [Manifest](src/manifest/) | Gets the data out: exports everything in an Azure Catalyst project to CSV and JSON | Available, early release |
-| [Waypoint](src/waypoint/) | Shows the data: a one file HTML report built from a Manifest export | Preview, built on sample data |
-| [Trailboss](docs/trailboss/index.md) | Plans the move: groups, waves, target choice and Azure Local readiness | Planned |
+| [Waypoint](src/waypoint/) | Shows the data: reports on a Manifest export. 1.0, the inventory report, is being built | 0.x preview; [1.0 plan](https://labs.hybridsolutions.cloud/wagonmaster/waypoint/plan) |
+| [Trailboss](docs/trailboss/index.md) | Plans the move: one solution per migration path (VMware to Azure, to AVS, to Azure Local, to Hyper-V) | Planned |
 
-Every tool works for migrations to Azure and to Azure Local. Azure Local cluster sizing is done by [Azure Local Surveyor](https://azurelocal.cloud/azurelocal-surveyor/), which Trailboss will feed.
+Every tool works for migrations to Azure, Azure Local and Hyper-V. Azure Local cluster sizing is done by [Azure Local Surveyor](https://azurelocal.cloud/azurelocal-surveyor/), which Trailboss will feed.
 
 ## Quick start: Manifest
 
@@ -32,7 +32,7 @@ cd wagonmaster/src/manifest
 
 The script prompts for anything it needs. When the dry run looks right, run it again without `-DryRun`.
 
-> **Early release.** Manifest has been run against a real Azure Catalyst project, and every dataset came back without an error. Start with `-DryRun` and check `_Summary.csv` after your first full export. Waypoint is a preview built on sample data: check its Data quality tab after your first report on real data.
+> **Early release.** Manifest has been run against a real Azure Catalyst project, and every dataset came back without an error. Start with `-DryRun` and check `_Summary.csv` after your first full export. Waypoint 0.x is a preview; Waypoint 1.0, the inventory report, is being built.
 
 - [How to use](docs/manifest/usage.md)
 - [Security and access](docs/manifest/security.md): the RBAC needed for interactive, managed identity and service principal runs, and how to create each identity

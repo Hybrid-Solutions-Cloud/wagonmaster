@@ -1,14 +1,14 @@
 # Wagonmaster: agent instructions
 
-Free, open source tools for migrations to Azure and Azure Local. See `repo-intent.md` for scope and `README.md` for layout.
+Free, open source tools for migrations to Azure, Azure Local and Hyper-V. See `repo-intent.md` for scope and `README.md` for layout.
 
 Three tools, built in this order. Keep each inside its line:
 
 - **Manifest** gets the data out: exports an Azure Catalyst project to CSV and JSON. No analysis.
-- **Waypoint** shows the data: an HTML report on an export. No readiness or sizing calculations of its own.
-- **Trailboss** (planned) plans the move: groups, waves, target choice, Azure Local readiness, and import files for Azure Local Surveyor. Azure Local cluster sizing belongs to Surveyor, not this repo.
+- **Waypoint** shows the data. 1.0 is the inventory report (React, one HTML file, exports to CSV, Excel, JSON, PDF and Word); 1.x adds Azure Catalyst's own results. No readiness or sizing calculations of its own, and no target specific views. Plan: `docs/waypoint/plan.md`.
+- **Trailboss** (planned) plans the move: one separate solution per migration path (VMware to Azure, to AVS, to Azure Local, to Hyper-V), plus groups, waves and target choice. Azure Local cluster sizing belongs to Surveyor, not this repo.
 
-Manifest first: finish the "Manifest complete" milestone before Waypoint work, then Waypoint before Trailboss.
+Manifest is complete (1.3.0). Now: Waypoint 1.0, then Waypoint 1.x, then Trailboss. Keep the changelogs, roadmap (`docs/project/roadmap.md`) and website current with every change.
 
 ## Session start
 
@@ -28,7 +28,7 @@ If the HCS Governance MCP server is available (`.mcp.json`), call `bootstrap` fo
 
 Manifest (`src/manifest/Export-WagonmasterManifest.ps1`) passes static tests and mocked unit tests in CI, and has been run against a real Azure Catalyst project: every dataset came back without an error (#5). Tests dot-source the script, which loads its functions and returns before the main block. The open work list is in `.ai/state/HANDOFF.md`.
 
-Waypoint (`src/waypoint/`) is a preview built on the two sample exports in `samples/` (Azure and Azure Local targets). It has read one real export (#7): discovery, SQL, web app and project level server assessment fields match. All field access in the report goes through the `MAP` table in `template/waypoint.html`: fix paths there, never in a view. Values from the export must only ever be written with text nodes, never as HTML.
+Waypoint 0.x (`src/waypoint/`) is a preview built on the two sample exports in `samples/` (Azure and Azure Local targets). It has read one real export (#7): discovery, SQL, web app and project level server assessment fields match. Waypoint 1.0 replaces it (see `docs/waypoint/plan.md`); fix 0.x only for real bugs. All field access in the report goes through the `MAP` table in `template/waypoint.html`: fix paths there, never in a view. Values from the export must only ever be written with text nodes, never as HTML.
 
 ## Commands
 

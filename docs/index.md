@@ -33,11 +33,11 @@ features:
     link: /manifest/security
     linkText: Security and access
   - title: Waypoint
-    details: Shows the data. Turn a Manifest export into one HTML report for migrations to Azure or to Azure Local. Inventory, readiness, cost, SQL, web apps, software and migration progress. Two live demos.
+    details: "Shows the data. Waypoint 1.0, being built, is the inventory report: everything discovered, to search, drill into and export as CSV, Excel, JSON, PDF or Word. Then Azure Catalyst's own assessments and progress. The 0.x preview has two live demos."
     link: /waypoint/
     linkText: Explore Waypoint
   - title: Trailboss (planned)
-    details: Plans the move. Move groups, waves and target choice per workload, Azure Local readiness, and an import file for Azure Local Surveyor sizing.
+    details: "Plans the move. One solution per migration path, VMware to Azure, to Azure VMware Solution, to Azure Local and to Hyper-V, with move groups, waves and target choice."
     link: /trailboss/
     linkText: What is planned
 ---

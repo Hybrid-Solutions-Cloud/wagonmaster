@@ -89,6 +89,10 @@ First release checked against a real Azure Catalyst project.
 
 ## Repository
 
+### 2026-12-01
+
+- Reporting is planned in three tiers: the inventory (Waypoint 1.0), Azure Catalyst's own results (Waypoint 1.x) and migration solutions (Trailboss). New Waypoint 1.0 plan page. Trailboss becomes one solution per migration path: VMware to Azure, to Azure VMware Solution, to Azure Local and to Hyper-V. Roadmap, repo intent, README, home and start pages updated to match.
+
 ### 2026-11-30
 
 - Three products, defined the same way everywhere: Manifest gets the data out, Waypoint shows it, Trailboss (planned, formerly Muster) plans the move. New Trailboss page, Trailboss on the home page, menu and roadmap. Repo intent now says who Wagonmaster is for, the problem it solves and when Manifest is finished. Azure Local sizing points to Azure Local Surveyor.

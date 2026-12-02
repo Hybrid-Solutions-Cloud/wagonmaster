@@ -37,6 +37,7 @@ const waypointSidebar = [
     text: 'Wagonmaster Waypoint',
     items: [
       { text: 'Overview', link: '/waypoint/' },
+      { text: 'Waypoint 1.0 plan', link: '/waypoint/plan' },
       { text: 'Live demo: migrating to Azure', link: '/waypoint-demo/index.html', target: '_blank' },
       { text: 'Live demo: migrating to Azure Local', link: '/waypoint-demo-azure-local/index.html', target: '_blank' },
     ],
