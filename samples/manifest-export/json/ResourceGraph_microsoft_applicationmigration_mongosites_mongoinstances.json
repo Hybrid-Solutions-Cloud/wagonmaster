@@ -1,0 +1,42 @@
+[
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/mongosites/iic-mongo-site/mongoinstances/iic-etl-175-mongo",
+  "name": "iic-etl-175-mongo",
+  "type": "microsoft.applicationmigration/mongosites/mongoinstances",
+  "properties": {
+   "hostName": "iic-etl-175.iic.example",
+   "version": "6.0.14",
+   "supportStatus": "OutOfSupport",
+   "endOfSupportDate": "2025-07-31",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-etl-175-6cd59b"
+   ],
+   "portNumber": 27017,
+   "softwareAttributes": {
+    "softwareName": "MongoDB",
+    "providerName": "MongoDB Inc."
+   }
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/mongosites/iic-mongo-site/mongoinstances/iic-etl-196-mongo",
+  "name": "iic-etl-196-mongo",
+  "type": "microsoft.applicationmigration/mongosites/mongoinstances",
+  "properties": {
+   "hostName": "iic-etl-196.iic.example",
+   "version": "5.0.6",
+   "supportStatus": "Mainstream",
+   "endOfSupportDate": "2025-07-31",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-etl-196-69685d"
+   ],
+   "portNumber": 27017,
+   "softwareAttributes": {
+    "softwareName": "MongoDB",
+    "providerName": "MongoDB Inc."
+   }
+  }
+ }
+]

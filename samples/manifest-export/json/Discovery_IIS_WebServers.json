@@ -1,0 +1,939 @@
+[
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebServers/iic-api-163-iis",
+  "name": "iic-api-163-iis",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/IisWebServers",
+  "properties": {
+   "displayName": "IIS Server",
+   "serverFqdn": "iic-api-163.iic.example",
+   "serverType": "IIS",
+   "version": "10.0",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-api-163-03ac2b"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-163-portal-1"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebServers/iic-api-171-iis",
+  "name": "iic-api-171-iis",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/IisWebServers",
+  "properties": {
+   "displayName": "IIS Server",
+   "serverFqdn": "iic-api-171.iic.example",
+   "serverType": "IIS",
+   "version": "10.0",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-api-171-e98afe"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-171-partner-api-1"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebServers/iic-api-195-iis",
+  "name": "iic-api-195-iis",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/IisWebServers",
+  "properties": {
+   "displayName": "IIS Server",
+   "serverFqdn": "iic-api-195.iic.example",
+   "serverType": "IIS",
+   "version": "10.0",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-api-195-d984e8"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-195-reports-1"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebServers/iic-api-210-iis",
+  "name": "iic-api-210-iis",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/IisWebServers",
+  "properties": {
+   "displayName": "IIS Server",
+   "serverFqdn": "iic-api-210.iic.example",
+   "serverType": "IIS",
+   "version": "10.0",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-api-210-7e1230"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-210-portal-1",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-210-intranet-2",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-210-checkout-3"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebServers/iic-api-211-iis",
+  "name": "iic-api-211-iis",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/IisWebServers",
+  "properties": {
+   "displayName": "IIS Server",
+   "serverFqdn": "iic-api-211.iic.example",
+   "serverType": "IIS",
+   "version": "10.0",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-api-211-121bb0"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-211-catalog-1"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebServers/iic-api-216-iis",
+  "name": "iic-api-216-iis",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/IisWebServers",
+  "properties": {
+   "displayName": "IIS Server",
+   "serverFqdn": "iic-api-216.iic.example",
+   "serverType": "IIS",
+   "version": "10.0",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-api-216-ac47d3"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-216-catalog-1",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-216-catalog-2",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-216-checkout-3"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebServers/iic-web-176-iis",
+  "name": "iic-web-176-iis",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/IisWebServers",
+  "properties": {
+   "displayName": "IIS Server",
+   "serverFqdn": "iic-web-176.iic.example",
+   "serverType": "IIS",
+   "version": "10.0",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-web-176-1ce946"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-web-176-catalog-1",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-web-176-intranet-2",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-web-176-portal-3"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebServers/iic-web-185-iis",
+  "name": "iic-web-185-iis",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/IisWebServers",
+  "properties": {
+   "displayName": "IIS Server",
+   "serverFqdn": "iic-web-185.iic.example",
+   "serverType": "IIS",
+   "version": "10.0",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-web-185-7c256b"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-web-185-catalog-1"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebServers/iic-web-189-iis",
+  "name": "iic-web-189-iis",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/IisWebServers",
+  "properties": {
+   "displayName": "IIS Server",
+   "serverFqdn": "iic-web-189.iic.example",
+   "serverType": "IIS",
+   "version": "10.0",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-web-189-af58cb"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-web-189-catalog-1"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebServers/iic-web-190-iis",
+  "name": "iic-web-190-iis",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/IisWebServers",
+  "properties": {
+   "displayName": "IIS Server",
+   "serverFqdn": "iic-web-190.iic.example",
+   "serverType": "IIS",
+   "version": "10.0",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-web-190-90764b"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-web-190-auth-1",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-web-190-reports-2"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebServers/iic-web-204-iis",
+  "name": "iic-web-204-iis",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/IisWebServers",
+  "properties": {
+   "displayName": "IIS Server",
+   "serverFqdn": "iic-web-204.iic.example",
+   "serverType": "IIS",
+   "version": "10.0",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-web-204-cd6b72"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-web-204-checkout-1",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-web-204-catalog-2",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-web-204-checkout-3"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebServers/iic-web-207-iis",
+  "name": "iic-web-207-iis",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/IisWebServers",
+  "properties": {
+   "displayName": "IIS Server",
+   "serverFqdn": "iic-web-207.iic.example",
+   "serverType": "IIS",
+   "version": "10.0",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-web-207-12acc8"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-web-207-partner-api-1",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-web-207-catalog-2",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-web-207-partner-api-3"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebServers/iic-api-238-iis",
+  "name": "iic-api-238-iis",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/IisWebServers",
+  "properties": {
+   "displayName": "IIS Server",
+   "serverFqdn": "iic-api-238.iic.example",
+   "serverType": "IIS",
+   "version": "10.0",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/ServerSites/iic-server-site/machines/iic-api-238-448d17"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-238-intranet-1"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebServers/iic-api-239-iis",
+  "name": "iic-api-239-iis",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/IisWebServers",
+  "properties": {
+   "displayName": "IIS Server",
+   "serverFqdn": "iic-api-239.iic.example",
+   "serverType": "IIS",
+   "version": "10.0",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/ServerSites/iic-server-site/machines/iic-api-239-bf114e"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-239-reports-1",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-239-partner-api-2"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebServers/iic-web-230-iis",
+  "name": "iic-web-230-iis",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/IisWebServers",
+  "properties": {
+   "displayName": "IIS Server",
+   "serverFqdn": "iic-web-230.iic.example",
+   "serverType": "IIS",
+   "version": "10.0",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/ServerSites/iic-server-site/machines/iic-web-230-a3982c"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-web-230-partner-api-1",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-web-230-portal-2",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-web-230-auth-3"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebServers/iic-web-235-iis",
+  "name": "iic-web-235-iis",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/IisWebServers",
+  "properties": {
+   "displayName": "IIS Server",
+   "serverFqdn": "iic-web-235.iic.example",
+   "serverType": "IIS",
+   "version": "10.0",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/ServerSites/iic-server-site/machines/iic-web-235-b01a31"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-web-235-auth-1"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebServers/iic-web-236-iis",
+  "name": "iic-web-236-iis",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/IisWebServers",
+  "properties": {
+   "displayName": "IIS Server",
+   "serverFqdn": "iic-web-236.iic.example",
+   "serverType": "IIS",
+   "version": "10.0",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/ServerSites/iic-server-site/machines/iic-web-236-001b60"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-web-236-portal-1",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-web-236-partner-api-2"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebServers/iic-api-011-iis",
+  "name": "iic-api-011-iis",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/IisWebServers",
+  "properties": {
+   "displayName": "IIS Server",
+   "serverFqdn": "iic-api-011.iic.example",
+   "serverType": "IIS",
+   "version": "10.0",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-api-011-fad503"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-011-auth-1"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebServers/iic-api-032-iis",
+  "name": "iic-api-032-iis",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/IisWebServers",
+  "properties": {
+   "displayName": "IIS Server",
+   "serverFqdn": "iic-api-032.iic.example",
+   "serverType": "IIS",
+   "version": "10.0",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-api-032-4f80ea"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-032-catalog-1",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-032-auth-2",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-032-catalog-3"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebServers/iic-api-036-iis",
+  "name": "iic-api-036-iis",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/IisWebServers",
+  "properties": {
+   "displayName": "IIS Server",
+   "serverFqdn": "iic-api-036.iic.example",
+   "serverType": "IIS",
+   "version": "10.0",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-api-036-c0e9d9"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-036-portal-1",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-036-partner-api-2"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebServers/iic-api-055-iis",
+  "name": "iic-api-055-iis",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/IisWebServers",
+  "properties": {
+   "displayName": "IIS Server",
+   "serverFqdn": "iic-api-055.iic.example",
+   "serverType": "IIS",
+   "version": "10.0",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-api-055-39c880"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-055-catalog-1",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-055-portal-2"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebServers/iic-api-056-iis",
+  "name": "iic-api-056-iis",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/IisWebServers",
+  "properties": {
+   "displayName": "IIS Server",
+   "serverFqdn": "iic-api-056.iic.example",
+   "serverType": "IIS",
+   "version": "10.0",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-api-056-730c79"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-056-portal-1",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-056-partner-api-2"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebServers/iic-api-064-iis",
+  "name": "iic-api-064-iis",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/IisWebServers",
+  "properties": {
+   "displayName": "IIS Server",
+   "serverFqdn": "iic-api-064.iic.example",
+   "serverType": "IIS",
+   "version": "10.0",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-api-064-44bbbd"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-064-reports-1",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-064-auth-2"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebServers/iic-api-071-iis",
+  "name": "iic-api-071-iis",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/IisWebServers",
+  "properties": {
+   "displayName": "IIS Server",
+   "serverFqdn": "iic-api-071.iic.example",
+   "serverType": "IIS",
+   "version": "10.0",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-api-071-a950ab"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-071-partner-api-1"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebServers/iic-api-073-iis",
+  "name": "iic-api-073-iis",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/IisWebServers",
+  "properties": {
+   "displayName": "IIS Server",
+   "serverFqdn": "iic-api-073.iic.example",
+   "serverType": "IIS",
+   "version": "10.0",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-api-073-47529b"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-073-partner-api-1",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-073-checkout-2",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-073-auth-3"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebServers/iic-api-074-iis",
+  "name": "iic-api-074-iis",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/IisWebServers",
+  "properties": {
+   "displayName": "IIS Server",
+   "serverFqdn": "iic-api-074.iic.example",
+   "serverType": "IIS",
+   "version": "10.0",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-api-074-19eb8f"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-074-partner-api-1",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-074-portal-2"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebServers/iic-api-090-iis",
+  "name": "iic-api-090-iis",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/IisWebServers",
+  "properties": {
+   "displayName": "IIS Server",
+   "serverFqdn": "iic-api-090.iic.example",
+   "serverType": "IIS",
+   "version": "10.0",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-api-090-13c550"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-090-catalog-1",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-090-reports-2"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebServers/iic-api-101-iis",
+  "name": "iic-api-101-iis",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/IisWebServers",
+  "properties": {
+   "displayName": "IIS Server",
+   "serverFqdn": "iic-api-101.iic.example",
+   "serverType": "IIS",
+   "version": "10.0",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-api-101-c3cdd0"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-101-portal-1",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-101-checkout-2"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebServers/iic-api-105-iis",
+  "name": "iic-api-105-iis",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/IisWebServers",
+  "properties": {
+   "displayName": "IIS Server",
+   "serverFqdn": "iic-api-105.iic.example",
+   "serverType": "IIS",
+   "version": "10.0",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-api-105-97d2e4"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-105-checkout-1",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-105-catalog-2",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-105-intranet-3"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebServers/iic-api-115-iis",
+  "name": "iic-api-115-iis",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/IisWebServers",
+  "properties": {
+   "displayName": "IIS Server",
+   "serverFqdn": "iic-api-115.iic.example",
+   "serverType": "IIS",
+   "version": "10.0",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-api-115-8ea5ef"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-115-partner-api-1",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-115-checkout-2"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebServers/iic-api-123-iis",
+  "name": "iic-api-123-iis",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/IisWebServers",
+  "properties": {
+   "displayName": "IIS Server",
+   "serverFqdn": "iic-api-123.iic.example",
+   "serverType": "IIS",
+   "version": "10.0",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-api-123-d5cf2b"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-123-portal-1"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebServers/iic-api-127-iis",
+  "name": "iic-api-127-iis",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/IisWebServers",
+  "properties": {
+   "displayName": "IIS Server",
+   "serverFqdn": "iic-api-127.iic.example",
+   "serverType": "IIS",
+   "version": "10.0",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-api-127-e20ef0"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-127-reports-1",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-127-partner-api-2"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebServers/iic-api-134-iis",
+  "name": "iic-api-134-iis",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/IisWebServers",
+  "properties": {
+   "displayName": "IIS Server",
+   "serverFqdn": "iic-api-134.iic.example",
+   "serverType": "IIS",
+   "version": "10.0",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-api-134-4c3d5e"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-134-checkout-1"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebServers/iic-api-150-iis",
+  "name": "iic-api-150-iis",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/IisWebServers",
+  "properties": {
+   "displayName": "IIS Server",
+   "serverFqdn": "iic-api-150.iic.example",
+   "serverType": "IIS",
+   "version": "10.0",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-api-150-f03cd1"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-150-reports-1"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebServers/iic-api-160-iis",
+  "name": "iic-api-160-iis",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/IisWebServers",
+  "properties": {
+   "displayName": "IIS Server",
+   "serverFqdn": "iic-api-160.iic.example",
+   "serverType": "IIS",
+   "version": "10.0",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-api-160-c7209a"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-160-intranet-1",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-160-portal-2",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-160-partner-api-3"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebServers/iic-web-027-iis",
+  "name": "iic-web-027-iis",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/IisWebServers",
+  "properties": {
+   "displayName": "IIS Server",
+   "serverFqdn": "iic-web-027.iic.example",
+   "serverType": "IIS",
+   "version": "10.0",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-web-027-b1c949"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-web-027-partner-api-1"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebServers/iic-web-028-iis",
+  "name": "iic-web-028-iis",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/IisWebServers",
+  "properties": {
+   "displayName": "IIS Server",
+   "serverFqdn": "iic-web-028.iic.example",
+   "serverType": "IIS",
+   "version": "10.0",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-web-028-6c687f"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-web-028-portal-1"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebServers/iic-web-031-iis",
+  "name": "iic-web-031-iis",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/IisWebServers",
+  "properties": {
+   "displayName": "IIS Server",
+   "serverFqdn": "iic-web-031.iic.example",
+   "serverType": "IIS",
+   "version": "10.0",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-web-031-3f9d94"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-web-031-catalog-1",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-web-031-portal-2"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebServers/iic-web-061-iis",
+  "name": "iic-web-061-iis",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/IisWebServers",
+  "properties": {
+   "displayName": "IIS Server",
+   "serverFqdn": "iic-web-061.iic.example",
+   "serverType": "IIS",
+   "version": "10.0",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-web-061-29e021"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-web-061-auth-1",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-web-061-intranet-2"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebServers/iic-web-076-iis",
+  "name": "iic-web-076-iis",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/IisWebServers",
+  "properties": {
+   "displayName": "IIS Server",
+   "serverFqdn": "iic-web-076.iic.example",
+   "serverType": "IIS",
+   "version": "10.0",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-web-076-241f4d"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-web-076-intranet-1"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebServers/iic-web-109-iis",
+  "name": "iic-web-109-iis",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/IisWebServers",
+  "properties": {
+   "displayName": "IIS Server",
+   "serverFqdn": "iic-web-109.iic.example",
+   "serverType": "IIS",
+   "version": "10.0",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-web-109-6e78c6"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-web-109-partner-api-1",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-web-109-checkout-2"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebServers/iic-web-122-iis",
+  "name": "iic-web-122-iis",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/IisWebServers",
+  "properties": {
+   "displayName": "IIS Server",
+   "serverFqdn": "iic-web-122.iic.example",
+   "serverType": "IIS",
+   "version": "10.0",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-web-122-edb2bf"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-web-122-portal-1"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebServers/iic-web-131-iis",
+  "name": "iic-web-131-iis",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/IisWebServers",
+  "properties": {
+   "displayName": "IIS Server",
+   "serverFqdn": "iic-web-131.iic.example",
+   "serverType": "IIS",
+   "version": "10.0",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-web-131-7a1ea0"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-web-131-portal-1",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-web-131-partner-api-2"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebServers/iic-web-133-iis",
+  "name": "iic-web-133-iis",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/IisWebServers",
+  "properties": {
+   "displayName": "IIS Server",
+   "serverFqdn": "iic-web-133.iic.example",
+   "serverType": "IIS",
+   "version": "10.0",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-web-133-0ad74b"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-web-133-auth-1"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebServers/iic-web-142-iis",
+  "name": "iic-web-142-iis",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/IisWebServers",
+  "properties": {
+   "displayName": "IIS Server",
+   "serverFqdn": "iic-web-142.iic.example",
+   "serverType": "IIS",
+   "version": "10.0",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-web-142-7d4059"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-web-142-catalog-1",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-web-142-portal-2"
+   ]
+  }
+ }
+]

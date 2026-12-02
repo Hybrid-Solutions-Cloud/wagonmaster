@@ -1,0 +1,722 @@
+[
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-01/members/m-001",
+  "name": "m-001",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-api-163-03ac2b",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-01/members/m-002",
+  "name": "m-002",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-api-169-ec7487",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-01/members/m-003",
+  "name": "m-003",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-api-171-e98afe",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-01/members/m-004",
+  "name": "m-004",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-api-183-3f7cc1",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-01/members/m-005",
+  "name": "m-005",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-api-195-d984e8",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-01/members/m-006",
+  "name": "m-006",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-163-portal-1",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-01/members/m-007",
+  "name": "m-007",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/tomcatWebApplications/iic-api-169-reports-1",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-01/members/m-008",
+  "name": "m-008",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/tomcatWebApplications/iic-api-169-portal-2",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-01/members/m-009",
+  "name": "m-009",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-api-171-partner-api-1",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-01/members/m-010",
+  "name": "m-010",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/tomcatWebApplications/iic-api-183-catalog-1",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-01/members/m-011",
+  "name": "m-011",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/tomcatWebApplications/iic-api-183-intranet-2",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-01/members/m-012",
+  "name": "m-012",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/SqlSites/iic-sql-site/sqlServers/iic-sql-010-mssqlserver",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-01/members/m-013",
+  "name": "m-013",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/SqlSites/iic-sql-site/sqlServers/iic-sql-019-mssqlserver",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-01/members/m-014",
+  "name": "m-014",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/oraclesites/iic-oracle-site/oracleinstances/iic-batch-161-ora1",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-02/members/m-001",
+  "name": "m-001",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-web-176-1ce946",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-02/members/m-002",
+  "name": "m-002",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-web-185-7c256b",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-02/members/m-003",
+  "name": "m-003",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-web-189-af58cb",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-02/members/m-004",
+  "name": "m-004",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-web-190-90764b",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-02/members/m-005",
+  "name": "m-005",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-web-204-cd6b72",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-02/members/m-006",
+  "name": "m-006",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-web-207-12acc8",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-02/members/m-007",
+  "name": "m-007",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-web-176-catalog-1",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-02/members/m-008",
+  "name": "m-008",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-web-176-intranet-2",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-02/members/m-009",
+  "name": "m-009",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-web-176-portal-3",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-02/members/m-010",
+  "name": "m-010",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-web-185-catalog-1",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-02/members/m-011",
+  "name": "m-011",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-web-189-catalog-1",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-02/members/m-012",
+  "name": "m-012",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/iisWebApplications/iic-web-190-auth-1",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-03/members/m-001",
+  "name": "m-001",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-etl-166-7f9408",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-03/members/m-002",
+  "name": "m-002",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-etl-168-7977cd",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-03/members/m-003",
+  "name": "m-003",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-etl-173-73c29b",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-03/members/m-004",
+  "name": "m-004",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-etl-174-aaca16",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-03/members/m-005",
+  "name": "m-005",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-etl-175-6cd59b",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-03/members/m-006",
+  "name": "m-006",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-etl-188-8a7285",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-03/members/m-007",
+  "name": "m-007",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/SqlSites/iic-sql-site/sqlServers/iic-sql-040-mssqlserver",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-03/members/m-008",
+  "name": "m-008",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/SqlSites/iic-sql-site/sqlServers/iic-sql-054-mssqlserver",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-03/members/m-009",
+  "name": "m-009",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/oraclesites/iic-oracle-site/oracleinstances/iic-batch-161-ora1",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-04/members/m-001",
+  "name": "m-001",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-batch-161-8c63be",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-04/members/m-002",
+  "name": "m-002",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-batch-165-8ae362",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-04/members/m-003",
+  "name": "m-003",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-batch-167-d1090f",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-04/members/m-004",
+  "name": "m-004",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-batch-177-bf0022",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-05/members/m-001",
+  "name": "m-001",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-file-199-4199b9",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-05/members/m-002",
+  "name": "m-002",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-file-217-b2ea45",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-05/members/m-003",
+  "name": "m-003",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-001-976c73",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-05/members/m-004",
+  "name": "m-004",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-014-7e2f6f",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-05/members/m-005",
+  "name": "m-005",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-017-98c6f8",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-05/members/m-006",
+  "name": "m-006",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-023-195638",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-05/members/m-007",
+  "name": "m-007",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-026-70d0f8",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-05/members/m-008",
+  "name": "m-008",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-047-10ac6a",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-05/members/m-009",
+  "name": "m-009",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/96B565B7D4A7BF57F0D5A8E59F1617039C618F1B",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-05/members/m-010",
+  "name": "m-010",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/E68303B15D6B53AAA9FF2879EED6FDA18A39DB75",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-05/members/m-011",
+  "name": "m-011",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/9BAECD1E732EB4F19B28141581B08B4D1E138E33",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-05/members/m-012",
+  "name": "m-012",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/13196B5F154C5A902EC9F09DADF929DEBDF65135",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-05/members/m-013",
+  "name": "m-013",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/8EF395A6177270FCFFE7DAF02F770211DDEA74D7",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-05/members/m-014",
+  "name": "m-014",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/62081DE58A961CCBF35CD029ACBCC26D266E4698",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-05/members/m-015",
+  "name": "m-015",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/9C3353BE89198357AD4BD1E95C6C78DEFE758FB3",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-05/members/m-016",
+  "name": "m-016",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/F2F0357B1640F4DB93B13A251D03EE4300B18AAD",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-05/members/m-017",
+  "name": "m-017",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/DE152EDF852DFFCA1C562CDBEA459D164035E0AC",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-05/members/m-018",
+  "name": "m-018",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/C32792DD7CF8E0EF5C659A4CDAC33025F702A5A2",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-05/members/m-019",
+  "name": "m-019",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/4F68E049E339DFC1F3B72C62FEFE039B94B578A5",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-05/members/m-020",
+  "name": "m-020",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/10B28C9933926EA792DDB58F9E52823FD17C2660",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-05/members/m-021",
+  "name": "m-021",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/AC7313E4289A8357594553FAF20E09FAE0C5990F",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-05/members/m-022",
+  "name": "m-022",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/21D9A68B6B08FE348282EFADDE9F677E3F687A9A",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-05/members/m-023",
+  "name": "m-023",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/E85AD806B0C8229AFBD4F8B496C88B2172478A7C",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-05/members/m-024",
+  "name": "m-024",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/4699E99E50BC32A8AB55FACFD0E68B6F58F055A8",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-05/members/m-025",
+  "name": "m-025",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/10C4B8F1BD128383615C13A311C76A77BBA3E61A",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-05/members/m-026",
+  "name": "m-026",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/958C9F840EE87E73A493CF7DD3B6EF6DDB95D501",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-05/members/m-027",
+  "name": "m-027",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/BCBFDC59AE0E4A802EBBB375AAEF6A4228DE4240",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-05/members/m-028",
+  "name": "m-028",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/5FD4A413AF7FDFA4198668420A08075182472BF0",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-06/members/m-001",
+  "name": "m-001",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-print-164-2e74b8",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-06/members/m-002",
+  "name": "m-002",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-print-170-1e9414",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-06/members/m-003",
+  "name": "m-003",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-print-178-f66637",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-06/members/m-004",
+  "name": "m-004",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-print-180-b227bc",
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-06/members/m-005",
+  "name": "m-005",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications/members",
+  "properties": {
+   "memberResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-print-186-153e02",
+   "provisioningState": "Succeeded"
+  }
+ }
+]

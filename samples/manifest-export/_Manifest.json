@@ -179,6 +179,14 @@
       "CsvFile": "csv/Discovery_IIS_WebApps.csv"
     },
     {
+      "Dataset": "Discovery_IIS_WebServers",
+      "Records": 45,
+      "Status": "OK",
+      "Calls": 1,
+      "Errors": "",
+      "CsvFile": "csv/Discovery_IIS_WebServers.csv"
+    },
+    {
       "Dataset": "Discovery_Imported_Machines",
       "Records": 0,
       "Status": "NotAvailable",
@@ -219,6 +227,14 @@
       "CsvFile": "csv/Discovery_SqlSites.csv"
     },
     {
+      "Dataset": "Discovery_Sql_AvailabilityGroups",
+      "Records": 2,
+      "Status": "OK",
+      "Calls": 1,
+      "Errors": "",
+      "CsvFile": "csv/Discovery_Sql_AvailabilityGroups.csv"
+    },
+    {
       "Dataset": "Discovery_Sql_Databases",
       "Records": 46,
       "Status": "OK",
@@ -241,6 +257,14 @@
       "Calls": 1,
       "Errors": "",
       "CsvFile": "csv/Discovery_Tomcat_WebApps.csv"
+    },
+    {
+      "Dataset": "Discovery_Tomcat_WebServers",
+      "Records": 12,
+      "Status": "OK",
+      "Calls": 1,
+      "Errors": "",
+      "CsvFile": "csv/Discovery_Tomcat_WebServers.csv"
     },
     {
       "Dataset": "Discovery_VMware_Machines",
@@ -297,6 +321,46 @@
       "Calls": 1,
       "Errors": "",
       "CsvFile": "csv/Project_Solutions.csv"
+    },
+    {
+      "Dataset": "ResourceGraph_microsoft_applicationmigration_discoveryhubs_applications",
+      "Records": 6,
+      "Status": "OK",
+      "Calls": 1,
+      "Errors": "",
+      "CsvFile": "csv/ResourceGraph_microsoft_applicationmigration_discoveryhubs_applications.csv"
+    },
+    {
+      "Dataset": "ResourceGraph_microsoft_applicationmigration_discoveryhubs_applications_members",
+      "Records": 72,
+      "Status": "OK",
+      "Calls": 1,
+      "Errors": "",
+      "CsvFile": "csv/ResourceGraph_microsoft_applicationmigration_discoveryhubs_applications_members.csv"
+    },
+    {
+      "Dataset": "ResourceGraph_microsoft_applicationmigration_mongosites_mongoinstances",
+      "Records": 2,
+      "Status": "OK",
+      "Calls": 1,
+      "Errors": "",
+      "CsvFile": "csv/ResourceGraph_microsoft_applicationmigration_mongosites_mongoinstances.csv"
+    },
+    {
+      "Dataset": "ResourceGraph_microsoft_applicationmigration_oraclesites_oracleinstances",
+      "Records": 4,
+      "Status": "OK",
+      "Calls": 1,
+      "Errors": "",
+      "CsvFile": "csv/ResourceGraph_microsoft_applicationmigration_oraclesites_oracleinstances.csv"
+    },
+    {
+      "Dataset": "ResourceGraph_microsoft_applicationmigration_storagesites_fileshares",
+      "Records": 52,
+      "Status": "OK",
+      "Calls": 1,
+      "Errors": "",
+      "CsvFile": "csv/ResourceGraph_microsoft_applicationmigration_storagesites_fileshares.csv"
     }
   ]
 }
