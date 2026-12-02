@@ -41,7 +41,7 @@ export function toJsonRows(sheet: Sheet): Record<string, Cell>[] {
 // ---------------------------------------------------------------------------------------
 // Excel workbook
 
-function xml(s: string): string {
+export function xml(s: string): string {
   // XML 1.0 forbids most control characters; drop them rather than write an invalid file.
   return s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g, '')
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

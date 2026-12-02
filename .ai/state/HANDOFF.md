@@ -1,11 +1,14 @@
 # Handoff
 
-Last updated: 2026-12-01
+Last updated: 2026-12-02
 
 ## Where things stand
 
+- **Waypoint 1.0 (`src/waypoint/app`) has every Phase I feature built** (#71 to #79): app shell, opening an export folder or zip in the browser, the data layer (field map, linked inventory model), tables, search and detail pages, all eleven inventory sections including export health, CSV, Excel and JSON downloads, and the PDF and Word report builder. Each was checked on the samples and on a real export (local only). Left before release: #80 (richer samples, docs page, live demo), then a 1.0 release.
+- Building blocks worth knowing: `model/fields.ts` (MAP, the only place field paths live), `model/build.ts` (entities and two-way links, `NameIndex` for host name matching), `components/DataTable.tsx` (virtual table, state in the address), `export/writers.ts` (CSV, xlsx and zip with no library), `report/build.ts` and `report/docx.ts` (one report document, print layout and Word).
 - **Manifest 1.3.0 is released** (tag `manifest-v1.3.0`) after live runs against a large production Azure Catalyst project. #5, #9 and #12 are closed.
-- **Unreleased Manifest fix:** the project level machine assessment list (2024-03-03-preview) comes back as a bare JSON array, not `{"value":[...]}`, so 1.3.0 saved it as one record and never fetched `AssessmentV2_Machine_AssessedMachines` or `_Summaries`. #68 guessed a different shape and did not fix it (a live `-Include Assessments` run still showed 1 assessment); the follow-up handles bare arrays and was checked live: 8 assessments, assessed machines returned.
+- **Unreleased Manifest fix (on main):** the project level machine assessment list (2024-03-03-preview) comes back as a bare JSON array, not `{"value":[...]}`, so 1.3.0 saved it as one record and never fetched `AssessmentV2_Machine_AssessedMachines` or `_Summaries`. #68 guessed a different shape and did not fix it; #86 handles bare arrays and was checked live: 8 assessments, assessed machines returned. Needs a 1.3.1 release.
+- Local checks that need no Azure: `.claude/launch.json` serves the app build with `vite preview`; Word and Excel COM open generated files; headless Edge (`msedge --headless=new --print-to-pdf`) prints the report layout; `Render-Pdf.ps1`-style Windows.Data.Pdf rendering works one page per call.
 - **Waypoint 0.x read its first real export (#7, #67) and project level assessments (#35, #69).** Lessons: a full real export embedded in the HTML is 524 MB (per web app assessment datasets dominate), so embedding does not scale.
 - **Direction set by the owner on 2026-12-01:** reporting comes in three tiers. Waypoint 1.0 is the inventory report (Phase I); Waypoint 1.x shows Azure Catalyst's own results (Phase II); Trailboss holds one solution per migration path (VMware to Azure, to AVS, to Azure Local, to Hyper-V). Plan: `docs/waypoint/plan.md`.
 - Codex (the OpenAI review bot on PRs) has caught a real bug in most PRs. Check its review state before calling a PR done: `gh api repos/Hybrid-Solutions-Cloud/wagonmaster/issues/<n>/comments` and look for `has_unresolved_findings`.
@@ -13,8 +16,8 @@ Last updated: 2026-12-01
 
 ## Open work, in order
 
-1. **Waypoint 1.0, the inventory report** (milestone "Waypoint 1.0: inventory report"). React and TypeScript, Vite, one HTML file, opens an export folder or zip in the browser, exports to CSV, Excel, JSON, PDF and Word.
-2. Release Manifest 1.3.1 with the #68 fix once the live check passes.
+1. **Waypoint 1.0**: #80 (samples with file shares, other databases and applications; docs page; live demo of the 1.0 build), then release 1.0 and close #70.
+2. Release Manifest 1.3.1 with the bare array fix (#86).
 3. #6: validate the optional custom role. Needs an identity that holds only that role.
 4. Waypoint 1.x (Azure Catalyst results), then Trailboss.
 
