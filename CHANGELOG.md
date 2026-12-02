@@ -33,7 +33,7 @@ All notable changes to this repository are recorded here. Each tool is versioned
 
 ### Unreleased
 
-- Fix: project level machine assessments (`AssessmentV2_Machine`) were saved as one record holding the whole list, because that preview API wraps its list twice. Their assessed machines and summaries were never exported. List calls now unwrap a second `value` level and follow its `nextLink`.
+- Fix: project level machine assessments (`AssessmentV2_Machine`) were saved as one record holding the whole list, because that preview API answers with a bare JSON array instead of `{"value":[...]}`. Their assessed machines and summaries were never exported. List calls now return each element of a bare array as its own record. Checked live: 8 assessments, each with its assessed machines. (A first attempt in #68 handled a different shape and did not fix it.)
 
 ### 1.3.0 (2026-12-01)
 

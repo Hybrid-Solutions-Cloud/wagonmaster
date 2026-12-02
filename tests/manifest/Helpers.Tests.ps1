@@ -280,16 +280,23 @@ Describe 'Get-HCSArmCollection' {
         @($items | ForEach-Object id) | Should -Be @(1, 2, 3)
     }
 
-    It 'unwraps a list wrapped twice and follows its inner nextLink' {
-        Mock Invoke-AzRestMethod -ParameterFilter { $Path } {
-            New-ArmResponse -Body @{ value = @{ value = @(@{ id = 'a' }, @{ id = 'b' }); nextLink = 'https://management.azure.com/next' } }
-        }
-        Mock Invoke-AzRestMethod -ParameterFilter { $Uri -eq 'https://management.azure.com/next' } {
-            New-ArmResponse -Body @{ value = @{ value = @(@{ id = 'c' }) } }
-        }
-        $items = Get-HCSArmCollection -Path '/nested'
-        $items.Count | Should -Be 3
-        @($items | ForEach-Object id) | Should -Be @('a', 'b', 'c')
+    It 'returns each element of a bare JSON array response as its own item' -TestCases @(
+        @{ Body = '[{"id":"a"},{"id":"b"},null,{"id":"c"}]'; Ids = @('a', 'b', 'c') }
+        @{ Body = '[{"id":"only"}]'; Ids = @('only') }
+        @{ Body = '[]'; Ids = @() }
+    ) {
+        Mock Invoke-AzRestMethod { New-ArmResponse -Body $Body }
+        $items = Get-HCSArmCollection -Path '/bare'
+        $items.Count | Should -Be $Ids.Count
+        @($items | ForEach-Object id) | Should -Be $Ids
+    }
+
+    It 'stores a bare array response as one record per element' {
+        Mock Invoke-AzRestMethod { New-ArmResponse -Body '[{"id":"/a/assessments/one","name":"one"},{"id":"/a/assessments/two","name":"two"}]' }
+        $records = Add-HCSDataset -DatasetName 'BareArray_Test' -Path '/bare?api-version=1' -Context ([ordered]@{ Project = 'p' })
+        $records.Count | Should -Be 2
+        @($records | ForEach-Object name) | Should -Be @('one', 'two')
+        $records[0].PSObject.Properties['value'] | Should -BeNullOrEmpty
     }
 
     It 'returns a single object response as one item' {
