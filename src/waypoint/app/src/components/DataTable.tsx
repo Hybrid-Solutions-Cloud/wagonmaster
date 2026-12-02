@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { setQuery, useLocation } from '../router';
+import { fileName, MIME, saveFile, toCsv, toJsonRows, toXlsx, type Sheet } from '../export/writers';
 
 // A table for any list in the report: sort, a text filter, value filters on chosen columns,
 // a column chooser, and virtual scrolling so tens of thousands of rows stay fast. With a
@@ -121,6 +122,19 @@ export function DataTable<T>(props: DataTableProps<T>) {
   const last = Math.min(filtered.length, Math.ceil((scrollTop + viewport) / ROW_HEIGHT) + OVERSCAN);
   const slice = filtered.slice(first, last);
 
+  /** Exactly what the table shows: the filtered rows in their order, the shown columns. */
+  const sheet = (): Sheet => ({
+    name: caption,
+    columns: visible.map((c) => c.label),
+    rows: filtered.map((r) => visible.map((c) => { const v = c.value(r); return typeof v === 'number' && !Number.isFinite(v) ? null : v ?? null; })),
+  });
+  const download = (kind: 'csv' | 'xlsx' | 'json') => {
+    const s = sheet();
+    if (kind === 'csv') saveFile(fileName(caption, 'csv'), toCsv(s), MIME.csv);
+    else if (kind === 'xlsx') saveFile(fileName(caption, 'xlsx'), toXlsx(s), MIME.xlsx);
+    else saveFile(fileName(caption, 'json'), JSON.stringify(toJsonRows(s), null, 2), MIME.json);
+  };
+
   const toggleSort = (id: string) => {
     const next = sortId !== id ? 'asc' : sortDir === 'asc' ? 'desc' : sortDir === 'desc' ? '' : 'asc';
     state.set('sort', next ? `${id}:${next}` : defaultSort ? 'none:' : '');
@@ -135,9 +149,22 @@ export function DataTable<T>(props: DataTableProps<T>) {
     }
   };
 
+  // Download is offered on every table, short ones in detail pages included.
+  const downloadMenu = (
+    <details className="dt-download">
+      <summary>Download</summary>
+      <div className="menu" role="group" aria-label={`Download ${caption}`}>
+        <button type="button" onClick={() => download('csv')}>CSV</button>
+        <button type="button" onClick={() => download('xlsx')}>Excel</button>
+        <button type="button" onClick={() => download('json')}>JSON</button>
+        <p className="fine">{filtered.length === rows.length ? 'All rows' : `The ${NUM.format(filtered.length)} filtered rows`}, shown columns, in this order.</p>
+      </div>
+    </details>
+  );
+
   return (
     <div className="datatable">
-      {!compact && <div className="dt-controls">
+      {compact ? <div className="dt-controls compact">{downloadMenu}</div> : <div className="dt-controls">
         <label className="dt-search">
           <span className="visually-hidden">Filter {caption}</span>
           <input type="search" placeholder={`Filter ${caption.toLowerCase()}`} value={search} onChange={(e) => state.set('q', e.target.value)} />
@@ -157,6 +184,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
             })}
           </fieldset>
         </details>
+        {downloadMenu}
         <span className="dt-count" role="status" aria-live="polite">
           {filtered.length === rows.length ? rowsText(rows.length) : `${NUM.format(filtered.length)} of ${rowsText(rows.length)}`}
         </span>
