@@ -88,3 +88,15 @@ test('sections that are not built yet still say which issue builds them', async 
   go('#/databases');
   expect(screen.getByRole('status').textContent).toMatch(/issue #76/);
 });
+
+test('a dataset that could not be read is flagged on every section, not only the start page', async () => {
+  const embedded = JSON.stringify({ meta: {}, manifest: { Project: 'broken' }, summary: [], datasets: {
+    Discovery_VMware_Machines: [{ id: '/a', properties: { displayName: 'A' } }],
+    Discovery_HyperV_Machines: { not: 'a list' },
+  } });
+  render(<Providers embedded={embedded}><App /></Providers>);
+  go('#/summary');
+  const alert = await screen.findByRole('alert');
+  expect(alert.textContent).toMatch(/may be incomplete.*Discovery_HyperV_Machines/);
+  expect(tile('Servers')).toBe('1');
+});
