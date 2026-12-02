@@ -6,6 +6,7 @@ export interface ExportCandidate {
   root: string;
   manifestFile?: FileRef;
   summaryFile?: FileRef;
+  callLogFile?: FileRef;
   datasetFiles: FileRef[];
 }
 
@@ -32,6 +33,7 @@ export function findExports(files: FileRef[]): ExportCandidate[] {
     const dir = dirOf(path);
     if (name === '_Manifest.json') get(dir).manifestFile = f;
     else if (name === '_Summary.csv') get(dir).summaryFile = f;
+    else if (name === '_CallLog.csv') get(dir).callLogFile = f;
     else if (/\.json$/i.test(name) && (dir === 'json' || dir.endsWith('/json'))) get(dirOf(dir)).datasetFiles.push(f);
   }
   return [...byRoot.values()]
@@ -71,8 +73,10 @@ export async function openCandidate(c: ExportCandidate, label: string, kind: 'fo
   const files = new Map<string, FileRef>();
   for (const f of c.datasetFiles) files.set(f.path.slice(f.path.lastIndexOf('/') + 1).replace(/\.json$/i, ''), f);
   const datasets: DatasetEntry[] = [...files.entries()].map(([name, f]) => ({ name, size: f.size })).sort((a, b) => a.name.localeCompare(b.name));
+  const callLogFile = c.callLogFile;
   return {
     label, kind, manifest, summary, datasets,
+    callLog: callLogFile ? async () => parseCsvObjects(await callLogFile.text()) : undefined,
     async load(name) {
       const f = files.get(name);
       if (!f) throw new Error(`The export has no dataset called '${name}'.`);
