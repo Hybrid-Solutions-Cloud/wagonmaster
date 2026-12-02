@@ -92,3 +92,16 @@ test('broken embedded data shows an error instead of a blank page', () => {
   render(<ExportProvider embedded="{not json"><App /></ExportProvider>);
   expect(screen.getByRole('alert').textContent).toMatch(/embedded in this report could not be read/);
 });
+
+test('a slow failure from an earlier attempt does not replace the export opened after it', async () => {
+  render(<ExportProvider><App /></ExportProvider>);
+  // A "zip" whose bytes arrive late and are not a zip at all.
+  const slow = new File(['x'], 'slow.zip');
+  Object.defineProperty(slow, 'slice', { value: () => ({ arrayBuffer: () => new Promise((r) => setTimeout(() => r(new ArrayBuffer(64)), 80)) }) });
+  fireEvent.change(screen.getByLabelText('Export zip file'), { target: { files: [slow] } });
+  openFolder(folderFiles(sample, 'manifest-export'));
+  await screen.findByRole('heading', { level: 2, name: 'Export' });
+  await new Promise((r) => setTimeout(r, 150));
+  expect(screen.queryByRole('alert')).toBeNull();
+  expect(screen.getByRole('heading', { level: 2, name: 'Export' })).toBeTruthy();
+});
