@@ -4,7 +4,7 @@ Wagonmaster has three tools, built in order: each one is finished before the nex
 
 | Tool | In one line | Status |
 | --- | --- | --- |
-| [Manifest](/manifest/) | Gets the data out: exports everything in an Azure Catalyst (formerly Azure Migrate) project to CSV and JSON | Released, 1.3.1 |
+| [Manifest](/manifest/) | Gets the data out: exports everything in an Azure Catalyst (formerly Azure Migrate) project to CSV and JSON | Released, 1.4.0 |
 | [Waypoint](/waypoint/) | Shows the data: reports on a Manifest export | Released, 1.0.0 |
 | [Trailboss](/trailboss/) | Plans the move: one solution per migration path | Planned |
 
@@ -18,13 +18,13 @@ Reporting comes in three tiers. Waypoint covers the first two; Trailboss is the 
 
 ## Done: Manifest
 
-Manifest 1.3.1 is released. It has run against a real project, exports every documented read only dataset, has unit tests with CI green, and has current docs and Word downloads.
+Manifest 1.4.0 is released. It has run against a real project, exports every documented read only dataset, has unit tests with CI green, and has current docs and Word downloads. It also has an opt in dependency export, which has not yet been run against a real project.
 
 Next for Manifest, without blocking Waypoint:
 
-- The optional least privilege custom role, once it has been validated
-- Publish to the PowerShell Gallery as a single script (`Install-Script`), if we go ahead with it
-- Dependency data, if Microsoft publishes a supported API for it
+- Check the dependency export against a real project (#15)
+- The optional least privilege custom role, once it has been validated (#6)
+- Publish to the PowerShell Gallery as a single script (`Install-Script`), if we go ahead with it (#14)
 
 ## Done: Waypoint 1.0, the inventory report
 

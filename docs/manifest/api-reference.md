@@ -1,12 +1,12 @@
 # API reference
 
-Script version 1.3.1. Last updated 2026-12-02. [Download this page as a Word document](/downloads/wagonmaster-manifest-api-reference.docx){target="_self"}.
+Script version 1.4.0. Last updated 2026-12-02. [Download this page as a Word document](/downloads/wagonmaster-manifest-api-reference.docx){target="_self"}.
 
 Azure Catalyst was called Azure Migrate until November 2026. The rename did not change the APIs: projects, sites and assessments keep their `Microsoft.Migrate`, `Microsoft.OffAzure` and `Microsoft.DataReplication` resource types, and the Resource Graph table is still `migrateresources`. See [Microsoft's announcement](https://learn.microsoft.com/azure/migrate/whats-new?view=migrate).
 
 ## How the script calls Azure
 
-Every data call is an HTTP GET to Azure Resource Manager at `https://management.azure.com`, sent with `Invoke-AzRestMethod`. The one exception is Azure Resource Graph, which is queried with `Search-AzGraph`. The script sends no PUT, POST, PATCH or DELETE of its own.
+Every data call is an HTTP GET to Azure Resource Manager at `https://management.azure.com`, sent with `Invoke-AzRestMethod`. The one exception is Azure Resource Graph, which is queried with `Search-AzGraph`. The one exception is the opt in dependency export, which sends a single POST per dependency map to start an export action (see [Dependency export](#dependency-export-opt-in)). The script sends no PUT, PATCH or DELETE of its own.
 
 | Behavior | How it works |
 | --- | --- |
@@ -45,9 +45,10 @@ All versions are set in one place, the `$ApiVersions` block near the top of the 
 | `DataReplication` | `2024-09-01` | `Microsoft.DataReplication/replicationVaults` | Replication items in the newer vault type | `2026-05-01` |
 | `ProjectAssessment` | `2024-03-03-preview` | `Microsoft.Migrate/assessmentProjects` | Project level assessments (all types except Container Apps) | None |
 | `ContainerAppsAssessment` | `2025-09-09-preview` | `Microsoft.Migrate/assessmentProjects` | Project level Container Apps assessments | None |
+| `DependencyMap` | `2025-07-01-preview` | `Microsoft.DependencyMap/maps` | Dependency maps, their discovery sources and the export action. Opt in. | None |
 | `MigrateProjectWaves` | `2026-06-01-preview` | `Microsoft.Migrate/migrateProjects` | Waves, tasks, migration entities and entity groups | `2026-08-01-preview` in Microsoft's REST API specs, not yet listed on Microsoft Learn |
 
-Five of the ten are preview versions, and none of those has a stable version yet. Preview versions carry the highest risk of change, so check them first when a dataset starts to fail.
+Six of the eleven are preview versions, and none of those has a stable version yet. Preview versions carry the highest risk of change, so check them first when a dataset starts to fail.
 
 On 2026-12-01 the project and assessment versions moved to stable ones (#24), after comparing field names against a live project. `2020-05-01` returned every project and solution field the old preview did and added six project fields (`aiConfiguration`, `createdTimestamp`, `updatedTimestamp`, `privateEndpointConnections`, `publicNetworkAccess`, `utilityStorageAccountId`). `2024-01-15` returned the same 18 assessment project fields and the same 758 machine fields as `2023-03-15`. Group based assessment records could not be compared because the project had none, so their record shape at `2024-01-15` is from the specs only.
 
@@ -66,7 +67,8 @@ Calls run in a fixed order, and each stage uses resource IDs returned by the sta
 9. **Business cases.** For each assessment project: business cases, then their evaluated items.
 10. **Waves.** Four list calls on the project: waves, tasks, migration entities and entity groups.
 11. **Migration status.** For each linked vault, unless `-SkipMigrationStatus` is set.
-12. **Resource Graph.** One paged query, unless `-SkipResourceGraph` is set.
+12. **Dependencies.** Only with `-IncludeDependencies`: for each dependency map, GET calls, one export POST, polling, and a download (see [Dependency export](#dependency-export-opt-in)).
+13. **Resource Graph.** One paged query, unless `-SkipResourceGraph` is set.
 
 With `-DryRun`, the script stops after step 5 and prints the resource IDs it found.
 
@@ -223,6 +225,26 @@ Notes:
 - The last two apply to `Microsoft.DataReplication` vaults. Both `protectedItems` and `jobs` are documented for `2024-09-01`. Azure stopped accepting `2021-02-16-preview` in late 2026; a live run returned `UnsupportedApiVersionValue`.
 - A project that has only been used for discovery and assessment has no vault. These datasets are then simply absent.
 
+## Dependency export (opt in)
+
+Used only with `-IncludeDependencies`. It uses the `DependencyMap` version, `2025-07-01-preview`, and has not yet been run against a real project: the shapes below follow Microsoft's published SDK models for the dependency map API.
+
+| Dataset | Call | Purpose |
+| --- | --- | --- |
+| `Dependencies_Maps` | GET `{map}`, or the list at `{rg}/providers/Microsoft.DependencyMap/maps` when no map is linked to the project | The dependency map resource |
+| `Dependencies_DiscoverySources` | GET `{map}/discoverySources` | The sources the map reads |
+| `Dependencies_Export` | **POST** `{map}/exportDependencies` with the body `{"applianceNameList":["<site name>", ...]}` | Starts the export. The response carries an `Azure-AsyncOperation` or `Location` header. |
+| None | GET the operation address, every 10 seconds for up to 15 minutes | Waits for `status` to be `Succeeded`. The result holds `properties.exportedDataSasUri`, a link to the file. |
+| None | GET the file link with `Invoke-WebRequest`, with no Azure sign in | Downloads the file to `dependencies/<map>-<id>-dependencies.<ext>`, unchanged |
+
+How the POST is kept narrow:
+
+- `Invoke-HCSArmPost` is the only function that sends a POST. It takes a dependency map ID and appliance names, builds the path and body itself, and refuses any other ID. A static test checks that it is the only non GET call.
+- An operation address is followed only if it is a path or an address on an Azure management host (`management.azure.com`, `management.usgovcloudapi.net` or `management.chinacloudapi.cn`), because the sign in token goes with every request to it.
+- The file link is used only if it is an https address on Azure blob storage. Redirects are off, the file is written beside its final name and moved into place when complete, and the link, which carries a signature, is never logged or recorded.
+
+Assumptions to confirm on the first real run: that appliance names are the names of the project's discovery sites, that the status document or the `Location` result holds the file link, and that the default time range is acceptable. A wrong assumption shows as NotAvailable or Error on the `Dependencies_Export` row, never as a failed run.
+
 ## Resource Graph query
 
 One Kusto query pulls every Azure Catalyst record that Resource Graph indexes for the resource group. Skip it with `-SkipResourceGraph`.
@@ -274,10 +296,10 @@ The script uses eight Az cmdlets. All are read only except sign in and context s
 | `Get-AzSubscription` | Az.Accounts | Build the subscription picker, only if the project search below fails |
 | `Set-AzContext` | Az.Accounts | Select the tenant and subscription for the session |
 | `Get-AzResource` | Az.Resources | The project picker when the project search fails, and the fallback list of linked resources |
-| `Invoke-AzRestMethod` | Az.Accounts | Every Azure Resource Manager GET in this doc |
+| `Invoke-AzRestMethod` | Az.Accounts | Every Azure Resource Manager GET in this doc, and the one opt in dependency export POST |
 | `Search-AzGraph` | Az.ResourceGraph | The project search and the `migrateresources` query |
 
-`Install-Module` and `Import-Module` are also called for any module that is missing. `ConvertFrom-Yaml` from `powershell-yaml` reads the config file when one is used.
+`Install-Module` and `Import-Module` are also called for any module that is missing. The opt in dependency export also uses `Invoke-WebRequest`, built in to PowerShell, to download its file from Azure blob storage. `ConvertFrom-Yaml` from `powershell-yaml` reads the config file when one is used.
 
 ## Verification status
 
@@ -296,6 +318,7 @@ Every path in this doc was checked against the Microsoft Learn resource type ref
 | Business cases | `businessCases` with `evaluatedMachines`, `evaluatedAvsMachines`, `evaluatedSqlEntities`, `evaluatedWebApps`, `overviewSummaries`, `iaasSummaries`, `paasSummaries` and `avsSummaries` | `2023-04-01-preview` |
 | Project level assessments | `assessments`, `avsAssessments`, `sqlAssessments`, `webAppAssessments`, `aksAssessments`, `heterogeneousAssessments`, `webAppCompoundAssessments` and their children, from the `ListByParent` operations in the REST API specs | `2024-03-03-preview` |
 | Project level Container Apps assessments | `containerAppsAssessments` and its children | `2025-09-09-preview` |
+| Dependency map (opt in) | `maps`, `maps/discoverySources` and the `maps/exportDependencies` action, from Microsoft's SDK models. Not yet run against a real project. | `2025-07-01-preview` |
 | Recovery Services | Vault level lists of `replicationMigrationItems`, `replicationProtectedItems` and `replicationJobs` | `2024-04-01` |
 | Data Replication | `replicationVaults/protectedItems` and `replicationVaults/jobs` | `2024-09-01` |
 | Resource Graph | The `migrateresources` table | Not versioned |
@@ -304,8 +327,8 @@ How to confirm after the first run: open `_CallLog.csv`. Each row shows one path
 
 What the script does not call:
 
-- **Dependency data.** Not exported. Microsoft documents agentless dependency export only in the portal: Manage Dependencies, then Export dependencies. There is no documented GET API for it as of 2026-11-30.
-- **Export or report generation actions.** These are POST operations and need more than Reader.
+- **Dependency data, unless you ask for it.** Not exported by default. Microsoft documents agentless dependency export in the portal (Manage Dependencies, then Export dependencies) and through the preview dependency map API behind `-IncludeDependencies`. There is no GET API for it.
+- **Other export or report generation actions.** These are POST operations and need more than Reader. The dependency export is the only one used.
 - **Anything that writes.** No create, update, recalculate or delete operation is used.
 
 To test a single call by hand:
@@ -334,3 +357,4 @@ $response.Content | ConvertFrom-Json | ConvertTo-Json -Depth 20
 - [Azure REST API specs for Azure Catalyst assessments](https://github.com/Azure/azure-rest-api-specs/tree/main/specification/migrate/resource-manager/Microsoft.Migrate)
 - [Azure REST API specs for Azure Catalyst waves](https://github.com/Azure/azure-rest-api-specs/tree/main/specification/migrate/resource-manager/Microsoft.Migrate/Waves)
 - [Agentless dependency analysis export](https://learn.microsoft.com/azure/migrate/how-to-create-group-machine-dependencies-agentless#export-dependency-data)
+- [Dependency map export action (Azure SDK for .NET)](https://learn.microsoft.com/dotnet/api/azure.resourcemanager.dependencymap.dependencymapresource.exportdependencies)

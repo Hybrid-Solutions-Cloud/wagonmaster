@@ -15,6 +15,7 @@ The full history is in [CHANGELOG.md](https://github.com/Hybrid-Solutions-Cloud/
 
 | Version | Date | Changes |
 | --- | --- | --- |
+| 1.4.0 | 2026-12-02 | Optional dependency export (`-IncludeDependencies`): starts Microsoft's dependency map export and saves the file unchanged. The only POST in Manifest, off by default, needs one extra permission, and has not yet been run against a real project. PowerShell Gallery script metadata. |
 | 1.3.1 | 2026-12-02 | Fix: project level server assessments were saved as one record because that API returns a bare list, so their assessed machines and summaries were never exported. Each assessment is now its own record. Checked live: 8 assessments, each with its assessed machines. |
 | 1.3.0 | 2026-12-01 | First release checked against a real Azure Catalyst project. Adds project level assessments, business case summaries, and waves, tasks and migration entities. New `-Include` and `-Exclude` to choose areas, a project search across subscriptions with `-ListProjects`, and a clearer dry run. Writes `export.log` and `_CallLog.csv` live and saves records to disk as they arrive, so memory stays flat on large projects. Reports access denied separately with the missing permission. Moves to stable API versions where Azure offers them, and fixes the retired Data Replication version and Resource Graph paging on large projects. |
 | 1.2.1 | 2026-11-12 | First CI run: the script parses and static tests pass. Documented analyzer suppression for the service principal secret environment variable. |

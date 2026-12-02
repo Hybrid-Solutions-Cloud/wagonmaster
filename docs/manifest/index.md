@@ -18,11 +18,11 @@ Manifest has been run against a real Azure Catalyst project, and every dataset c
 | Migration | Replication and migration status from linked vaults |
 | Resource Graph | Every project record in the `MigrateResources` table |
 
-Agentless dependency data is not included. Export it from the Azure portal.
+Agentless dependency data is optional: add `-IncludeDependencies` to save Microsoft's dependency export, or export it from the Azure portal.
 
 ## How it behaves
 
-- **Read only.** It makes GET calls only and never changes anything in Azure.
+- **Read only, with one opt in exception.** It makes GET calls and never changes anything in Azure. The exception is the optional dependency export (`-IncludeDependencies`), which sends one POST per dependency map to start an export that changes nothing.
 - **Least privilege.** It needs the Reader role on the project's resource group and nothing else.
 - **Three ways to sign in.** Interactive, managed identity or service principal.
 - **Friendly to non engineers.** Run it with no parameters and it prompts for what it needs. Subscriptions and projects are picked from a list.

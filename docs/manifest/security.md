@@ -1,12 +1,12 @@
 # Security and access
 
-Script version 1.3.1. Last updated 2026-12-02. [Download this page as a Word document](/downloads/wagonmaster-manifest-security.docx){target="_self"}.
+Script version 1.4.0. Last updated 2026-12-02. [Download this page as a Word document](/downloads/wagonmaster-manifest-security.docx){target="_self"}.
 
 ## Summary
 
 Every identity that runs `Export-WagonmasterManifest.ps1` needs one thing: the Azure RBAC **Reader** role on the resource group that holds the Azure Catalyst (formerly Azure Migrate) project. It needs no Microsoft Entra directory role, no Microsoft Graph permission and no admin consent. This is the same for an interactive user, a managed identity and a service principal.
 
-The script only makes read (GET) calls to Azure Resource Manager and Azure Resource Graph. It does not touch any data plane: no Key Vault secrets, no storage blobs, no appliance credentials.
+The script makes read (GET) calls to Azure Resource Manager and Azure Resource Graph. It does not touch any data plane: no Key Vault secrets, no storage blobs, no appliance credentials. The one exception is the optional dependency export, which is off unless you pass `-IncludeDependencies`. See [Dependency export (optional)](#dependency-export-optional).
 
 | Resource provider | What is read |
 | --- | --- |
@@ -15,6 +15,7 @@ The script only makes read (GET) calls to Azure Resource Manager and Azure Resou
 | `Microsoft.RecoveryServices`, `Microsoft.DataReplication` | Replication and migration status in linked vaults |
 | `Microsoft.Resources` | Subscription list and resource group contents, used only when the project search fails, and the linked resource fallback |
 | `Microsoft.ResourceGraph` | The project search across subscriptions and the `migrateresources` query. Resource Graph returns only what the identity can already read, so Reader is enough. |
+| `Microsoft.DependencyMap` | Only with `-IncludeDependencies`: the dependency map, its discovery sources, and the export action |
 
 ## Required Azure RBAC
 
@@ -73,6 +74,29 @@ When Azure refuses a call with HTTP 403, Manifest:
 - removes the account name and object ID that Azure puts in its error text before writing it to the log or the summary files
 
 Reader on the resource group covers every permission Manifest needs. If the identity holds Reader through Privileged Identity Management (PIM), the activation must stay active for the whole run. A large project can take over an hour to export, so activate for long enough or the later stages are refused.
+
+## Dependency export (optional)
+
+Reader is enough for every default run. The optional dependency export (`-IncludeDependencies`) needs one more permission, because Microsoft exposes the export as an action, not a read.
+
+| What | Detail |
+| --- | --- |
+| Extra permission | `Microsoft.DependencyMap/maps/exportDependencies/action` on the dependency map |
+| Calls | GET on `Microsoft.DependencyMap/maps` and `maps/discoverySources`, then one POST to `maps/{map}/exportDependencies`, then GET calls on the operation it returns |
+| What the POST does | Starts a server side export and returns a temporary link to a file. It reads dependency data and changes nothing in the project. |
+| The download | The file comes from a time limited link on Azure blob storage that carries its own signature. Manifest uses it without your sign in, accepts only Azure blob storage addresses, does not follow redirects, and never writes the link to a log or a file. |
+| Operation addresses | Manifest follows an operation address from Azure only if it is on an Azure management host, so your sign in token is never sent anywhere else. |
+| Where the POST is allowed | One function, `Invoke-HCSArmPost`, builds the request itself from a dependency map ID. A test fails if any other call is not a GET. |
+
+To allow it with least privilege, add these three actions to the custom role above, or make a second role for the identity that runs with `-IncludeDependencies`:
+
+```json
+"Microsoft.DependencyMap/maps/read",
+"Microsoft.DependencyMap/maps/*/read",
+"Microsoft.DependencyMap/maps/exportDependencies/action"
+```
+
+This has not been validated against a real project. If Azure names a different permission in an AccessDenied row, use that one and [open an issue](https://github.com/Hybrid-Solutions-Cloud/wagonmaster/issues) so this page can be corrected.
 
 ## Access by sign in method
 

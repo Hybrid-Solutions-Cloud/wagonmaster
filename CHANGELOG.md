@@ -52,6 +52,15 @@ The last release of the 0.x preview, which stays available while 1.0 settles in.
 
 ## Wagonmaster Manifest
 
+### 1.4.0 (2026-12-02)
+
+Dependency data, and the script as a PowerShell Gallery script.
+
+- Optional dependency export (#15). `-IncludeDependencies`, or `-Include Dependencies`, starts Microsoft's dependency map export for each map linked to the project, waits for it and saves the file under `dependencies/`, unchanged. It is the first and only call that is not a GET: one POST per map to the `exportDependencies` action, which reads data and changes nothing. It needs one more permission, `Microsoft.DependencyMap/maps/exportDependencies/action`, and is off by default. It uses the preview dependency map API (`2025-07-01-preview`) and has not yet been run against a real project, so a failure is a `Dependencies_Export` row and never stops the run.
+- The POST is kept narrow. One function sends it from a map ID alone, a test fails if any other call is not a GET, an operation address is followed only on an Azure management host so the sign in token never goes elsewhere, and the file link is used only on Azure blob storage, without redirects, and is never logged. A second model reviewed the code and found these; all were fixed before release.
+- The script carries PowerShell Gallery metadata (`PSScriptInfo`), checked by `Test-ScriptFileInfo` in the tests, so it can be published with `Publish-Script` (#14).
+- `-DryRun` and `_Summary.csv` list the Dependencies area, and a dependency map is shown as exported directly when it is chosen.
+
 ### 1.3.1 (2026-12-02)
 
 A fix release for project level server assessments.

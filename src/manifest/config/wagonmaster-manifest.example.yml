@@ -38,8 +38,10 @@ certificate_thumbprint: ""
 # Leave blank for the system-assigned identity.            (env: WAGONMASTER_MI_CLIENT_ID)
 managed_identity_client_id: ""
 
-# Areas to export. Leave both empty to export every area except Software.
-# Areas: Discovery, Software, Assessments, BusinessCase, Waves, Migration, ResourceGraph
+# Areas to export. Leave both empty to export every area except Software and Dependencies.
+# Areas: Discovery, Software, Assessments, BusinessCase, Waves, Migration, Dependencies, ResourceGraph
+# Dependencies sends one POST per dependency map to start Microsoft's export, and needs
+# one extra permission (see docs/manifest/security.md). Add it with include_areas.
 # Example: include_areas: [Discovery, Assessments]
 #                                                          (env: WAGONMASTER_INCLUDE_AREAS, comma separated)
 include_areas: []
