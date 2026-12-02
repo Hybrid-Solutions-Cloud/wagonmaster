@@ -661,16 +661,17 @@ function Get-HCSArmCollection {
         $pages++
         $next = $null
         if ($null -eq $page) { break }
+        if ($page -is [System.Array]) {
+            # Some preview APIs (project level machine assessments, 2024-03-03-preview) answer
+            # with a bare JSON array instead of {"value":[...]}. There is no nextLink to follow.
+            foreach ($entry in $page) {
+                if ($null -ne $entry) { $items.Add($entry) }
+            }
+            continue
+        }
         $valueProperty = $page.PSObject.Properties['value']
         if ($valueProperty) {
-            # Some preview APIs (project level machine assessments) wrap the list twice:
-            # {"value":{"value":[...],"nextLink":...}}. Unwrap the inner list and its nextLink.
-            $list = $valueProperty.Value
-            if ($list -is [System.Management.Automation.PSCustomObject] -and $list.PSObject.Properties['value']) {
-                $page = $list
-                $list = $list.value
-            }
-            foreach ($entry in @($list)) {
+            foreach ($entry in @($valueProperty.Value)) {
                 if ($null -ne $entry) { $items.Add($entry) }
             }
             $nextProperty = $page.PSObject.Properties['nextLink']

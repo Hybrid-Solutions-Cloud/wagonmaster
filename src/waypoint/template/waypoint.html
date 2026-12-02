@@ -115,8 +115,9 @@ var DATA;
 try { DATA = JSON.parse(document.getElementById('wm-data').textContent); }
 catch (e) { DATA = { meta: {}, manifest: {}, summary: [], datasets: {}, loadError: String(e) }; }
 var DS = DATA.datasets || {};
-// Manifest 1.3.0 saved one preview list wrapped twice: a single record holding the list
-// in `value`, with no id. Unwrap such records and keep their context columns.
+// Manifest 1.3.0 saved a preview list that Azure returns as a bare array as a single
+// record holding the list in `value`, with no id. Unwrap such records and keep their
+// context columns.
 Object.keys(DS).forEach(function (name) {
   if (!Array.isArray(DS[name])) return;
   var out = [], changed = false;
