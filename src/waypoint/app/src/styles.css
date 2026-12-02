@@ -145,3 +145,42 @@ a.tile:hover { border-color: var(--accent); }
 .dt-download .menu .fine { margin: 2px 0 0; }
 .item-actions { display: flex; gap: 8px; margin: 4px 0 12px; }
 .dt-controls.compact { justify-content: flex-end; margin-bottom: 4px; }
+
+/* Report builder */
+.report-link { margin-left: 12px; font-size: 0.9rem; }
+.report-form { display: grid; gap: 14px; max-width: 760px; margin: 12px 0; }
+.field { display: grid; gap: 4px; font-weight: 600; font-size: 0.9rem; border: 0; padding: 0; margin: 0; }
+.field input[type=text], .field select { font: inherit; font-weight: 400; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); }
+.field legend { padding: 0; margin-bottom: 4px; }
+.checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 4px 12px; font-weight: 400; }
+
+/* Report print layout */
+.report { max-width: 1000px; }
+.report-toolbar { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.report-cover { padding: 48px 0 32px; border-bottom: 1px solid var(--border); }
+.report-cover h1 { font-size: 2rem; }
+.report-subtitle { font-size: 1.15rem; color: var(--text-muted); }
+.report-contents ol { columns: 2; }
+.report-section { margin-top: 36px; }
+.report-block h3 { margin: 18px 0 6px; font-size: 1rem; }
+.report-table { border-collapse: collapse; width: 100%; font-size: 0.85rem; background: var(--surface); }
+.report-table th, .report-table td { border: 1px solid var(--border); padding: 4px 8px; text-align: left; vertical-align: top; }
+.report-table thead th { background: var(--surface-2); }
+.report-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.facts-table { width: auto; min-width: 360px; margin-bottom: 8px; }
+.facts-table th { font-weight: 400; color: var(--text-muted); }
+
+@media print {
+  @page { size: letter; margin: 0.6in; }
+  :root { color-scheme: light; --bg: #fff; --surface: #fff; --surface-2: #eef1f5; --border: #b7bec8; --text: #000; --text-muted: #444; }
+  body.printing-report main { padding: 0; }
+  .report-toolbar { display: none; }
+  .report-cover { min-height: 9in; border: 0; padding-top: 2.5in; break-after: page; }
+  .report-contents { break-after: page; }
+  .report-contents a { color: #000; text-decoration: none; }
+  .report-section { break-before: page; margin-top: 0; }
+  .report-block h3 { break-after: avoid; }
+  .report-table thead { display: table-header-group; }
+  .report-table tr { break-inside: avoid; }
+  .report-table { font-size: 8.5pt; }
+}

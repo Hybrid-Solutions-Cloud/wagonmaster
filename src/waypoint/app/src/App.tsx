@@ -19,6 +19,8 @@ import { Software } from './components/sections/Software';
 import { FileShares } from './components/sections/FileShares';
 import { Applications } from './components/sections/Applications';
 import { ExportHealth } from './components/sections/ExportHealth';
+import { ReportBuilder } from './components/ReportBuilder';
+import { ReportPrint } from './components/ReportPrint';
 
 // Sections that are built. The rest show which issue builds them.
 const VIEWS: Record<string, (p: { section: Section }) => ReactElement> = {
@@ -57,6 +59,7 @@ export function App() {
         <a className="brand" href={toHash([])}>Wagonmaster <strong>Waypoint</strong></a>
         <span className="version">{__WAYPOINT_VERSION__}</span>
         {project ? <span className="project" title="Open export">{project}</span> : null}
+        <a className="report-link" href={toHash(['report'])} aria-current={sectionId === 'report' ? 'page' : undefined}>Build a report</a>
         <SearchBox />
         <ThemePicker />
         {state.status === 'ready' && state.source.kind !== 'embedded' ? <button type="button" className="small" onClick={close}>Close export</button> : null}
@@ -74,6 +77,7 @@ export function App() {
         {!sectionId ? <Start />
           : sectionId === 'item' && route.length === 3 ? <DetailPage type={route[1]} itemKey={route[2]} />
           : sectionId === 'search' ? <SearchPage />
+          : sectionId === 'report' ? (route[1] === 'print' ? <ReportPrint /> : <ReportBuilder />)
           : section ? (VIEWS[section.id] ? (() => { const View = VIEWS[section.id]; return <View section={section} />; })() : <SectionPage section={section} />)
           : <NotFound id={sectionId} />}
       </main>
