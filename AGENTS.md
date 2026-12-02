@@ -35,7 +35,8 @@ Waypoint 0.x (`src/waypoint/`) is a preview built on the two sample exports in `
 - Docs: `cd docs && npm ci && npm run docs:build`
 - Lint: `Invoke-ScriptAnalyzer -Path src -Recurse -Settings ./PSScriptAnalyzerSettings.psd1`
 - Tests: `Invoke-Pester -Path tests`
-- Waypoint template tests: `cd tests/waypoint && npm ci && npm test`
+- Waypoint 0.x template tests: `cd tests/waypoint && npm ci && npm test`
+- Waypoint 1.0 app: `cd src/waypoint/app && npm ci && npm run typecheck && npm test && npm run build && npm run check:singlefile` (tests live in `tests/waypoint/app`)
 - Sample data: `python3 tools/New-SampleExport.py samples/manifest-export azure` and `python3 tools/New-SampleExport.py samples/manifest-export-azure-local azure-local`
 - Word downloads: `bash tools/Build-WordDocs.sh`
 

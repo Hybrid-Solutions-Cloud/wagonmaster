@@ -72,3 +72,35 @@ jobs:
       - name: Render the report against the sample export
         working-directory: tests/waypoint
         run: npm test
+
+  waypoint-app:
+    name: Waypoint 1.0 app
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/waypoint/app
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: src/waypoint/app/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+      - name: Build one HTML file
+        run: npm run build
+
+      - name: Check the build is self contained
+        run: npm run check:singlefile
