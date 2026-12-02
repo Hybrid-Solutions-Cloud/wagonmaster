@@ -26,6 +26,10 @@ export interface Server extends Base {
   osVersion: string;
   osFamily: 'Windows' | 'Linux' | 'Other or unknown';
   support: string;
+  /** End of the current support phase (mainstream or extended), ISO date. */
+  supportEnd: string;
+  esuStatus: string;
+  esuYear: string;
   cores: number | null;
   memoryMb: number | null;
   power: string;

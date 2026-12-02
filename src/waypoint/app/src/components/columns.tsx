@@ -22,9 +22,11 @@ function linkTo<T>(id: string, label: string, type: ItemType, get: (r: T) => Bas
 export const serverColumns: Column<Server>[] = [
   nameColumn<Server>('server', 'Server'),
   { id: 'source', label: 'Source', value: (r) => r.source, facet: true },
-  { id: 'os', label: 'Operating system', value: (r) => r.osName },
+  { id: 'os', label: 'Operating system', value: (r) => r.osName, facet: true },
   { id: 'osFamily', label: 'OS family', value: (r) => r.osFamily, facet: true, hidden: true },
   { id: 'support', label: 'Support', value: (r) => r.support, facet: true },
+  { id: 'supportEnd', label: 'Support ends', value: (r) => r.supportEnd.slice(0, 10), hidden: true },
+  { id: 'esu', label: 'ESU', value: (r) => r.esuStatus, facet: true, hidden: true },
   { id: 'cores', label: 'Cores', value: (r) => r.cores, numeric: true },
   { id: 'memory', label: 'Memory GB', value: (r) => (r.memoryMb == null ? null : r.memoryMb / 1024), numeric: true, format: gb },
   { id: 'disk', label: 'Disk GB', value: (r) => r.diskGb, numeric: true, format: gb },
@@ -32,8 +34,10 @@ export const serverColumns: Column<Server>[] = [
   { id: 'ips', label: 'IP addresses', value: (r) => r.ips.join(', ') },
   { id: 'power', label: 'Power', value: (r) => r.power, facet: true },
   { id: 'fqdn', label: 'FQDN', value: (r) => r.fqdn, hidden: true },
-  { id: 'host', label: 'Host', value: (r) => r.host, hidden: true },
+  { id: 'host', label: 'Host', value: (r) => r.host, facet: true, hidden: true },
   { id: 'site', label: 'Site', value: (r) => r.site, facet: true, hidden: true },
+  { id: 'vcenter', label: 'vCenter server', value: (r) => r.vcenter, facet: true, hidden: true },
+  { id: 'cluster', label: 'Cluster', value: (r) => r.cluster, facet: true, hidden: true },
   { id: 'sql', label: 'SQL instances', value: (r) => r.sqlInstances.length, numeric: true, hidden: true },
   { id: 'web', label: 'Web apps', value: (r) => r.webApps.length, numeric: true, hidden: true },
 ];
@@ -56,7 +60,7 @@ export const sqlInstanceColumns: Column<SqlInstance>[] = [
   { id: 'size', label: 'Size GB', value: (r) => (r.sizeMb == null ? null : r.sizeMb / 1024), numeric: true, format: gb },
   { id: 'ha', label: 'High availability', value: (r) => (r.ha ? 'Yes' : 'No'), facet: true },
   { id: 'build', label: 'Build', value: (r) => r.build, hidden: true },
-  { id: 'host', label: 'Host', value: (r) => r.host, hidden: true },
+  { id: 'host', label: 'Host', value: (r) => r.host, facet: true, hidden: true },
 ];
 
 export const sqlDatabaseColumns: Column<SqlDatabase>[] = [

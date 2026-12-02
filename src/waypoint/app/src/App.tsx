@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { SECTIONS, findSection, type Section } from './sections';
 import { toHash, useRoute } from './router';
 import { THEMES, applyTheme, readTheme, saveTheme, type Theme } from './theme';
@@ -8,6 +8,16 @@ import { ExportOverview } from './components/ExportOverview';
 import { InventorySummary } from './components/InventorySummary';
 import { DetailPage } from './components/DetailPage';
 import { SearchBox, SearchPage } from './components/SearchPage';
+import { Summary } from './components/sections/Summary';
+import { Estate } from './components/sections/Estate';
+import { Servers } from './components/sections/Servers';
+import { OperatingSystems } from './components/sections/OperatingSystems';
+import { ComputeStorage } from './components/sections/ComputeStorage';
+
+// Sections that are built. The rest show which issue builds them.
+const VIEWS: Record<string, (p: { section: Section }) => ReactElement> = {
+  summary: Summary, estate: Estate, servers: Servers, 'operating-systems': OperatingSystems, 'compute-storage': ComputeStorage,
+};
 
 const ISSUES = 'https://github.com/Hybrid-Solutions-Cloud/wagonmaster/issues/';
 
@@ -56,7 +66,8 @@ export function App() {
         {!sectionId ? <Start />
           : sectionId === 'item' && route.length === 3 ? <DetailPage type={route[1]} itemKey={route[2]} />
           : sectionId === 'search' ? <SearchPage />
-          : section ? <SectionPage section={section} /> : <NotFound id={sectionId} />}
+          : section ? (VIEWS[section.id] ? (() => { const View = VIEWS[section.id]; return <View section={section} />; })() : <SectionPage section={section} />)
+          : <NotFound id={sectionId} />}
       </main>
     </div>
   );
