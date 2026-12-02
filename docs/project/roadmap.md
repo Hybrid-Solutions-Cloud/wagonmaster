@@ -23,7 +23,7 @@ Manifest 1.3.1 is released. It has run against a real project, exports every doc
 Next for Manifest, without blocking Waypoint:
 
 - The optional least privilege custom role, once it has been validated
-- Publish to the PowerShell Gallery
+- Publish to the PowerShell Gallery as a single script (`Install-Script`), if we go ahead with it
 - Dependency data, if Microsoft publishes a supported API for it
 
 ## Done: Waypoint 1.0, the inventory report
@@ -53,5 +53,9 @@ Each path is its own solution with its own readiness rules, report and outputs:
 - VMware to Hyper-V
 
 Shared across paths: move groups, waves and target choice per workload.
+
+## How the tools ship
+
+Every release is on [GitHub Releases](https://github.com/Hybrid-Solutions-Cloud/wagonmaster/releases) and the website. Manifest may also go to the PowerShell Gallery as a single script. Waypoint and Trailboss do not go to the Gallery, and none of the tools ship as PowerShell modules. The name Wagonmaster is kept free for a possible combined tool later.
 
 Progress is tracked in the [GitHub milestones](https://github.com/Hybrid-Solutions-Cloud/wagonmaster/milestones). Have an idea? [Open an issue](https://github.com/Hybrid-Solutions-Cloud/wagonmaster/issues).
