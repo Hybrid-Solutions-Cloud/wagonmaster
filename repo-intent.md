@@ -48,4 +48,4 @@ The GitHub milestones track this: Manifest complete, Waypoint 1.0 (inventory rep
 
 ## Status
 
-Manifest 1.3.0 is released and has been run against a real project. Waypoint 1.0.0, the inventory report, is released and has been checked against a real export. Trailboss is planned.
+Manifest 1.3.1 is released and has been run against a real project. Waypoint 1.0.0, the inventory report, is released and has been checked against a real export. Trailboss is planned.

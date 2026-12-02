@@ -52,7 +52,9 @@ The last release of the 0.x preview, which stays available while 1.0 settles in.
 
 ## Wagonmaster Manifest
 
-### Unreleased
+### 1.3.1 (2026-12-02)
+
+A fix release for project level server assessments.
 
 - Fix: project level machine assessments (`AssessmentV2_Machine`) were saved as one record holding the whole list, because that preview API answers with a bare JSON array instead of `{"value":[...]}`. Their assessed machines and summaries were never exported. List calls now return each element of a bare array as its own record. Checked live: 8 assessments, each with its assessed machines. (A first attempt in #68 handled a different shape and did not fix it.)
 

@@ -8,7 +8,7 @@ Three tools, built in this order. Keep each inside its line:
 - **Waypoint** shows the data. 1.0 is the inventory report (React, one HTML file, exports to CSV, Excel, JSON, PDF and Word); 1.x adds Azure Catalyst's own results. No readiness or sizing calculations of its own, and no target specific views. Plan: `docs/waypoint/plan.md`.
 - **Trailboss** (planned) plans the move: one separate solution per migration path (VMware to Azure, to AVS, to Azure Local, to Hyper-V), plus groups, waves and target choice. Azure Local cluster sizing belongs to Surveyor, not this repo.
 
-Manifest is complete (1.3.0) and Waypoint 1.0.0 is released. Now: Waypoint 1.x, then Trailboss. Keep the changelogs, roadmap (`docs/project/roadmap.md`) and website current with every change.
+Manifest is complete (1.3.1) and Waypoint 1.0.0 is released. Now: Waypoint 1.x, then Trailboss. Keep the changelogs, roadmap (`docs/project/roadmap.md`) and website current with every change.
 
 ## Session start
 

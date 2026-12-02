@@ -157,14 +157,15 @@
 .NOTES
     Author: Kristopher Turner
     Contact: kris@hybridsolutions.cloud
-    Version: 1.3.0
+    Version: 1.3.1
 
-    ScriptVersion    = "1.3.0"
+    ScriptVersion    = "1.3.1"
     TaskReference    = "wagonmaster/manifest"
     DocumentationRef = "docs/manifest/usage.md"
-    LastUpdated      = "2026-12-01"
+    LastUpdated      = "2026-12-02"
     UpdatedBy        = "Kristopher Turner"
     ChangeLog        = @(
+        "1.3.1 - 2026-12-02 - Project level machine assessments: the list comes back as a bare JSON array; each assessment is now its own record and its assessed machines and summaries are exported"
         "1.3.0 - 2026-12-01 - First release checked against a real project: project level assessments, waves, choose areas, project search, live log, streaming to disk, AccessDenied status, stable API versions"
         "1.2.1 - 2026-11-12 - First CI run: script parses and static tests pass; documented suppression for the service principal secret environment variable"
         "1.2.0 - 2026-11-12 - Renamed to Wagonmaster Manifest (Export-WagonmasterManifest.ps1); config file, environment variables and output folder renamed to match"
@@ -1785,7 +1786,7 @@ $summary | Export-Csv -Path (Join-Path $runFolder '_Summary.csv') -Encoding utf8
 $script:manifest | Export-Csv -Path (Join-Path $runFolder '_CallLog.csv') -Encoding utf8BOM
 [pscustomobject]@{
     ExportedAtUtc   = (Get-Date).ToUniversalTime().ToString('o')
-    ScriptVersion   = '1.3.0'
+    ScriptVersion   = '1.3.1'
     SubscriptionId  = $subscriptionIdValue
     ResourceGroup   = $resourceGroupValue
     Project         = $projectNameValue
