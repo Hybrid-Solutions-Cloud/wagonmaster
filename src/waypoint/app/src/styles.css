@@ -139,3 +139,8 @@ a.tile:hover { border-color: var(--accent); }
 .bar-track { height: 10px; background: var(--surface-2); border-radius: 5px; overflow: hidden; }
 .bar { display: block; height: 100%; background: var(--accent); border-radius: 5px; min-width: 2px; }
 .bar-value { font-variant-numeric: tabular-nums; color: var(--text-muted); min-width: 6ch; text-align: right; }
+.dt-download { position: relative; font-size: 0.85rem; }
+.dt-download summary { cursor: pointer; padding: 3px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-2); list-style: none; }
+.dt-download .menu { position: absolute; z-index: 5; margin-top: 4px; padding: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; display: grid; gap: 6px; min-width: 200px; box-shadow: 0 4px 16px rgba(0,0,0,0.15); }
+.dt-download .menu .fine { margin: 2px 0 0; }
+.item-actions { display: flex; gap: 8px; margin: 4px 0 12px; }

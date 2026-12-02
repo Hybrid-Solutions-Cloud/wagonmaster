@@ -6,6 +6,8 @@ import type {
 } from '../model/types';
 import { toHash } from '../router';
 import { DataTable, type Column } from './DataTable';
+import { itemToJson } from '../export/item';
+import { fileName, MIME, saveFile } from '../export/writers';
 import {
   agColumns, applicationColumns, dbInstanceColumns, fileShareColumns, serverColumns, softwareColumns, sqlDatabaseColumns,
   sqlInstanceColumns, webAppColumns, webServerColumns,
@@ -71,6 +73,11 @@ export function DetailPage({ type, itemKey }: { type: string; itemKey: string })
     <article aria-labelledby="item-title">
       <p className="kind">{t === 'estate' ? (item as EstateItem).kind : ITEM_TYPES[t].label}</p>
       <h1 id="item-title">{item.name}</h1>
+      <div className="item-actions">
+        <button type="button" className="small" onClick={() => saveFile(fileName(`${ITEM_TYPES[t].label} ${item.name}`, 'json'), JSON.stringify(itemToJson(t, item, state.model), null, 2), MIME.json)}>
+          Download as JSON
+        </button>
+      </div>
       {/* Keyed by item, so tables, filters and scroll position start fresh on every item. */}
       <Body key={`${t}|${itemKey}`} type={t} item={item} />
       <RawRecord item={item} />
