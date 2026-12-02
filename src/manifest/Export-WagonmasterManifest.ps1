@@ -663,7 +663,14 @@ function Get-HCSArmCollection {
         if ($null -eq $page) { break }
         $valueProperty = $page.PSObject.Properties['value']
         if ($valueProperty) {
-            foreach ($entry in @($valueProperty.Value)) {
+            # Some preview APIs (project level machine assessments) wrap the list twice:
+            # {"value":{"value":[...],"nextLink":...}}. Unwrap the inner list and its nextLink.
+            $list = $valueProperty.Value
+            if ($list -is [System.Management.Automation.PSCustomObject] -and $list.PSObject.Properties['value']) {
+                $page = $list
+                $list = $list.value
+            }
+            foreach ($entry in @($list)) {
                 if ($null -ne $entry) { $items.Add($entry) }
             }
             $nextProperty = $page.PSObject.Properties['nextLink']
