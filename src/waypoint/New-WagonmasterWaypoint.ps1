@@ -33,6 +33,12 @@
 .PARAMETER Title
     Title shown at the top of the report. Default: "Wagonmaster Waypoint: <project>".
 
+.PARAMETER TemplatePath
+    HTML file to embed the export into. Default: the 0.x report template. To build a
+    Waypoint 1.0 report with the export inside it, give the built app,
+    src/waypoint/app/dist/index.html (run npm run build in src/waypoint/app first). Waypoint 1.0
+    can also open an export folder or zip directly, which suits large exports better.
+
 .PARAMETER ExcludeDataset
     Dataset names to leave out of the report, for example Discovery_SoftwareInventory on
     very large estates. Wildcards are allowed.
@@ -53,17 +59,22 @@
 .EXAMPLE
     .\New-WagonmasterWaypoint.ps1 -ExportPath ..\..\samples\manifest-export -OutputPath .\demo.html
 
+.EXAMPLE
+    .\New-WagonmasterWaypoint.ps1 -ExportPath ..\..\samples\manifest-export -TemplatePath .\app\dist\index.html -OutputPath .\demo-1.0.html
+    Embeds the sample export in a Waypoint 1.0 build.
+
 .NOTES
     Author: Kristopher Turner
     Contact: kris@hybridsolutions.cloud
-    Version: 0.2.0
+    Version: 0.3.0
 
-    ScriptVersion    = "0.2.0"
+    ScriptVersion    = "0.3.0"
     TaskReference    = "wagonmaster/waypoint"
     DocumentationRef = "docs/waypoint/index.md"
-    LastUpdated      = "2026-11-12"
+    LastUpdated      = "2026-12-01"
     UpdatedBy        = "Kristopher Turner"
     ChangeLog        = @(
+        "0.3.0 - 2026-12-01 - -TemplatePath embeds an export in a Waypoint 1.0 build; size warning names the largest datasets"
         "0.2.0 - 2026-11-12 - Azure Local: readiness rules, cluster sizing estimate and replication tracking in the report"
         "0.1.0 - 2026-11-12 - Initial implementation, built against sample data"
     )
@@ -73,6 +84,7 @@ param(
     [string]$ExportPath = '',
     [string]$OutputPath = '',
     [string]$Title = '',
+    [string]$TemplatePath = '',
     [string[]]$ExcludeDataset = @(),
     [switch]$Open,
     [switch]$NonInteractive
@@ -83,8 +95,8 @@ $ErrorActionPreference = 'Stop'
 
 # === Settings ===
 
-$WaypointVersion = '0.2.0'
-$TemplatePath    = Join-Path $PSScriptRoot 'template/waypoint.html'
+$WaypointVersion = '0.3.0'
+$DefaultTemplate = Join-Path $PSScriptRoot 'template/waypoint.html'
 $Placeholder     = '__WAGONMASTER_DATA__'
 $WarnSizeMb      = 50
 
@@ -148,7 +160,8 @@ if ([string]::IsNullOrWhiteSpace($outputValue)) { $outputValue = Join-Path $expo
 $outputFile = [System.IO.Path]::GetFullPath($outputValue, (Get-Location).Path)
 $outputFolder = Split-Path -Path $outputFile -Parent
 
-if (-not (Test-Path -Path $TemplatePath)) { throw "Report template not found: $TemplatePath" }
+if ([string]::IsNullOrWhiteSpace($TemplatePath)) { $TemplatePath = $DefaultTemplate }
+if (-not (Test-Path -Path $TemplatePath -PathType Leaf)) { throw "Report template not found: $TemplatePath" }
 
 # Manifest and summary (both optional: an export without them still produces a report)
 $manifestJson = '{}'

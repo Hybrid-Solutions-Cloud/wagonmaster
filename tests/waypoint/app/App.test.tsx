@@ -1,6 +1,9 @@
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { App } from '../../../src/waypoint/app/src/App';
+import { App as Bare } from '../../../src/waypoint/app/src/App';
+import { ExportProvider } from '../../../src/waypoint/app/src/data/ExportContext';
+
+function App() { return <ExportProvider><Bare /></ExportProvider>; }
 import { SECTIONS } from '../../../src/waypoint/app/src/sections';
 import { parseHash, toHash } from '../../../src/waypoint/app/src/router';
 
@@ -22,7 +25,7 @@ beforeEach(() => {
 test('start page explains the report and lists every section', () => {
   render(<App />);
   expect(screen.getByRole('heading', { level: 1, name: 'Inventory report' })).toBeTruthy();
-  expect(screen.getByRole('status').textContent).toMatch(/No export loaded/);
+  expect(screen.getByRole('heading', { level: 2, name: 'Open an export' })).toBeTruthy();
   const nav = screen.getByRole('navigation', { name: 'Report sections' });
   const links = within(nav).getAllByRole('link').map((a) => a.textContent);
   expect(links).toEqual(SECTIONS.map((s) => s.title));
