@@ -119,7 +119,7 @@ test('Software: products counted across servers; an export without software expl
   expect(Number(tile('Products'))).toBeGreaterThan(0);
   const products = screen.getByRole('table', { name: 'Products' });
   const first = within(products).getAllByRole('link')[0];
-  expect(first.getAttribute('href')).toMatch(/^#\/software\?inst\.q=/);
+  expect(first.getAttribute('href')).toMatch(/^#\/software\?inst\.f\.product=/);
   go(first.getAttribute('href')!);
   const installs = [...document.querySelectorAll('.dt-count')][1].textContent!;
   expect(installs).toMatch(/^\d+ of [\d,]+ rows$/);
@@ -172,4 +172,29 @@ test('a dataset that could not be read is flagged on every section, not only the
   const alert = await screen.findByRole('alert');
   expect(alert.textContent).toMatch(/may be incomplete.*Discovery_HyperV_Machines/);
   expect(tile('Servers')).toBe('1');
+});
+
+test('a product opens exactly its own installs, and shares on unknown servers can still be found', async () => {
+  const embedded = JSON.stringify({ meta: {}, manifest: { Project: 'sw' }, summary: [], datasets: {
+    Discovery_VMware_Machines: [{ id: '/a', properties: { displayName: 'A' } }, { id: '/b', properties: { displayName: 'B' } }],
+    Discovery_SoftwareInventory: [
+      { _Machine: 'A', _MachineId: '/a', properties: { appsAndRoles: { applications: [
+        { name: 'Microsoft SQL Server', provider: 'Microsoft', version: '15' },
+        { name: 'Microsoft SQL Server Management Studio', provider: 'Microsoft', version: '19' }] } } },
+      { _Machine: 'B', _MachineId: '/b', properties: { appsAndRoles: { applications: [{ name: 'Microsoft SQL Server', provider: 'Microsoft', version: '16' }] } } },
+    ],
+    ResourceGraph_microsoft_applicationmigration_storagesites_fileshares: [
+      { id: '/f/1', properties: { fileShareName: 'data', serverName: 'ghost.corp.example', protocolType: 'SMB' } },
+    ],
+  } });
+  render(<Providers embedded={embedded}><App /></Providers>);
+  go('#/software');
+  const products = await screen.findByRole('table', { name: 'Products' });
+  go(within(products).getByRole('link', { name: 'Microsoft SQL Server' }).getAttribute('href')!);
+  const installs = screen.getByRole('table', { name: 'Installs' });
+  expect(within(installs).getAllByRole('row').slice(1).map((r) => within(r).getAllByRole('cell')[0].textContent)).toEqual(['Microsoft SQL Server', 'Microsoft SQL Server']);
+  go('#/file-shares');
+  const bar = within(chart('Servers with the most shares')).getByRole('link', { name: 'ghost.corp.example' });
+  go(bar.getAttribute('href')!);
+  expect(document.querySelector('.dt-count')!.textContent).toBe('1 row');
 });

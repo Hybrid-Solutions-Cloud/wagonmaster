@@ -109,7 +109,11 @@ export const webServerColumns: Column<WebServer>[] = [
 
 export const fileShareColumns: Column<FileShare>[] = [
   nameColumn<FileShare>('file-share', 'Share'),
-  linkTo<FileShare>('server', 'Server', 'server', (r) => r.server),
+  {
+    // The share's own server name when its server is not in the export, so search still finds it.
+    id: 'server', label: 'Server', value: (r) => r.server?.name ?? r.serverName,
+    render: (r) => (r.server ? <a href={itemHref('server', r.server)}>{r.server.name}</a> : r.serverName),
+  },
   { id: 'protocol', label: 'Protocol', value: (r) => r.protocol, facet: true },
   { id: 'size', label: 'Size GB', value: (r) => r.sizeGb, numeric: true, format: gb },
   { id: 'volume', label: 'Volume', value: (r) => r.volume, hidden: true },
@@ -125,8 +129,14 @@ export const applicationColumns: Column<Application>[] = [
   { id: 'members', label: 'All members', value: (r) => r.members.length + r.sqlInstances.length + r.webApps.length + r.databases.length + r.fileShares.length + r.otherMembers.length, numeric: true },
 ];
 
+/** One product: the same name, publisher and kind. Used to group installs and to filter them exactly. */
+export function productLabel(s: { name: string; publisher: string; kind: string }): string {
+  return [s.name, s.publisher || 'no publisher', s.kind].join(' · ');
+}
+
 export const softwareColumns: Column<SoftwareInstall>[] = [
   { id: 'name', label: 'Name', value: (r) => r.name },
+  { id: 'product', label: 'Product', value: productLabel, facet: true, hidden: true },
   { id: 'publisher', label: 'Publisher', value: (r) => r.publisher, facet: true },
   { id: 'version', label: 'Version', value: (r) => r.version },
   { id: 'kind', label: 'Kind', value: (r) => r.kind, facet: true },
