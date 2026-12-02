@@ -28,6 +28,8 @@ export interface ExportSource {
   datasets: DatasetEntry[];
   /** Reads and parses one dataset. Always resolves to an array of records. */
   load(name: string): Promise<unknown[]>;
+  /** Rows of _CallLog.csv, one per API call, when the export has it. Read on demand. */
+  callLog?: () => Promise<SummaryRow[]>;
 }
 
 /** A file inside a folder or zip, read only when needed. */

@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { App } from '../../../src/waypoint/app/src/App';
 import { Providers, folderFiles, openFolder, sample } from './helpers';
 
@@ -83,10 +83,44 @@ test('Compute and storage: totals match the servers, distributions add up, group
   expect(firstHost.getAttribute('href')).toMatch(/^#\/servers\?servers\.f\.host=/);
 });
 
-test('sections that are not built yet still say which issue builds them', async () => {
+test('Export health on the sample: statuses, field coverage, and no call log', async () => {
   await openSample();
   go('#/export-health');
-  expect(screen.getByRole('status').textContent).toMatch(/issue #77/);
+  const datasets = screen.getByRole('table', { name: 'Datasets' });
+  const count = datasets.closest('.datatable')!.querySelector('.dt-count')!.textContent!;
+  expect(count).toBe(`${tile('Datasets')} rows`);
+  expect(tile('Problems')).toBe('0');
+  expect(screen.getByText('Every dataset exported without an error.')).toBeTruthy();
+  fireEvent.change(screen.getByRole('searchbox', { name: 'Filter Field coverage' }), { target: { value: 'server.name' } });
+  const coverage = screen.getByRole('table', { name: 'Field coverage' });
+  const row = within(coverage).getByText('server.name').closest('tr')!;
+  expect(within(row).getByText('Full')).toBeTruthy();
+  expect(screen.getByText('This export has no _CallLog.csv.')).toBeTruthy();
+});
+
+test('Export health lists problems with the missing permission, and every API call', async () => {
+  const file = (path: string, text: string) => {
+    const f = new File([text], path.split('/').pop()!);
+    Object.defineProperty(f, 'webkitRelativePath', { value: path });
+    return f;
+  };
+  render(<Providers><App /></Providers>);
+  go('#/');
+  openFolder([
+    file('run/_Manifest.json', JSON.stringify({ Project: 'health', ScriptVersion: '1.3.0', Areas: ['Discovery'], SkippedAreas: ['Software'] })),
+    file('run/_Summary.csv', 'Dataset,Records,Status,Calls,Skipped,MissingPermissions,Errors\nDiscovery_VMware_Machines,1,OK,1,0,,\nDiscovery_Sql_Servers,0,AccessDenied,1,0,Microsoft.OffAzure/MasterSites/SqlSites/read,\n'),
+    file('run/_CallLog.csv', 'Dataset,Source,Records,Status,Pages,Seconds,Action,Message\nDiscovery_VMware_Machines,/s/m,1,OK,1,0.5,,\nDiscovery_Sql_Servers,/s/q,0,AccessDenied,0,0.2,Microsoft.OffAzure/MasterSites/SqlSites/read,denied\n'),
+    file('run/json/Discovery_VMware_Machines.json', JSON.stringify([{ id: '/a', properties: { displayName: 'A' } }])),
+  ]);
+  await screen.findByRole('table', { name: 'What was discovered' });
+  go('#/export-health');
+  expect(tile('Problems')).toBe('1');
+  const problems = screen.getByRole('heading', { name: 'Datasets that did not export cleanly' }).parentElement!;
+  expect(problems.textContent).toMatch(/Discovery_Sql_Servers: AccessDenied \(needs Microsoft\.OffAzure\/MasterSites\/SqlSites\/read\)/);
+  expect(within(screen.getByRole('region', { name: 'Export' })).getByText('Software')).toBeTruthy();
+  const calls = await screen.findByRole('table', { name: 'API calls' });
+  expect(within(calls).getAllByRole('row')).toHaveLength(3);
+  expect(tile('API calls')).toBe('2');
 });
 
 test('Databases: SQL instances, databases and version bars that filter the instance table', async () => {

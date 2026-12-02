@@ -18,11 +18,13 @@ import { WebApps } from './components/sections/WebApps';
 import { Software } from './components/sections/Software';
 import { FileShares } from './components/sections/FileShares';
 import { Applications } from './components/sections/Applications';
+import { ExportHealth } from './components/sections/ExportHealth';
 
 // Sections that are built. The rest show which issue builds them.
 const VIEWS: Record<string, (p: { section: Section }) => ReactElement> = {
   summary: Summary, estate: Estate, servers: Servers, 'operating-systems': OperatingSystems, 'compute-storage': ComputeStorage,
   databases: Databases, 'web-apps': WebApps, software: Software, 'file-shares': FileShares, applications: Applications,
+  'export-health': ExportHealth,
 };
 
 const ISSUES = 'https://github.com/Hybrid-Solutions-Cloud/wagonmaster/issues/';
