@@ -1,0 +1,259 @@
+[
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/tomcatWebServers/iic-api-169-tomcat",
+  "name": "iic-api-169-tomcat",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/TomcatWebServers",
+  "properties": {
+   "displayName": null,
+   "serverFqdn": "iic-api-169.iic.example",
+   "serverType": "Tomcat",
+   "version": "10.1.18",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-api-169-ec7487"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/tomcatWebApplications/iic-api-169-reports-1",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/tomcatWebApplications/iic-api-169-portal-2"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/tomcatWebServers/iic-api-183-tomcat",
+  "name": "iic-api-183-tomcat",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/TomcatWebServers",
+  "properties": {
+   "displayName": null,
+   "serverFqdn": "iic-api-183.iic.example",
+   "serverType": "Tomcat",
+   "version": "9.0.82",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-api-183-3f7cc1"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/tomcatWebApplications/iic-api-183-catalog-1",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/tomcatWebApplications/iic-api-183-intranet-2",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/tomcatWebApplications/iic-api-183-portal-3"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/tomcatWebServers/iic-api-205-tomcat",
+  "name": "iic-api-205-tomcat",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/TomcatWebServers",
+  "properties": {
+   "displayName": null,
+   "serverFqdn": "iic-api-205.iic.example",
+   "serverType": "Tomcat",
+   "version": "9.0.82",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-api-205-a6a264"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/tomcatWebApplications/iic-api-205-partner-api-1",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/tomcatWebApplications/iic-api-205-catalog-2"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/tomcatWebServers/iic-api-206-tomcat",
+  "name": "iic-api-206-tomcat",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/TomcatWebServers",
+  "properties": {
+   "displayName": null,
+   "serverFqdn": "iic-api-206.iic.example",
+   "serverType": "Tomcat",
+   "version": "10.1.18",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-api-206-dbe508"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/tomcatWebApplications/iic-api-206-intranet-1",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/tomcatWebApplications/iic-api-206-reports-2",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/tomcatWebApplications/iic-api-206-portal-3"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/tomcatWebServers/iic-api-053-tomcat",
+  "name": "iic-api-053-tomcat",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/TomcatWebServers",
+  "properties": {
+   "displayName": null,
+   "serverFqdn": "iic-api-053.iic.example",
+   "serverType": "Tomcat",
+   "version": "9.0.82",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-api-053-22a4c8"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/tomcatWebApplications/iic-api-053-checkout-1",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/tomcatWebApplications/iic-api-053-partner-api-2",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/tomcatWebApplications/iic-api-053-partner-api-3"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/tomcatWebServers/iic-api-082-tomcat",
+  "name": "iic-api-082-tomcat",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/TomcatWebServers",
+  "properties": {
+   "displayName": null,
+   "serverFqdn": "iic-api-082.iic.example",
+   "serverType": "Tomcat",
+   "version": "9.0.82",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-api-082-c21d2c"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/tomcatWebApplications/iic-api-082-portal-1",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/tomcatWebApplications/iic-api-082-reports-2",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/tomcatWebApplications/iic-api-082-intranet-3"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/tomcatWebServers/iic-api-089-tomcat",
+  "name": "iic-api-089-tomcat",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/TomcatWebServers",
+  "properties": {
+   "displayName": null,
+   "serverFqdn": "iic-api-089.iic.example",
+   "serverType": "Tomcat",
+   "version": "10.1.18",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-api-089-009b0c"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/tomcatWebApplications/iic-api-089-intranet-1"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/tomcatWebServers/iic-api-136-tomcat",
+  "name": "iic-api-136-tomcat",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/TomcatWebServers",
+  "properties": {
+   "displayName": null,
+   "serverFqdn": "iic-api-136.iic.example",
+   "serverType": "Tomcat",
+   "version": "10.1.18",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-api-136-b513d9"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/tomcatWebApplications/iic-api-136-auth-1"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/tomcatWebServers/iic-api-143-tomcat",
+  "name": "iic-api-143-tomcat",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/TomcatWebServers",
+  "properties": {
+   "displayName": null,
+   "serverFqdn": "iic-api-143.iic.example",
+   "serverType": "Tomcat",
+   "version": "10.1.18",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-api-143-7b7b77"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/tomcatWebApplications/iic-api-143-reports-1",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/tomcatWebApplications/iic-api-143-intranet-2",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/tomcatWebApplications/iic-api-143-reports-3"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/tomcatWebServers/iic-api-157-tomcat",
+  "name": "iic-api-157-tomcat",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/TomcatWebServers",
+  "properties": {
+   "displayName": null,
+   "serverFqdn": "iic-api-157.iic.example",
+   "serverType": "Tomcat",
+   "version": "9.0.82",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-api-157-8dde7a"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/tomcatWebApplications/iic-api-157-partner-api-1",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/tomcatWebApplications/iic-api-157-catalog-2"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/tomcatWebServers/iic-web-095-tomcat",
+  "name": "iic-web-095-tomcat",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/TomcatWebServers",
+  "properties": {
+   "displayName": null,
+   "serverFqdn": "iic-web-095.iic.example",
+   "serverType": "Tomcat",
+   "version": "10.1.18",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-web-095-0b40db"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/tomcatWebApplications/iic-web-095-portal-1",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/tomcatWebApplications/iic-web-095-checkout-2",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/tomcatWebApplications/iic-web-095-reports-3"
+   ]
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_WebAppSite": "iic-webapp-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/tomcatWebServers/iic-web-097-tomcat",
+  "name": "iic-web-097-tomcat",
+  "type": "Microsoft.OffAzure/MasterSites/WebAppSites/TomcatWebServers",
+  "properties": {
+   "displayName": null,
+   "serverFqdn": "iic-web-097.iic.example",
+   "serverType": "Tomcat",
+   "version": "10.1.18",
+   "machineIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-web-097-8f581a"
+   ],
+   "webApplications": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/tomcatWebApplications/iic-web-097-auth-1",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/tomcatWebApplications/iic-web-097-reports-2",
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/WebAppSites/iic-webapp-site/tomcatWebApplications/iic-web-097-checkout-3"
+   ]
+  }
+ }
+]

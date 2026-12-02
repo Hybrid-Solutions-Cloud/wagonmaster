@@ -72,7 +72,7 @@ test('data explorer lists every dataset with all fields', async () => {
   const { win, doc } = await load(buildReport(sample, template));
   win.WagonmasterWaypoint.show('explorer');
   const options = [...doc.querySelectorAll('main select[aria-label=Dataset] option')].map((o) => o.value);
-  assert.equal(options.length, 32);
+  assert.equal(options.length, 40);
   assert.ok(options.includes('Discovery_VMware_Machines'));
   const headers = [...doc.querySelectorAll('main th')].map((th) => th.textContent);
   assert.ok(headers.length > 5);

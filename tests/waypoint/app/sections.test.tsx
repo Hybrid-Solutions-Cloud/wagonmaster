@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { App } from '../../../src/waypoint/app/src/App';
-import { Providers, folderFiles, openFolder, sample } from './helpers';
+import { Providers, folderFiles, openFolder, sample, sampleAzl } from './helpers';
 
 function go(hash: string) {
   act(() => {
@@ -137,7 +137,10 @@ test('Databases: SQL instances, databases and version bars that filter the insta
   const status = [...document.querySelectorAll('.dt-count')][0].textContent;
   expect(status).toBe(n === total ? `${total} rows` : `${n} of ${total} rows`);
   expect(screen.getByRole('table', { name: 'SQL databases' })).toBeTruthy();
-  expect(screen.getByText(/None in this export/)).toBeTruthy();
+  const other = screen.getByRole('table', { name: 'Other database instances' });
+  const engines = new Set(within(other).getAllByRole('row').slice(1).map((r) => within(r).getAllByRole('cell')[1].textContent));
+  expect(engines).toEqual(new Set(['Oracle', 'MongoDB']));
+  expect(screen.getByRole('table', { name: 'Availability groups' })).toBeTruthy();
 });
 
 test('Web apps: by type and framework, with every web app listed', async () => {
@@ -189,8 +192,27 @@ test('File shares and applications from Resource Graph', async () => {
   expect(within(table).getByRole('link', { name: 'Payroll' })).toBeTruthy();
 });
 
-test('empty sections explain what is missing', async () => {
+test('the Azure sample has file shares, applications and web servers, all linked', async () => {
   await openSample();
+  go('#/file-shares');
+  expect(Number(tile('File shares'))).toBeGreaterThan(0);
+  go('#/applications');
+  expect(tile('Applications')).toBe('6');
+  go('#/web-apps');
+  expect(Number(tile('Web servers'))).toBeGreaterThan(0);
+  go('#/');
+  const links = screen.getByRole('table', { name: 'How items link together' });
+  for (const row of within(links).getAllByRole('row').slice(1)) {
+    const [linked, total] = within(row).getAllByRole('cell').map((c) => c.textContent);
+    expect(linked, row.textContent!).toBe(total);
+  }
+});
+
+test('empty sections explain what is missing', async () => {
+  render(<Providers><App /></Providers>);
+  go('#/');
+  openFolder(folderFiles(sampleAzl, 'manifest-export-azure-local'));
+  await screen.findByRole('table', { name: 'What was discovered' });
   go('#/file-shares');
   expect(screen.getByText(/This export has no file shares/)).toBeTruthy();
   go('#/applications');

@@ -1,0 +1,990 @@
+[
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/96B565B7D4A7BF57F0D5A8E59F1617039C618F1B",
+  "name": "96B565B7D4A7BF57F0D5A8E59F1617039C618F1B",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "96B565B7D4A7BF57F0D5A8E59F1617039C618F1B",
+   "fileShareName": "users",
+   "serverName": "iic-file-001.iic.example",
+   "protocolType": "NFS",
+   "fileShareEstimatedSizeInGb": 522.2,
+   "fileShareEstimatedVolSizeInGb": 2843.32,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-001-976c73"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/E68303B15D6B53AAA9FF2879EED6FDA18A39DB75",
+  "name": "E68303B15D6B53AAA9FF2879EED6FDA18A39DB75",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "E68303B15D6B53AAA9FF2879EED6FDA18A39DB75",
+   "fileShareName": "scans",
+   "serverName": "iic-file-001.iic.example",
+   "protocolType": "NFS",
+   "fileShareEstimatedSizeInGb": 57.63,
+   "fileShareEstimatedVolSizeInGb": 2086.97,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-001-976c73"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/9BAECD1E732EB4F19B28141581B08B4D1E138E33",
+  "name": "9BAECD1E732EB4F19B28141581B08B4D1E138E33",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "9BAECD1E732EB4F19B28141581B08B4D1E138E33",
+   "fileShareName": "hr",
+   "serverName": "iic-file-001.iic.example",
+   "protocolType": "SMB",
+   "fileShareEstimatedSizeInGb": 260.06,
+   "fileShareEstimatedVolSizeInGb": 3265.46,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-001-976c73"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/13196B5F154C5A902EC9F09DADF929DEBDF65135",
+  "name": "13196B5F154C5A902EC9F09DADF929DEBDF65135",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "13196B5F154C5A902EC9F09DADF929DEBDF65135",
+   "fileShareName": "archive",
+   "serverName": "iic-file-001.iic.example",
+   "protocolType": "SMB",
+   "fileShareEstimatedSizeInGb": 719.86,
+   "fileShareEstimatedVolSizeInGb": 2514.41,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-001-976c73"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/8EF395A6177270FCFFE7DAF02F770211DDEA74D7",
+  "name": "8EF395A6177270FCFFE7DAF02F770211DDEA74D7",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "8EF395A6177270FCFFE7DAF02F770211DDEA74D7",
+   "fileShareName": "logs",
+   "serverName": "iic-file-001.iic.example",
+   "protocolType": "SMB",
+   "fileShareEstimatedSizeInGb": 455.32,
+   "fileShareEstimatedVolSizeInGb": 2458.5,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-001-976c73"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/62081DE58A961CCBF35CD029ACBCC26D266E4698",
+  "name": "62081DE58A961CCBF35CD029ACBCC26D266E4698",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "62081DE58A961CCBF35CD029ACBCC26D266E4698",
+   "fileShareName": "archive",
+   "serverName": "iic-file-014.iic.example",
+   "protocolType": "SMB",
+   "fileShareEstimatedSizeInGb": 146.92,
+   "fileShareEstimatedVolSizeInGb": 2155.34,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-014-7e2f6f"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/9C3353BE89198357AD4BD1E95C6C78DEFE758FB3",
+  "name": "9C3353BE89198357AD4BD1E95C6C78DEFE758FB3",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "9C3353BE89198357AD4BD1E95C6C78DEFE758FB3",
+   "fileShareName": "users",
+   "serverName": "iic-file-014.iic.example",
+   "protocolType": "SMB",
+   "fileShareEstimatedSizeInGb": 283.69,
+   "fileShareEstimatedVolSizeInGb": 1983.46,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-014-7e2f6f"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/F2F0357B1640F4DB93B13A251D03EE4300B18AAD",
+  "name": "F2F0357B1640F4DB93B13A251D03EE4300B18AAD",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "F2F0357B1640F4DB93B13A251D03EE4300B18AAD",
+   "fileShareName": "software",
+   "serverName": "iic-file-014.iic.example",
+   "protocolType": "SMB",
+   "fileShareEstimatedSizeInGb": 797.8,
+   "fileShareEstimatedVolSizeInGb": 3264.4,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-014-7e2f6f"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/DE152EDF852DFFCA1C562CDBEA459D164035E0AC",
+  "name": "DE152EDF852DFFCA1C562CDBEA459D164035E0AC",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "DE152EDF852DFFCA1C562CDBEA459D164035E0AC",
+   "fileShareName": "hr",
+   "serverName": "iic-file-017.iic.example",
+   "protocolType": "NFS",
+   "fileShareEstimatedSizeInGb": 423.31,
+   "fileShareEstimatedVolSizeInGb": 3781.42,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-017-98c6f8"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/C32792DD7CF8E0EF5C659A4CDAC33025F702A5A2",
+  "name": "C32792DD7CF8E0EF5C659A4CDAC33025F702A5A2",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "C32792DD7CF8E0EF5C659A4CDAC33025F702A5A2",
+   "fileShareName": "software",
+   "serverName": "iic-file-017.iic.example",
+   "protocolType": "SMB",
+   "fileShareEstimatedSizeInGb": 576.55,
+   "fileShareEstimatedVolSizeInGb": 1373.12,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-017-98c6f8"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/4F68E049E339DFC1F3B72C62FEFE039B94B578A5",
+  "name": "4F68E049E339DFC1F3B72C62FEFE039B94B578A5",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "4F68E049E339DFC1F3B72C62FEFE039B94B578A5",
+   "fileShareName": "projects",
+   "serverName": "iic-file-017.iic.example",
+   "protocolType": "SMB",
+   "fileShareEstimatedSizeInGb": 408.63,
+   "fileShareEstimatedVolSizeInGb": 2645.99,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-017-98c6f8"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/10B28C9933926EA792DDB58F9E52823FD17C2660",
+  "name": "10B28C9933926EA792DDB58F9E52823FD17C2660",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "10B28C9933926EA792DDB58F9E52823FD17C2660",
+   "fileShareName": "software",
+   "serverName": "iic-file-023.iic.example",
+   "protocolType": "SMB",
+   "fileShareEstimatedSizeInGb": 782.07,
+   "fileShareEstimatedVolSizeInGb": 1957.72,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-023-195638"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/AC7313E4289A8357594553FAF20E09FAE0C5990F",
+  "name": "AC7313E4289A8357594553FAF20E09FAE0C5990F",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "AC7313E4289A8357594553FAF20E09FAE0C5990F",
+   "fileShareName": "scans",
+   "serverName": "iic-file-023.iic.example",
+   "protocolType": "SMB",
+   "fileShareEstimatedSizeInGb": 683.74,
+   "fileShareEstimatedVolSizeInGb": 3472.4,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-023-195638"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/21D9A68B6B08FE348282EFADDE9F677E3F687A9A",
+  "name": "21D9A68B6B08FE348282EFADDE9F677E3F687A9A",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "21D9A68B6B08FE348282EFADDE9F677E3F687A9A",
+   "fileShareName": "logs",
+   "serverName": "iic-file-023.iic.example",
+   "protocolType": "NFS",
+   "fileShareEstimatedSizeInGb": 352.06,
+   "fileShareEstimatedVolSizeInGb": 3381.54,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-023-195638"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/E85AD806B0C8229AFBD4F8B496C88B2172478A7C",
+  "name": "E85AD806B0C8229AFBD4F8B496C88B2172478A7C",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "E85AD806B0C8229AFBD4F8B496C88B2172478A7C",
+   "fileShareName": "hr",
+   "serverName": "iic-file-023.iic.example",
+   "protocolType": "SMB",
+   "fileShareEstimatedSizeInGb": 629.99,
+   "fileShareEstimatedVolSizeInGb": 3787.3,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-023-195638"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/4699E99E50BC32A8AB55FACFD0E68B6F58F055A8",
+  "name": "4699E99E50BC32A8AB55FACFD0E68B6F58F055A8",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "4699E99E50BC32A8AB55FACFD0E68B6F58F055A8",
+   "fileShareName": "scans",
+   "serverName": "iic-file-047.iic.example",
+   "protocolType": "SMB",
+   "fileShareEstimatedSizeInGb": 354.08,
+   "fileShareEstimatedVolSizeInGb": 1098.6,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-047-10ac6a"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/10C4B8F1BD128383615C13A311C76A77BBA3E61A",
+  "name": "10C4B8F1BD128383615C13A311C76A77BBA3E61A",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "10C4B8F1BD128383615C13A311C76A77BBA3E61A",
+   "fileShareName": "users",
+   "serverName": "iic-file-047.iic.example",
+   "protocolType": "SMB",
+   "fileShareEstimatedSizeInGb": 760.54,
+   "fileShareEstimatedVolSizeInGb": 3287.38,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-047-10ac6a"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/958C9F840EE87E73A493CF7DD3B6EF6DDB95D501",
+  "name": "958C9F840EE87E73A493CF7DD3B6EF6DDB95D501",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "958C9F840EE87E73A493CF7DD3B6EF6DDB95D501",
+   "fileShareName": "software",
+   "serverName": "iic-file-047.iic.example",
+   "protocolType": "NFS",
+   "fileShareEstimatedSizeInGb": 78.69,
+   "fileShareEstimatedVolSizeInGb": 1281.78,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-047-10ac6a"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/BCBFDC59AE0E4A802EBBB375AAEF6A4228DE4240",
+  "name": "BCBFDC59AE0E4A802EBBB375AAEF6A4228DE4240",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "BCBFDC59AE0E4A802EBBB375AAEF6A4228DE4240",
+   "fileShareName": "archive",
+   "serverName": "iic-file-047.iic.example",
+   "protocolType": "SMB",
+   "fileShareEstimatedSizeInGb": 120.55,
+   "fileShareEstimatedVolSizeInGb": 3504.97,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-047-10ac6a"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/5FD4A413AF7FDFA4198668420A08075182472BF0",
+  "name": "5FD4A413AF7FDFA4198668420A08075182472BF0",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "5FD4A413AF7FDFA4198668420A08075182472BF0",
+   "fileShareName": "logs",
+   "serverName": "iic-file-047.iic.example",
+   "protocolType": "SMB",
+   "fileShareEstimatedSizeInGb": 158.13,
+   "fileShareEstimatedVolSizeInGb": 2540.68,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-047-10ac6a"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/A2D9F4D39B552A9A1D488CC39368E774CF427041",
+  "name": "A2D9F4D39B552A9A1D488CC39368E774CF427041",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "A2D9F4D39B552A9A1D488CC39368E774CF427041",
+   "fileShareName": "software",
+   "serverName": "iic-file-060.iic.example",
+   "protocolType": "SMB",
+   "fileShareEstimatedSizeInGb": 454.12,
+   "fileShareEstimatedVolSizeInGb": 1842.52,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-060-fb003d"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/E72B101DFF6963DEFDE0A51A6638D8B10907F4B7",
+  "name": "E72B101DFF6963DEFDE0A51A6638D8B10907F4B7",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "E72B101DFF6963DEFDE0A51A6638D8B10907F4B7",
+   "fileShareName": "hr",
+   "serverName": "iic-file-060.iic.example",
+   "protocolType": "SMB",
+   "fileShareEstimatedSizeInGb": 37.17,
+   "fileShareEstimatedVolSizeInGb": 2509.2,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-060-fb003d"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/39D5B76843E2A9B3A17EE5F941E6DD1AD6D0964D",
+  "name": "39D5B76843E2A9B3A17EE5F941E6DD1AD6D0964D",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "39D5B76843E2A9B3A17EE5F941E6DD1AD6D0964D",
+   "fileShareName": "archive",
+   "serverName": "iic-file-060.iic.example",
+   "protocolType": "SMB",
+   "fileShareEstimatedSizeInGb": 207.07,
+   "fileShareEstimatedVolSizeInGb": 2423.56,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-060-fb003d"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/803E0ACCA67FBCA9AC59E03A73A385EA63502FC2",
+  "name": "803E0ACCA67FBCA9AC59E03A73A385EA63502FC2",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "803E0ACCA67FBCA9AC59E03A73A385EA63502FC2",
+   "fileShareName": "scans",
+   "serverName": "iic-file-060.iic.example",
+   "protocolType": "SMB",
+   "fileShareEstimatedSizeInGb": 378.72,
+   "fileShareEstimatedVolSizeInGb": 1009.66,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-060-fb003d"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/711F3F41684195C5687D4388A234E0910AABA27C",
+  "name": "711F3F41684195C5687D4388A234E0910AABA27C",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "711F3F41684195C5687D4388A234E0910AABA27C",
+   "fileShareName": "finance",
+   "serverName": "iic-file-060.iic.example",
+   "protocolType": "SMB",
+   "fileShareEstimatedSizeInGb": 313.89,
+   "fileShareEstimatedVolSizeInGb": 3235.29,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-060-fb003d"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/44E7C32E7549CC1639555153E0985B81035C5C68",
+  "name": "44E7C32E7549CC1639555153E0985B81035C5C68",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "44E7C32E7549CC1639555153E0985B81035C5C68",
+   "fileShareName": "scans",
+   "serverName": "iic-file-083.iic.example",
+   "protocolType": "SMB",
+   "fileShareEstimatedSizeInGb": 246.57,
+   "fileShareEstimatedVolSizeInGb": 1983.19,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-083-547173"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/4F6B805C548357034D1D7925B4D99C084BDCF8F1",
+  "name": "4F6B805C548357034D1D7925B4D99C084BDCF8F1",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "4F6B805C548357034D1D7925B4D99C084BDCF8F1",
+   "fileShareName": "archive",
+   "serverName": "iic-file-083.iic.example",
+   "protocolType": "SMB",
+   "fileShareEstimatedSizeInGb": 156.0,
+   "fileShareEstimatedVolSizeInGb": 3433.39,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-083-547173"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/15478543DBE7486D5B252EA6E6AAAAF6C27F5B91",
+  "name": "15478543DBE7486D5B252EA6E6AAAAF6C27F5B91",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "15478543DBE7486D5B252EA6E6AAAAF6C27F5B91",
+   "fileShareName": "users",
+   "serverName": "iic-file-083.iic.example",
+   "protocolType": "SMB",
+   "fileShareEstimatedSizeInGb": 233.78,
+   "fileShareEstimatedVolSizeInGb": 3137.57,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-083-547173"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/ACCDBDF640DE45DDDDA96E745708294F12BC1D5F",
+  "name": "ACCDBDF640DE45DDDDA96E745708294F12BC1D5F",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "ACCDBDF640DE45DDDDA96E745708294F12BC1D5F",
+   "fileShareName": "archive",
+   "serverName": "iic-file-104.iic.example",
+   "protocolType": "SMB",
+   "fileShareEstimatedSizeInGb": 560.02,
+   "fileShareEstimatedVolSizeInGb": 1122.11,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-104-9a3834"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/289C016499B54B3434D7AD90464F820CDD35A1E2",
+  "name": "289C016499B54B3434D7AD90464F820CDD35A1E2",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "289C016499B54B3434D7AD90464F820CDD35A1E2",
+   "fileShareName": "finance",
+   "serverName": "iic-file-104.iic.example",
+   "protocolType": "SMB",
+   "fileShareEstimatedSizeInGb": 365.17,
+   "fileShareEstimatedVolSizeInGb": 1554.17,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-104-9a3834"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/55336ED85CBFE1BE31D95E6015E7E94ADA7AB680",
+  "name": "55336ED85CBFE1BE31D95E6015E7E94ADA7AB680",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "55336ED85CBFE1BE31D95E6015E7E94ADA7AB680",
+   "fileShareName": "users",
+   "serverName": "iic-file-104.iic.example",
+   "protocolType": "SMB",
+   "fileShareEstimatedSizeInGb": 562.33,
+   "fileShareEstimatedVolSizeInGb": 1087.08,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-104-9a3834"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/A91BF0A6DA85AEBD29D2B7305F07E0AB881CAA0E",
+  "name": "A91BF0A6DA85AEBD29D2B7305F07E0AB881CAA0E",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "A91BF0A6DA85AEBD29D2B7305F07E0AB881CAA0E",
+   "fileShareName": "hr",
+   "serverName": "iic-file-129.iic.example",
+   "protocolType": "SMB",
+   "fileShareEstimatedSizeInGb": 41.97,
+   "fileShareEstimatedVolSizeInGb": 2470.52,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-129-6fdaa0"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/0D0FCCC0F11CE7912C12B84F8B5A37746E8D78A4",
+  "name": "0D0FCCC0F11CE7912C12B84F8B5A37746E8D78A4",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "0D0FCCC0F11CE7912C12B84F8B5A37746E8D78A4",
+   "fileShareName": "archive",
+   "serverName": "iic-file-129.iic.example",
+   "protocolType": "SMB",
+   "fileShareEstimatedSizeInGb": 882.3,
+   "fileShareEstimatedVolSizeInGb": 1088.87,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-129-6fdaa0"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/C0491FAE9214FFD5B16694CD9FCDA49A985C4CC7",
+  "name": "C0491FAE9214FFD5B16694CD9FCDA49A985C4CC7",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "C0491FAE9214FFD5B16694CD9FCDA49A985C4CC7",
+   "fileShareName": "finance",
+   "serverName": "iic-file-129.iic.example",
+   "protocolType": "SMB",
+   "fileShareEstimatedSizeInGb": 855.15,
+   "fileShareEstimatedVolSizeInGb": 2562.0,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-129-6fdaa0"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/902FD35807029F165B6443972EA3E3A8A8A3CF2D",
+  "name": "902FD35807029F165B6443972EA3E3A8A8A3CF2D",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "902FD35807029F165B6443972EA3E3A8A8A3CF2D",
+   "fileShareName": "scans",
+   "serverName": "iic-file-129.iic.example",
+   "protocolType": "NFS",
+   "fileShareEstimatedSizeInGb": 850.99,
+   "fileShareEstimatedVolSizeInGb": 3719.21,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-129-6fdaa0"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/1B9219428B441C9E03B3EE67C232B42E25F965A5",
+  "name": "1B9219428B441C9E03B3EE67C232B42E25F965A5",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "1B9219428B441C9E03B3EE67C232B42E25F965A5",
+   "fileShareName": "users",
+   "serverName": "iic-file-129.iic.example",
+   "protocolType": "SMB",
+   "fileShareEstimatedSizeInGb": 334.59,
+   "fileShareEstimatedVolSizeInGb": 3038.26,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-129-6fdaa0"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/82F4FE4D2DCDCB6E6D93403D6ADE0A80ABFF45CB",
+  "name": "82F4FE4D2DCDCB6E6D93403D6ADE0A80ABFF45CB",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "82F4FE4D2DCDCB6E6D93403D6ADE0A80ABFF45CB",
+   "fileShareName": "hr",
+   "serverName": "iic-file-138.iic.example",
+   "protocolType": "SMB",
+   "fileShareEstimatedSizeInGb": 228.84,
+   "fileShareEstimatedVolSizeInGb": 1000.51,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-138-8de893"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/2BAA29B44B6700C72252A29890F74C23A4539E17",
+  "name": "2BAA29B44B6700C72252A29890F74C23A4539E17",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "2BAA29B44B6700C72252A29890F74C23A4539E17",
+   "fileShareName": "software",
+   "serverName": "iic-file-138.iic.example",
+   "protocolType": "NFS",
+   "fileShareEstimatedSizeInGb": 359.07,
+   "fileShareEstimatedVolSizeInGb": 1218.16,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-138-8de893"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/0500480525E1093DCAE9ED13FA7EC929BA574610",
+  "name": "0500480525E1093DCAE9ED13FA7EC929BA574610",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "0500480525E1093DCAE9ED13FA7EC929BA574610",
+   "fileShareName": "archive",
+   "serverName": "iic-file-138.iic.example",
+   "protocolType": "SMB",
+   "fileShareEstimatedSizeInGb": 287.02,
+   "fileShareEstimatedVolSizeInGb": 1511.16,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-138-8de893"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/3C9085EEC244A079A6AEBA0F4563DD3A558E7249",
+  "name": "3C9085EEC244A079A6AEBA0F4563DD3A558E7249",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "3C9085EEC244A079A6AEBA0F4563DD3A558E7249",
+   "fileShareName": "projects",
+   "serverName": "iic-file-149.iic.example",
+   "protocolType": "SMB",
+   "fileShareEstimatedSizeInGb": 464.25,
+   "fileShareEstimatedVolSizeInGb": 1010.53,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-149-0871c2"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/B7A201175E069A8FDB3982F4FE7CA6EB3CA189A7",
+  "name": "B7A201175E069A8FDB3982F4FE7CA6EB3CA189A7",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "B7A201175E069A8FDB3982F4FE7CA6EB3CA189A7",
+   "fileShareName": "hr",
+   "serverName": "iic-file-149.iic.example",
+   "protocolType": "SMB",
+   "fileShareEstimatedSizeInGb": 663.76,
+   "fileShareEstimatedVolSizeInGb": 1345.79,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-149-0871c2"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/5F13CF6AC0D78095B3AF24BC84AC3834C68CCE4F",
+  "name": "5F13CF6AC0D78095B3AF24BC84AC3834C68CCE4F",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "5F13CF6AC0D78095B3AF24BC84AC3834C68CCE4F",
+   "fileShareName": "logs",
+   "serverName": "iic-file-149.iic.example",
+   "protocolType": "SMB",
+   "fileShareEstimatedSizeInGb": 268.38,
+   "fileShareEstimatedVolSizeInGb": 2147.19,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-149-0871c2"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/E90F90372B887B2C5DF61B654AD47B958E3E02EC",
+  "name": "E90F90372B887B2C5DF61B654AD47B958E3E02EC",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "E90F90372B887B2C5DF61B654AD47B958E3E02EC",
+   "fileShareName": "finance",
+   "serverName": "iic-file-149.iic.example",
+   "protocolType": "SMB",
+   "fileShareEstimatedSizeInGb": 72.39,
+   "fileShareEstimatedVolSizeInGb": 1960.77,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-149-0871c2"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/F09E4FE7EC2B8A22B0A5D03AC8DB50E4754C1687",
+  "name": "F09E4FE7EC2B8A22B0A5D03AC8DB50E4754C1687",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "F09E4FE7EC2B8A22B0A5D03AC8DB50E4754C1687",
+   "fileShareName": "projects",
+   "serverName": "iic-file-153.iic.example",
+   "protocolType": "SMB",
+   "fileShareEstimatedSizeInGb": 230.21,
+   "fileShareEstimatedVolSizeInGb": 1533.73,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-153-720457"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/D8866CE083E6C3F96D2D26881E1F340137EAB389",
+  "name": "D8866CE083E6C3F96D2D26881E1F340137EAB389",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "D8866CE083E6C3F96D2D26881E1F340137EAB389",
+   "fileShareName": "hr",
+   "serverName": "iic-file-153.iic.example",
+   "protocolType": "SMB",
+   "fileShareEstimatedSizeInGb": 868.29,
+   "fileShareEstimatedVolSizeInGb": 3422.36,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-153-720457"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/E7B5289E5BDE12F7F2533B1209166C590F2A383F",
+  "name": "E7B5289E5BDE12F7F2533B1209166C590F2A383F",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "E7B5289E5BDE12F7F2533B1209166C590F2A383F",
+   "fileShareName": "users",
+   "serverName": "iic-file-153.iic.example",
+   "protocolType": "SMB",
+   "fileShareEstimatedSizeInGb": 214.37,
+   "fileShareEstimatedVolSizeInGb": 1241.58,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-153-720457"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/7C71B9830D310F2088BFF62FCB5BC19250A492AE",
+  "name": "7C71B9830D310F2088BFF62FCB5BC19250A492AE",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "7C71B9830D310F2088BFF62FCB5BC19250A492AE",
+   "fileShareName": "scans",
+   "serverName": "iic-file-153.iic.example",
+   "protocolType": "SMB",
+   "fileShareEstimatedSizeInGb": 242.19,
+   "fileShareEstimatedVolSizeInGb": 3302.06,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-153-720457"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/2F54CD937B53ABE3870B9A5CD189DB90089414AE",
+  "name": "2F54CD937B53ABE3870B9A5CD189DB90089414AE",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "2F54CD937B53ABE3870B9A5CD189DB90089414AE",
+   "fileShareName": "software",
+   "serverName": "iic-file-153.iic.example",
+   "protocolType": "NFS",
+   "fileShareEstimatedSizeInGb": 127.94,
+   "fileShareEstimatedVolSizeInGb": 3141.13,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-153-720457"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/C75E205A48F90AB1B68B09BC6AE3A32FFA303BE1",
+  "name": "C75E205A48F90AB1B68B09BC6AE3A32FFA303BE1",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "C75E205A48F90AB1B68B09BC6AE3A32FFA303BE1",
+   "fileShareName": "hr",
+   "serverName": "iic-file-155.iic.example",
+   "protocolType": "SMB",
+   "fileShareEstimatedSizeInGb": 361.16,
+   "fileShareEstimatedVolSizeInGb": 2563.06,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-155-e9eee6"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/47AE8401D8AC75073DE204B865C9B0F32E11E034",
+  "name": "47AE8401D8AC75073DE204B865C9B0F32E11E034",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "47AE8401D8AC75073DE204B865C9B0F32E11E034",
+   "fileShareName": "scans",
+   "serverName": "iic-file-155.iic.example",
+   "protocolType": "SMB",
+   "fileShareEstimatedSizeInGb": 863.83,
+   "fileShareEstimatedVolSizeInGb": 3134.3,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-155-e9eee6"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/48B59C31E65B399ED08754F72EF8B88C1A355884",
+  "name": "48B59C31E65B399ED08754F72EF8B88C1A355884",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "48B59C31E65B399ED08754F72EF8B88C1A355884",
+   "fileShareName": "archive",
+   "serverName": "iic-file-155.iic.example",
+   "protocolType": "NFS",
+   "fileShareEstimatedSizeInGb": 419.11,
+   "fileShareEstimatedVolSizeInGb": 3444.8,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-155-e9eee6"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/storagesites/iic-storage-site/fileshares/FDF6D9FDB137C88BE9DEC4E28060AEB126BC7FFA",
+  "name": "FDF6D9FDB137C88BE9DEC4E28060AEB126BC7FFA",
+  "type": "microsoft.applicationmigration/storagesites/fileshares",
+  "properties": {
+   "shareId": "FDF6D9FDB137C88BE9DEC4E28060AEB126BC7FFA",
+   "fileShareName": "users",
+   "serverName": "iic-file-155.iic.example",
+   "protocolType": "SMB",
+   "fileShareEstimatedSizeInGb": 416.16,
+   "fileShareEstimatedVolSizeInGb": 3080.79,
+   "volume": "Data(D:)",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-155-e9eee6"
+   ],
+   "provisioningState": "Succeeded"
+  }
+ }
+]

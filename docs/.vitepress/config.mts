@@ -38,8 +38,10 @@ const waypointSidebar = [
     items: [
       { text: 'Overview', link: '/waypoint/' },
       { text: 'Waypoint 1.0 plan', link: '/waypoint/plan' },
-      { text: 'Live demo: migrating to Azure', link: '/waypoint-demo/index.html', target: '_blank' },
-      { text: 'Live demo: migrating to Azure Local', link: '/waypoint-demo-azure-local/index.html', target: '_blank' },
+      { text: 'Live demo (1.0)', link: '/waypoint-1-demo/index.html', target: '_blank' },
+      { text: 'Open Waypoint 1.0', link: '/waypoint-1/index.html', target: '_blank' },
+      { text: '0.x demo: migrating to Azure', link: '/waypoint-demo/index.html', target: '_blank' },
+      { text: '0.x demo: migrating to Azure Local', link: '/waypoint-demo-azure-local/index.html', target: '_blank' },
     ],
   },
 ]
@@ -103,8 +105,7 @@ export default defineConfig({
           { text: 'Manifest: project data export', link: '/manifest/' },
           { text: 'Waypoint: report', link: '/waypoint/' },
           { text: 'Trailboss: migration planning (planned)', link: '/trailboss/' },
-          { text: 'Demo: migrating to Azure', link: '/waypoint-demo/index.html', target: '_blank' },
-          { text: 'Demo: migrating to Azure Local', link: '/waypoint-demo-azure-local/index.html', target: '_blank' },
+          { text: 'Waypoint 1.0 live demo', link: '/waypoint-1-demo/index.html', target: '_blank' },
           { text: 'Roadmap', link: '/project/roadmap' },
         ],
       },

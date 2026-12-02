@@ -37,19 +37,32 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
-          cache-dependency-path: docs/package-lock.json
+          cache-dependency-path: |
+            docs/package-lock.json
+            src/waypoint/app/package-lock.json
 
       - name: Install dependencies
         working-directory: docs
         run: npm ci
+
+      - name: Build the Waypoint 1.0 app
+        working-directory: src/waypoint/app
+        run: |
+          npm ci
+          npm run build
+          npm run check:singlefile
 
       - name: Build the Waypoint demos from the sample exports
         shell: pwsh
         run: |
           ./src/waypoint/New-WagonmasterWaypoint.ps1 -ExportPath ./samples/manifest-export -OutputPath ./docs/public/waypoint-demo/index.html -NonInteractive
           ./src/waypoint/New-WagonmasterWaypoint.ps1 -ExportPath ./samples/manifest-export-azure-local -OutputPath ./docs/public/waypoint-demo-azure-local/index.html -NonInteractive
+          # Waypoint 1.0: the sample embedded in the built app, and the empty app that opens an export.
+          ./src/waypoint/New-WagonmasterWaypoint.ps1 -ExportPath ./samples/manifest-export -TemplatePath ./src/waypoint/app/dist/index.html -OutputPath ./docs/public/waypoint-1-demo/index.html -NonInteractive
+          New-Item -ItemType Directory -Force ./docs/public/waypoint-1 | Out-Null
+          Copy-Item ./src/waypoint/app/dist/index.html ./docs/public/waypoint-1/index.html
 
       - name: Build site
         working-directory: docs

@@ -54,7 +54,7 @@ Describe 'New-WagonmasterWaypoint.ps1' {
         $data = Get-EmbeddedData -Path $out
         $data.meta.title | Should -Be 'Wagonmaster Waypoint: iic-migrate'
         $data.manifest.Project | Should -Be 'iic-migrate'
-        $data.datasets.Keys.Count | Should -Be 32
+        $data.datasets.Keys.Count | Should -Be 40
         $data.datasets['Discovery_VMware_Machines'].Count | Should -Be 160
         @($data.summary).Count | Should -BeGreaterThan 30
     }
@@ -79,7 +79,7 @@ Describe 'New-WagonmasterWaypoint.ps1' {
         (Get-Content -Path $out -Raw) | Should -Match '^<!doctype html><div id="root"></div>'
         $data = Get-EmbeddedData -Path $out
         $data.manifest.Project | Should -Be 'iic-migrate'
-        $data.datasets.Keys.Count | Should -Be 32
+        $data.datasets.Keys.Count | Should -Be 40
     }
 
     It 'stops when -TemplatePath does not exist' {

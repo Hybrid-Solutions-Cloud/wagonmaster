@@ -20,14 +20,17 @@ Discovery_HyperV_Clusters,1,OK,1,,csv/Discovery_HyperV_Clusters.csv
 Discovery_HyperV_Hosts,4,OK,1,,csv/Discovery_HyperV_Hosts.csv
 Discovery_HyperV_Machines,60,OK,1,,csv/Discovery_HyperV_Machines.csv
 Discovery_IIS_WebApps,82,OK,1,,csv/Discovery_IIS_WebApps.csv
+Discovery_IIS_WebServers,45,OK,1,,csv/Discovery_IIS_WebServers.csv
 Discovery_Imported_Machines,0,NotAvailable,1,,
 Discovery_Physical_Machines,20,OK,1,,csv/Discovery_Physical_Machines.csv
 Discovery_Sites,4,OK,1,,csv/Discovery_Sites.csv
 Discovery_SoftwareInventory,240,OK,1,,csv/Discovery_SoftwareInventory.csv
 Discovery_SqlSites,1,OK,1,,csv/Discovery_SqlSites.csv
+Discovery_Sql_AvailabilityGroups,2,OK,1,,csv/Discovery_Sql_AvailabilityGroups.csv
 Discovery_Sql_Databases,46,OK,1,,csv/Discovery_Sql_Databases.csv
 Discovery_Sql_Servers,14,OK,1,,csv/Discovery_Sql_Servers.csv
 Discovery_Tomcat_WebApps,29,OK,1,,csv/Discovery_Tomcat_WebApps.csv
+Discovery_Tomcat_WebServers,12,OK,1,,csv/Discovery_Tomcat_WebServers.csv
 Discovery_VMware_Machines,160,OK,1,,csv/Discovery_VMware_Machines.csv
 Discovery_VMware_vCenters,1,OK,1,,csv/Discovery_VMware_vCenters.csv
 Discovery_WebAppSites,1,OK,1,,csv/Discovery_WebAppSites.csv
@@ -35,3 +38,8 @@ Migration_DataReplication_ProtectedItems,0,NotAvailable,1,,
 Migration_ReplicationMigrationItems,36,OK,1,,csv/Migration_ReplicationMigrationItems.csv
 Project,1,OK,1,,csv/Project.csv
 Project_Solutions,3,OK,1,,csv/Project_Solutions.csv
+ResourceGraph_microsoft_applicationmigration_discoveryhubs_applications,6,OK,1,,csv/ResourceGraph_microsoft_applicationmigration_discoveryhubs_applications.csv
+ResourceGraph_microsoft_applicationmigration_discoveryhubs_applications_members,72,OK,1,,csv/ResourceGraph_microsoft_applicationmigration_discoveryhubs_applications_members.csv
+ResourceGraph_microsoft_applicationmigration_mongosites_mongoinstances,2,OK,1,,csv/ResourceGraph_microsoft_applicationmigration_mongosites_mongoinstances.csv
+ResourceGraph_microsoft_applicationmigration_oraclesites_oracleinstances,4,OK,1,,csv/ResourceGraph_microsoft_applicationmigration_oraclesites_oracleinstances.csv
+ResourceGraph_microsoft_applicationmigration_storagesites_fileshares,52,OK,1,,csv/ResourceGraph_microsoft_applicationmigration_storagesites_fileshares.csv

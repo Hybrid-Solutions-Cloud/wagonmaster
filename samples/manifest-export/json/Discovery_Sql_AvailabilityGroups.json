@@ -1,0 +1,82 @@
+[
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_SqlSite": "iic-sql-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/SqlSites/iic-sql-site/sqlAvailabilityGroups/ag-01",
+  "name": "ag-01",
+  "type": "Microsoft.OffAzure/MasterSites/SqlSites/sqlAvailabilityGroups",
+  "properties": {
+   "availabilityGroupName": "AG01",
+   "availabilityGroupType": "Traditional",
+   "clusterName": "iic-sqlclus01.iic.example",
+   "availabilityReplicas": [
+    {
+     "availabilityReplicaName": "IIC-SQL-003",
+     "replicaState": "Primary",
+     "replicaSyncStatus": "Synchronized",
+     "replicaCommitMode": "Synchronous",
+     "replicaReadMode": "ReadWrite",
+     "sqlDatabaseReplicaInfo": {
+      "hostName": "iic-sql-003.iic.example",
+      "sqlServerName": "MSSQLSERVER",
+      "sqlServerArmId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/SqlSites/iic-sql-site/sqlServers/iic-sql-003-mssqlserver"
+     }
+    },
+    {
+     "availabilityReplicaName": "IIC-SQL-010",
+     "replicaState": "Secondary",
+     "replicaSyncStatus": "Synchronized",
+     "replicaCommitMode": "Synchronous",
+     "replicaReadMode": "ReadOnly",
+     "sqlDatabaseReplicaInfo": {
+      "hostName": "iic-sql-010.iic.example",
+      "sqlServerName": "MSSQLSERVER",
+      "sqlServerArmId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/SqlSites/iic-sql-site/sqlServers/iic-sql-010-mssqlserver"
+     }
+    }
+   ],
+   "discoveryState": "DeepDiscovered"
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "_Site": "iic-master-site",
+  "_SqlSite": "iic-sql-site",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/SqlSites/iic-sql-site/sqlAvailabilityGroups/ag-02",
+  "name": "ag-02",
+  "type": "Microsoft.OffAzure/MasterSites/SqlSites/sqlAvailabilityGroups",
+  "properties": {
+   "availabilityGroupName": "AG02",
+   "availabilityGroupType": "Traditional",
+   "clusterName": "iic-sqlclus02.iic.example",
+   "availabilityReplicas": [
+    {
+     "availabilityReplicaName": "IIC-SQL-019",
+     "replicaState": "Primary",
+     "replicaSyncStatus": "Synchronized",
+     "replicaCommitMode": "Synchronous",
+     "replicaReadMode": "ReadWrite",
+     "sqlDatabaseReplicaInfo": {
+      "hostName": "iic-sql-019.iic.example",
+      "sqlServerName": "MSSQLSERVER",
+      "sqlServerArmId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/SqlSites/iic-sql-site/sqlServers/iic-sql-019-mssqlserver"
+     }
+    },
+    {
+     "availabilityReplicaName": "IIC-SQL-040",
+     "replicaState": "Secondary",
+     "replicaSyncStatus": "Synchronized",
+     "replicaCommitMode": "Synchronous",
+     "replicaReadMode": "ReadOnly",
+     "sqlDatabaseReplicaInfo": {
+      "hostName": "iic-sql-040.iic.example",
+      "sqlServerName": "MSSQLSERVER",
+      "sqlServerArmId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/MasterSites/iic-master-site/SqlSites/iic-sql-site/sqlServers/iic-sql-040-mssqlserver"
+     }
+    }
+   ],
+   "discoveryState": "DeepDiscovered"
+  }
+ }
+]

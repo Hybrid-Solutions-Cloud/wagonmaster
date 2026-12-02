@@ -1,0 +1,98 @@
+[
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/oraclesites/iic-oracle-site/oracleinstances/iic-batch-161-ora1",
+  "name": "iic-batch-161-ora1",
+  "type": "microsoft.applicationmigration/oraclesites/oracleinstances",
+  "properties": {
+   "displayName": "IIC-BATCH-161-ORCL1",
+   "hostName": "iic-batch-161",
+   "version": "19.0.0.0.0",
+   "edition": "Standard",
+   "supportStatus": "Mainstream",
+   "endOfSupportDate": "2029-12-31",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-batch-161-8c63be"
+   ],
+   "portNumber": 1521,
+   "dbName": "ORCL1",
+   "softwareAttributes": {
+    "softwareName": "Oracle Database 19",
+    "providerName": "Oracle Corporation",
+    "softwareVersion": "19.0.0.0.0"
+   }
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/oraclesites/iic-oracle-site/oracleinstances/iic-batch-167-ora2",
+  "name": "iic-batch-167-ora2",
+  "type": "microsoft.applicationmigration/oraclesites/oracleinstances",
+  "properties": {
+   "displayName": "IIC-BATCH-167-ORCL2",
+   "hostName": "iic-batch-167",
+   "version": "19.0.0.0.0",
+   "edition": "Enterprise",
+   "supportStatus": "Mainstream",
+   "endOfSupportDate": "2029-12-31",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-batch-167-d1090f"
+   ],
+   "portNumber": 1521,
+   "dbName": "ORCL2",
+   "softwareAttributes": {
+    "softwareName": "Oracle Database 19",
+    "providerName": "Oracle Corporation",
+    "softwareVersion": "19.0.0.0.0"
+   }
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/oraclesites/iic-oracle-site/oracleinstances/iic-batch-177-ora3",
+  "name": "iic-batch-177-ora3",
+  "type": "microsoft.applicationmigration/oraclesites/oracleinstances",
+  "properties": {
+   "displayName": "IIC-BATCH-177-ORCL3",
+   "hostName": "iic-batch-177",
+   "version": "12.2.0.1.0",
+   "edition": "Standard",
+   "supportStatus": "OutOfSupport",
+   "endOfSupportDate": "2022-03-31",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-batch-177-bf0022"
+   ],
+   "portNumber": 1521,
+   "dbName": "ORCL3",
+   "softwareAttributes": {
+    "softwareName": "Oracle Database 12",
+    "providerName": "Oracle Corporation",
+    "softwareVersion": "12.2.0.1.0"
+   }
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/oraclesites/iic-oracle-site/oracleinstances/iic-batch-182-ora4",
+  "name": "iic-batch-182-ora4",
+  "type": "microsoft.applicationmigration/oraclesites/oracleinstances",
+  "properties": {
+   "displayName": "IIC-BATCH-182-ORCL4",
+   "hostName": "iic-batch-182",
+   "version": "19.0.0.0.0",
+   "edition": "Enterprise",
+   "supportStatus": "Mainstream",
+   "endOfSupportDate": "2029-12-31",
+   "machineArmIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-batch-182-0104f2"
+   ],
+   "portNumber": 1521,
+   "dbName": "ORCL4",
+   "softwareAttributes": {
+    "softwareName": "Oracle Database 19",
+    "providerName": "Oracle Corporation",
+    "softwareVersion": "19.0.0.0.0"
+   }
+  }
+ }
+]

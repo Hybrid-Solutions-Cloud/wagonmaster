@@ -2,7 +2,7 @@
 
 Waypoint is being rebuilt. The 0.x preview mixed three things in one menu: an inventory viewer, a viewer for Azure Catalyst's assessments, and a single migration scenario (Azure Local). Waypoint 1.0 does one thing well first: it reports on the data Manifest pulled, for any project and any target.
 
-Status: in development. Built: the app shell (#71), opening an export folder or zip (#72), the data layer (#73), tables, search and detail pages (#74), the summary, estate, servers, operating systems and compute and storage sections (#75), the databases, web apps, software, file shares and applications sections (#76), export health (#77), downloads to CSV, Excel and JSON (#78), and the PDF and Word report builder (#79). Every Phase I feature is built. Next: richer samples, a real export check, the docs page and the live demo (#80), then the 1.0 release. Last updated 2026-12-01.
+Status: in development. Built: the app shell (#71), opening an export folder or zip (#72), the data layer (#73), tables, search and detail pages (#74), the summary, estate, servers, operating systems and compute and storage sections (#75), the databases, web apps, software, file shares and applications sections (#76), export health (#77), downloads to CSV, Excel and JSON (#78), the PDF and Word report builder (#79), and the samples, docs page and live demo (#80). Phase I is complete. Next: the 1.0 release. Last updated 2026-12-01.
 
 ## Three tiers of reporting
 

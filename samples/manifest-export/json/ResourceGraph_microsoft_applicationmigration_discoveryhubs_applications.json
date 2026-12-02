@@ -1,0 +1,98 @@
+[
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-01",
+  "name": "app-01",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications",
+  "properties": {
+   "displayName": "Checkout",
+   "applicationType": "Custom",
+   "businessCriticality": "High",
+   "complexity": "High",
+   "confidenceScore": 91.62,
+   "managedBy": "System",
+   "provisioningState": "Succeeded",
+   "description": "Proposed by Azure Catalyst from the api servers and their dependencies."
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-02",
+  "name": "app-02",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications",
+  "properties": {
+   "displayName": "Customer portal",
+   "applicationType": "COTS",
+   "businessCriticality": "High",
+   "complexity": "Medium",
+   "confidenceScore": 88.36,
+   "managedBy": "System",
+   "provisioningState": "Succeeded",
+   "description": "Proposed by Azure Catalyst from the web servers and their dependencies."
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-03",
+  "name": "app-03",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications",
+  "properties": {
+   "displayName": "Reporting",
+   "applicationType": "COTS",
+   "businessCriticality": "Medium",
+   "complexity": "Medium",
+   "confidenceScore": 71.74,
+   "managedBy": "System",
+   "provisioningState": "Succeeded",
+   "description": "Proposed by Azure Catalyst from the etl servers and their dependencies."
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-04",
+  "name": "app-04",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications",
+  "properties": {
+   "displayName": "Batch processing",
+   "applicationType": "COTS",
+   "businessCriticality": "Medium",
+   "complexity": "Low",
+   "confidenceScore": 64.42,
+   "managedBy": "System",
+   "provisioningState": "Succeeded",
+   "description": "Proposed by Azure Catalyst from the batch servers and their dependencies."
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-05",
+  "name": "app-05",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications",
+  "properties": {
+   "displayName": "File services",
+   "applicationType": "COTS",
+   "businessCriticality": "Low",
+   "complexity": "Low",
+   "confidenceScore": 86.58,
+   "managedBy": "System",
+   "provisioningState": "Succeeded",
+   "description": "Proposed by Azure Catalyst from the file servers and their dependencies."
+  }
+ },
+ {
+  "_Project": "iic-migrate",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/microsoft.applicationmigration/discoveryhubs/iic-hub/applications/app-06",
+  "name": "app-06",
+  "type": "microsoft.applicationmigration/discoveryhubs/applications",
+  "properties": {
+   "displayName": "Print",
+   "applicationType": "COTS",
+   "businessCriticality": "Low",
+   "complexity": "Low",
+   "confidenceScore": 75.43,
+   "managedBy": "System",
+   "provisioningState": "Succeeded",
+   "description": "Proposed by Azure Catalyst from the print servers and their dependencies."
+  }
+ }
+]

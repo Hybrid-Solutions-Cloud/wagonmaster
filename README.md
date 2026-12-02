@@ -40,14 +40,12 @@ The script prompts for anything it needs. When the dry run looks right, run it a
 
 ## Quick start: Waypoint
 
-Waypoint needs only PowerShell 7 and an export. Try it with the sample data:
+Waypoint 1.0 is one HTML file that opens a Manifest export in your browser. Nothing is uploaded.
 
-```powershell
-cd wagonmaster/src/waypoint
-./New-WagonmasterWaypoint.ps1 -ExportPath ../../samples/manifest-export -OutputPath ./demo.html -Open
-```
+- [Live demo](https://labs.hybridsolutions.cloud/wagonmaster/waypoint-1-demo/index.html) with a fictional export inside
+- [Open Waypoint 1.0](https://labs.hybridsolutions.cloud/wagonmaster/waypoint-1/index.html), then open your export folder or zip
 
-Live demos: [migrating to Azure](https://labs.hybridsolutions.cloud/wagonmaster/waypoint-demo/index.html) and [migrating to Azure Local](https://labs.hybridsolutions.cloud/wagonmaster/waypoint-demo-azure-local/index.html). See the [Waypoint docs](docs/waypoint/index.md).
+To build it yourself, see [src/waypoint](src/waypoint/README.md). See the [Waypoint docs](docs/waypoint/index.md).
 
 ## Repository layout
 

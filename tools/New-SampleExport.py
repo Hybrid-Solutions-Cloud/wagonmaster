@@ -376,6 +376,104 @@ for tool, purpose in [('Servers-Discovery-ServerDiscovery', 'Discovery'), ('Serv
                                               'summary': {'instanceType': 'Servers', 'discoveredCount': len(machines), 'assessedCount': len(machines), 'replicatingCount': 20, 'migratedCount': 10}}}])
 
 # --- write, mirroring Manifest's layout ---
+# Inventory that Azure Catalyst keeps in newer resource types (read by Manifest through Resource
+# Graph), plus IIS and Tomcat web servers and SQL availability groups, in the shape of a real
+# export. Azure target only. It uses its own random generator, so the datasets above do not change.
+if not AZL:
+    R2 = random.Random(8080)
+    by_id = {m['id']: (m, role, win) for m, role, win, _ in machines}
+    am = f'/subscriptions/{SUB}/resourceGroups/{RG}/providers/microsoft.applicationmigration'
+
+    # Web servers: one per machine and server type; every web app points to its server.
+    web_servers = {}
+    for rec in web_apps:
+        p = rec['properties']
+        mid, kind = p['machineArmIds'][0], p['serverType']
+        host = by_id[mid][0]['properties']['displayName']
+        key = (mid, kind)
+        if key not in web_servers:
+            sid = f"{websites}/{'iisWebServers' if kind == 'IIS' else 'tomcatWebServers'}/{host}-{kind.lower()}"
+            web_servers[key] = {'_Project': PROJECT, '_Site': 'iic-master-site', '_WebAppSite': 'iic-webapp-site', 'id': sid, 'name': f'{host}-{kind.lower()}',
+                                'type': 'Microsoft.OffAzure/MasterSites/WebAppSites/' + ('IisWebServers' if kind == 'IIS' else 'TomcatWebServers'),
+                                'properties': {'displayName': 'IIS Server' if kind == 'IIS' else None, 'serverFqdn': f'{host}.iic.example', 'serverType': kind,
+                                               'version': '10.0' if kind == 'IIS' else R2.choice(['9.0.82', '10.1.18']), 'machineIds': [mid], 'webApplications': []}}
+        web_servers[key]['properties']['webApplications'].append(rec['id'])
+        p['webServerId'] = web_servers[key]['id']
+    add('Discovery_IIS_WebServers', [w for (_, k), w in sorted(web_servers.items()) if k == 'IIS'])
+    add('Discovery_Tomcat_WebServers', [w for (_, k), w in sorted(web_servers.items()) if k == 'Tomcat'])
+
+    # Availability groups across pairs of SQL Server instances.
+    ags = []
+    for i in range(0, min(4, len(sql_instances) - 1), 2):
+        a, b = sql_instances[i][0], sql_instances[i + 1][0]
+        replicas = [{'availabilityReplicaName': x['properties']['hostName'].upper(), 'replicaState': state, 'replicaSyncStatus': 'Synchronized',
+                     'replicaCommitMode': 'Synchronous', 'replicaReadMode': 'ReadWrite' if state == 'Primary' else 'ReadOnly',
+                     'sqlDatabaseReplicaInfo': {'hostName': x['properties']['hostName'] + '.iic.example', 'sqlServerName': 'MSSQLSERVER', 'sqlServerArmId': x['id']}}
+                    for x, state in ((a, 'Primary'), (b, 'Secondary'))]
+        ags.append({'_Project': PROJECT, '_Site': 'iic-master-site', '_SqlSite': 'iic-sql-site', 'id': f'{sqlsite}/sqlAvailabilityGroups/ag-{i // 2 + 1:02d}',
+                    'name': f'ag-{i // 2 + 1:02d}', 'type': 'Microsoft.OffAzure/MasterSites/SqlSites/sqlAvailabilityGroups',
+                    'properties': {'availabilityGroupName': f'AG{i // 2 + 1:02d}', 'availabilityGroupType': 'Traditional', 'clusterName': f'iic-sqlclus{i // 2 + 1:02d}.iic.example',
+                                   'availabilityReplicas': replicas, 'discoveryState': 'DeepDiscovered'}})
+    add('Discovery_Sql_AvailabilityGroups', ags)
+
+    # File shares on the file servers.
+    shares = []
+    for m, role, win in [by_id[k] for k in sorted(by_id) if by_id[k][1] == 'file' and by_id[k][2]]:
+        host = m['properties']['displayName']
+        for share in R2.sample(['users', 'finance', 'projects', 'scans', 'archive', 'software', 'hr', 'logs'], R2.randrange(2, 6)):
+            sid = '%040X' % R2.getrandbits(160)
+            shares.append({'_Project': PROJECT, 'id': f'{am}/storagesites/iic-storage-site/fileshares/{sid}', 'name': sid,
+                           'type': 'microsoft.applicationmigration/storagesites/fileshares',
+                           'properties': {'shareId': sid, 'fileShareName': share, 'serverName': f'{host}.iic.example', 'protocolType': R2.choice(['SMB', 'SMB', 'SMB', 'NFS']),
+                                          'fileShareEstimatedSizeInGb': round(R2.uniform(0.5, 900), 2), 'fileShareEstimatedVolSizeInGb': round(R2.uniform(1000, 4000), 2),
+                                          'volume': 'Data(D:)', 'machineArmIds': [m['id']], 'provisioningState': 'Succeeded'}})
+    add('ResourceGraph_microsoft_applicationmigration_storagesites_fileshares', shares)
+
+    # Oracle and MongoDB on Linux servers.
+    linux = [by_id[k][0] for k in sorted(by_id) if not by_id[k][2] and by_id[k][1] in ('app', 'sql', 'etl', 'batch')]
+    oracle = []
+    for i, m in enumerate(linux[:4]):
+        host = m['properties']['displayName']
+        ver, eos, support = R2.choice([('19.0.0.0.0', '2029-12-31', 'Mainstream'), ('12.2.0.1.0', '2022-03-31', 'OutOfSupport')])
+        oracle.append({'_Project': PROJECT, 'id': f'{am}/oraclesites/iic-oracle-site/oracleinstances/{host}-ora{i + 1}', 'name': f'{host}-ora{i + 1}',
+                       'type': 'microsoft.applicationmigration/oraclesites/oracleinstances',
+                       'properties': {'displayName': f'{host.upper()}-ORCL{i + 1}', 'hostName': host, 'version': ver, 'edition': R2.choice(['Enterprise', 'Standard']),
+                                      'supportStatus': support, 'endOfSupportDate': eos, 'machineArmIds': [m['id']], 'portNumber': 1521, 'dbName': f'ORCL{i + 1}',
+                                      'softwareAttributes': {'softwareName': f'Oracle Database {ver.split(".")[0]}', 'providerName': 'Oracle Corporation', 'softwareVersion': ver}}})
+    add('ResourceGraph_microsoft_applicationmigration_oraclesites_oracleinstances', oracle)
+    mongo = []
+    for i, m in enumerate(linux[4:6]):
+        host = m['properties']['displayName']
+        mongo.append({'_Project': PROJECT, 'id': f'{am}/mongosites/iic-mongo-site/mongoinstances/{host}-mongo', 'name': f'{host}-mongo',
+                      'type': 'microsoft.applicationmigration/mongosites/mongoinstances',
+                      'properties': {'hostName': f'{host}.iic.example', 'version': R2.choice(['6.0.14', '5.0.6']), 'supportStatus': R2.choice(['Mainstream', 'OutOfSupport']),
+                                     'endOfSupportDate': '2025-07-31', 'machineArmIds': [m['id']], 'portNumber': 27017,
+                                     'softwareAttributes': {'softwareName': 'MongoDB', 'providerName': 'MongoDB Inc.'}}})
+    add('ResourceGraph_microsoft_applicationmigration_mongosites_mongoinstances', mongo)
+
+    # Applications: groups of servers and the workloads on them, as Azure Catalyst proposes.
+    apps, members = [], []
+    plans = [('Checkout', 'High', 'High', 'api'), ('Customer portal', 'High', 'Medium', 'web'), ('Reporting', 'Medium', 'Medium', 'etl'),
+             ('Batch processing', 'Medium', 'Low', 'batch'), ('File services', 'Low', 'Low', 'file'), ('Print', 'Low', 'Low', 'print')]
+    for n, (name, crit, cx, role) in enumerate(plans, 1):
+        aid = f'{am}/discoveryhubs/iic-hub/applications/app-{n:02d}'
+        servers = [by_id[k][0] for k in sorted(by_id) if by_id[k][1] == role][:R2.randrange(3, 9)]
+        ids = [s['id'] for s in servers]
+        ids += [w['id'] for w in web_apps if w['properties']['machineArmIds'][0] in ids][:6]
+        ids += [x['id'] for x in shares if x['properties']['machineArmIds'][0] in ids]
+        if role in ('api', 'etl'):
+            ids += [x['id'] for x, _ in sql_instances[n:n + 2]] + [x['id'] for x in oracle[:1]]
+        apps.append({'_Project': PROJECT, 'id': aid, 'name': f'app-{n:02d}', 'type': 'microsoft.applicationmigration/discoveryhubs/applications',
+                     'properties': {'displayName': name, 'applicationType': R2.choice(['Custom', 'COTS']), 'businessCriticality': crit, 'complexity': cx,
+                                    'confidenceScore': round(R2.uniform(60, 95), 2), 'managedBy': 'System', 'provisioningState': 'Succeeded',
+                                    'description': f'Proposed by Azure Catalyst from the {role} servers and their dependencies.'}})
+        for k, mid in enumerate(ids, 1):
+            members.append({'_Project': PROJECT, 'id': f'{aid}/members/m-{k:03d}', 'name': f'm-{k:03d}', 'type': 'microsoft.applicationmigration/discoveryhubs/applications/members',
+                            'properties': {'memberResourceId': mid, 'provisioningState': 'Succeeded'}})
+    add('ResourceGraph_microsoft_applicationmigration_discoveryhubs_applications', apps)
+    add('ResourceGraph_microsoft_applicationmigration_discoveryhubs_applications_members', members)
+
+
 def flatten(obj, prefix, target, depth=0):
     if obj is None:
         if prefix: target[prefix] = ''
