@@ -3,6 +3,9 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
 import { buildReport } from './build-report.mjs';
+import { readFileSync, writeFileSync, mkdtempSync, cpSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const template = root + 'src/waypoint/template/waypoint.html';
@@ -69,7 +72,7 @@ test('data explorer lists every dataset with all fields', async () => {
   const { win, doc } = await load(buildReport(sample, template));
   win.WagonmasterWaypoint.show('explorer');
   const options = [...doc.querySelectorAll('main select[aria-label=Dataset] option')].map((o) => o.value);
-  assert.equal(options.length, 30);
+  assert.equal(options.length, 32);
   assert.ok(options.includes('Discovery_VMware_Machines'));
   const headers = [...doc.querySelectorAll('main th')].map((th) => th.textContent);
   assert.ok(headers.length > 5);
@@ -145,5 +148,59 @@ test('Azure Local sample: target detected, migration tracked, estimate recalcula
   assert.ok(two.needRawTb < base.needRawTb, 'two way mirror needs less raw storage');
   for (const key of ['migration.name', 'migration.state', 'migration.targetCluster', 'migration.instanceType']) {
     assert.equal(wm.coverage[key].hit, wm.coverage[key].seen, `${key} matched every record`);
+  }
+});
+
+function readSample(name) {
+  return JSON.parse(readFileSync(join(sample, 'json', name + '.json'), 'utf8').replace(/^﻿/, ''));
+}
+function optionFor(doc, pattern) {
+  const sel = doc.querySelector('main select[aria-label=Assessment]');
+  const opt = [...sel.options].find((o) => pattern.test(o.textContent));
+  return { sel, opt };
+}
+
+test('project level (AssessmentV2) machine assessments are read and labelled', async () => {
+  const { win, doc, errors } = await load(buildReport(sample, template));
+  assert.deepEqual(errors, []);
+  const wm = win.WagonmasterWaypoint;
+  assert.equal(wm.model.assessments, 3, 'two group based and one project level');
+  const v2Rows = readSample('AssessmentV2_Machine_AssessedMachines').length;
+  wm.show('assessments');
+  assert.match(doc.querySelector('main select[aria-label=Assessment]').textContent, /group: all-servers/);
+  const { sel, opt } = optionFor(doc, /vmware-as-is\s+\(project level, \d+ servers\)/);
+  assert.ok(opt, 'project level assessment listed');
+  sel.value = opt.value;
+  sel.dispatchEvent(new win.Event('change'));
+  assert.equal(tileValue(doc, 'Servers assessed'), String(v2Rows));
+  assert.match(tileValue(doc, 'Monthly cost'), /^\$[\d,]+$/);
+  assert.match(doc.querySelector('main').textContent, /Security and management/);
+  const cov = wm.coverage;
+  for (const key of ['assessedV2.name', 'assessedV2.machineId', 'assessedV2.suitability', 'assessedV2.total', 'assessmentV2.location']) {
+    assert.ok(cov[key], `${key} was read`);
+    assert.equal(cov[key].hit, cov[key].seen, `${key} matched every record`);
+  }
+});
+
+test('reads a list wrapped twice and falls back to the Resource Graph copy of assessed machines', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'waypoint-'));
+  try {
+    cpSync(sample, dir, { recursive: true });
+    const strip = (rec) => Object.fromEntries(Object.entries(rec).filter(([k]) => !k.startsWith('_')));
+    const list = readSample('AssessmentV2_Machine');
+    writeFileSync(join(dir, 'json', 'AssessmentV2_Machine.json'), JSON.stringify([{ _Project: list[0]._Project, value: list.map(strip) }]));
+    const rows = readSample('AssessmentV2_Machine_AssessedMachines').map((r) => ({ _Project: r._Project, ...strip(r) }));
+    rmSync(join(dir, 'json', 'AssessmentV2_Machine_AssessedMachines.json'));
+    writeFileSync(join(dir, 'json', 'ResourceGraph_assessmentprojects_assessments_assessedmachines.json'), JSON.stringify(rows));
+    const { win, doc, errors } = await load(buildReport(dir, template));
+    assert.deepEqual(errors, []);
+    assert.equal(win.WagonmasterWaypoint.model.assessments, 3, 'the wrapped list is unwrapped, not counted as a second assessment');
+    win.WagonmasterWaypoint.show('assessments');
+    assert.match(doc.querySelector('main').textContent, /read from the Resource Graph copy/);
+    const { opt } = optionFor(doc, /vmware-as-is\s+\(project level, (\d+) servers\)/);
+    assert.ok(opt, 'rows joined to the assessment by the name in their id');
+    assert.match(opt.textContent, new RegExp(`, ${rows.length} servers`));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
   }
 });
