@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { buildModel, osFamily, unwrapRecords, type DatasetSource } from '../../../src/waypoint/app/src/model/build';
+import { buildModel, NameIndex, osFamily, unwrapRecords, type DatasetSource } from '../../../src/waypoint/app/src/model/build';
 import { get, FieldReader, MAP } from '../../../src/waypoint/app/src/model/fields';
 
 const repo = resolve(process.cwd(), '../../..');
@@ -136,4 +136,53 @@ test('a dataset that fails to load is reported, the rest still builds', async ()
   });
   expect(m.servers).toHaveLength(1);
   expect(m.datasetErrors).toEqual([{ name: 'Discovery_Sql_Servers', error: 'broken' }]);
+});
+
+test('NameIndex: a full name wins, a short name only when it is unambiguous', () => {
+  const idx = new NameIndex<string>();
+  idx.add(['SQL', 'sql.a.example'], 'A');
+  idx.add(['sql.b.example'], 'B');
+  idx.add(['web01', 'web01.corp.example'], 'W');
+  expect(idx.find('SQL.B.EXAMPLE')).toBe('B');
+  expect(idx.find('sql.a.example')).toBe('A');
+  expect(idx.find('sql')).toBe('A');
+  expect(idx.find('sql.c.example')).toBeNull();
+  expect(idx.find('web01.other.example')).toBe('W');
+  expect(idx.find('')).toBeNull();
+});
+
+test('servers with the same short name in two domains are not confused', async () => {
+  const m = await buildModel(memorySource({
+    Discovery_VMware_Machines: [
+      { id: '/m/a', properties: { displayName: 'sql', vmFqdn: 'sql.a.example' } },
+      { id: '/m/b', properties: { displayName: 'sql', vmFqdn: 'sql.b.example' } },
+    ],
+    Discovery_Sql_Servers: [
+      { id: '/i/b', properties: { sqlServerName: 'MSSQLSERVER', hostName: 'sql.b.example' } },
+      { id: '/i/x', properties: { sqlServerName: 'MSSQLSERVER', hostName: 'sql' } },
+    ],
+    Discovery_Sql_Databases: [
+      { id: '/d/1', properties: { databaseName: 'one', sqlServerName: 'MSSQLSERVER', hostname: 'sql.b.example' } },
+    ],
+  }));
+  const [b, x] = m.sqlInstances;
+  expect(b.server?.id).toBe('/m/b');
+  expect(x.server, 'ambiguous short name links to nothing').toBeNull();
+  expect(m.sqlDatabases[0].instance).toBe(b);
+});
+
+test('software, frameworks and bindings are read through the field map', async () => {
+  const m = await buildModel(memorySource({
+    Discovery_VMware_Machines: [{ id: '/m/a', properties: { displayName: 'A' } }],
+    Discovery_SoftwareInventory: [{ _Machine: 'A', _MachineId: '/m/a', properties: { appsAndRoles: {
+      applications: [{ name: 'App', provider: 'Pub', version: '1.0' }], features: [{ name: 'Web-Server', featureType: 'Role' }] } } }],
+    Discovery_IIS_WebApps: [{ id: '/w/1', properties: { displayName: 'Site', machineArmIds: ['/m/a'],
+      frameworks: [{ name: '.NET', version: '4.8' }], bindings: [{ protocol: 'https', hostName: 'site.example', port: '443' }] } }],
+  }));
+  expect(m.software.map((s) => `${s.kind}:${s.name}:${s.publisher}:${s.version}`)).toEqual(['Application:App:Pub:1.0', 'Role:Web-Server::']);
+  expect(m.webApps[0]).toMatchObject({ frameworks: '.NET 4.8', bindings: 'https:site.example:443' });
+  for (const key of ['softwareApp.name', 'softwareApp.publisher', 'softwareFeature.type', 'framework.name', 'binding.port']) {
+    const row = m.coverage.find((r) => `${r.entity}.${r.field}` === key);
+    expect(row?.hit, key).toBe(1);
+  }
 });

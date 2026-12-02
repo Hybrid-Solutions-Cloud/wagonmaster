@@ -47,6 +47,40 @@ export function unwrapRecords(records: unknown[]): unknown[] {
   return out;
 }
 
+/**
+ * Finds an item by host name. A full name (fqdn) match wins. The short name (before the
+ * first dot) is used only when it points to exactly one item, so sql.a.example and
+ * sql.b.example are never confused.
+ */
+export class NameIndex<T> {
+  // null marks a name shared by two different items: ambiguous, so it matches nothing.
+  private full = new Map<string, T | null>();
+  private short = new Map<string, T | null>();
+
+  private static put<T>(map: Map<string, T | null>, key: string, item: T) {
+    const seen = map.get(key);
+    if (seen === undefined) map.set(key, item);
+    else if (seen !== item) map.set(key, null);
+  }
+
+  add(names: string[], item: T): void {
+    for (const n of names) {
+      const full = lower(n).trim();
+      if (!full) continue;
+      NameIndex.put(this.full, full, item);
+      NameIndex.put(this.short, shortName(full), item);
+    }
+  }
+
+  find(name: string): T | null {
+    const full = lower(name).trim();
+    if (!full) return null;
+    const exact = this.full.get(full);
+    if (exact !== undefined) return exact;
+    return this.short.get(shortName(full)) ?? null;
+  }
+}
+
 function bool(v: unknown) { return v === true || lower(v) === 'true'; }
 function ids(v: unknown[]): string[] { return v.map(lower).filter(Boolean); }
 
@@ -99,14 +133,14 @@ export async function buildModel(source: DatasetSource): Promise<Model> {
     });
   }
   const serverById = new Map<string, Server>();
-  const serverByName = new Map<string, Server>();
+  const serverByName = new NameIndex<Server>();
   for (const s of servers) {
     if (s.id) serverById.set(lower(s.id), s);
-    for (const n of [s.name, s.fqdn]) { const k = shortName(n); if (k && !serverByName.has(k)) serverByName.set(k, s); }
+    serverByName.add([s.name, s.fqdn], s);
   }
   const findServer = (machineIds: string[], hostName: string): Server | null => {
     for (const id of machineIds) { const s = serverById.get(id); if (s) return s; }
-    return hostName ? serverByName.get(shortName(hostName)) ?? null : null;
+    return serverByName.find(hostName);
   };
 
   // Estate ------------------------------------------------------------------------------
@@ -147,15 +181,20 @@ export async function buildModel(source: DatasetSource): Promise<Model> {
     return inst;
   });
   const instById = new Map(sqlInstances.filter((s) => s.id).map((s) => [lower(s.id), s]));
-  const instByHostName = new Map(sqlInstances.map((s) => [`${shortName(s.host)}\\${lower(s.name)}`, s]));
+  // Instances by host and instance name: one index per instance name, keyed by host.
+  const instByName = new Map<string, NameIndex<SqlInstance>>();
+  for (const s of sqlInstances) {
+    const k = lower(s.name);
+    if (!instByName.has(k)) instByName.set(k, new NameIndex());
+    instByName.get(k)!.add([s.host, s.server?.name ?? '', s.server?.fqdn ?? ''], s);
+  }
   const sqlDatabases: SqlDatabase[] = (await read('Discovery_Sql_Databases')).map((rec, i) => {
     const id = f.str(rec, 'sqlDatabase', 'id');
     const instanceName = f.str(rec, 'sqlDatabase', 'instance');
     const host = f.str(rec, 'sqlDatabase', 'host');
-    const byName = instanceName.includes('\\')
-      ? instByHostName.get(`${shortName(instanceName.split('\\')[0])}\\${lower(instanceName.split('\\')[1])}`)
-      : instByHostName.get(`${shortName(host)}\\${lower(instanceName)}`);
-    const instance = instById.get(lower(f.str(rec, 'sqlDatabase', 'instanceId'))) ?? byName ?? null;
+    const [h, n] = instanceName.includes('\\') ? instanceName.split('\\') : [host, instanceName];
+    const byName = instByName.get(lower(n))?.find(h) ?? null;
+    const instance = instById.get(lower(f.str(rec, 'sqlDatabase', 'instanceId'))) ?? byName;
     const db: SqlDatabase = {
       key: keyOf(id, 'Discovery_Sql_Databases', i), id, name: f.str(rec, 'sqlDatabase', 'name') || '(unnamed)', dataset: 'Discovery_Sql_Databases', record: rec,
       instanceName, host, sizeMb: f.num(rec, 'sqlDatabase', 'sizeMb'), compat: f.str(rec, 'sqlDatabase', 'compat'), status: f.str(rec, 'sqlDatabase', 'status'),
@@ -208,12 +247,12 @@ export async function buildModel(source: DatasetSource): Promise<Model> {
       const app: WebApp = {
         key: keyOf(id, dataset, i), id, name: f.str(rec, 'webApp', 'name') || '(unnamed)', dataset, record: rec,
         type: f.str(rec, 'webApp', 'type') || (kind === 'iis' ? 'IIS' : kind === 'tomcat' ? 'Tomcat' : kind),
-        frameworks: fw.map((x) => (x && typeof x === 'object' ? [(x as Record<string, unknown>).name, (x as Record<string, unknown>).version].filter(Boolean).join(' ') : String(x))).filter(Boolean).join(', '),
-        bindings: bindings.map((b) => {
-          if (!b || typeof b !== 'object') return String(b);
-          const x = b as Record<string, unknown>;
-          return [x.protocol, x.hostName || x.ipAddress, x.port].filter((v) => v != null && v !== '').join(':');
-        }).join(', '),
+        frameworks: fw.map((x) => (x && typeof x === 'object'
+          ? [f.str(x, 'framework', 'name'), f.str(x, 'framework', 'version')].filter(Boolean).join(' ')
+          : String(x))).filter(Boolean).join(', '),
+        bindings: bindings.map((b) => (b && typeof b === 'object'
+          ? [f.str(b, 'binding', 'protocol'), f.str(b, 'binding', 'host'), f.str(b, 'binding', 'port')].filter(Boolean).join(':')
+          : String(b))).join(', '),
         support: f.str(rec, 'webApp', 'support'), machineName, servers,
         webServer: webServerById.get(lower(f.str(rec, 'webApp', 'webServerId'))) ?? null, applications: [],
       };
@@ -228,19 +267,18 @@ export async function buildModel(source: DatasetSource): Promise<Model> {
   for (const rec of await read('Discovery_SoftwareInventory')) {
     const serverName = f.str(rec, 'software', 'machine');
     const server = findServer(ids([f.read(rec, 'software', 'machineId')]), serverName);
-    const add = (item: unknown, kind: string) => {
-      if (!item || typeof item !== 'object') return;
-      const x = item as Record<string, unknown>;
-      const s: SoftwareInstall = {
-        name: String(x.name ?? x.displayName ?? ''), publisher: String(x.provider ?? x.publisher ?? ''), version: String(x.version ?? ''),
-        kind, server, serverName: server?.name ?? serverName,
-      };
+    const add = (s: SoftwareInstall) => {
       if (!s.name) return;
       software.push(s);
       server?.software.push(s);
     };
-    for (const a of f.list(rec, 'software', 'apps')) add(a, 'Application');
-    for (const ft of f.list(rec, 'software', 'features')) add(ft, String((ft as Record<string, unknown>)?.featureType ?? 'Feature'));
+    const where = { server, serverName: server?.name ?? serverName };
+    for (const a of f.list(rec, 'software', 'apps')) {
+      add({ name: f.str(a, 'softwareApp', 'name'), publisher: f.str(a, 'softwareApp', 'publisher'), version: f.str(a, 'softwareApp', 'version'), kind: 'Application', ...where });
+    }
+    for (const ft of f.list(rec, 'software', 'features')) {
+      add({ name: f.str(ft, 'softwareFeature', 'name'), publisher: '', version: '', kind: f.str(ft, 'softwareFeature', 'type') || 'Feature', ...where });
+    }
   }
 
   // Other databases ---------------------------------------------------------------------

@@ -110,6 +110,10 @@ export const MAP = {
     apps: ['properties.appsAndRoles.applications', 'properties.applications'],
     features: ['properties.appsAndRoles.features', 'properties.features'],
   },
+  softwareApp: { name: ['name', 'displayName'], publisher: ['provider', 'publisher'], version: ['version'] },
+  softwareFeature: { name: ['name', 'displayName'], type: ['featureType'] },
+  framework: { name: ['name'], version: ['version'] },
+  binding: { protocol: ['protocol'], host: ['hostName', 'ipAddress'], port: ['port'] },
   dbInstance: {
     id: ['id'],
     name: ['properties.displayName', 'properties.dbName', 'name'],
