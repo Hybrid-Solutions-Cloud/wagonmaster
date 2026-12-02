@@ -120,17 +120,17 @@ for m, _, _, _ in sql_hosts:
     ndb = R.randrange(1, 9)
     inst = {'_Project': PROJECT, '_Site': 'iic-master-site', '_SqlSite': 'iic-sql-site', 'id': f'{sqlsite}/sqlServers/{host}-mssqlserver',
             'name': f'{host}-mssqlserver', 'type': 'Microsoft.OffAzure/MasterSites/SqlSites/sqlServers',
-            'properties': {'sqlServerName': 'MSSQLSERVER', 'hostName': host, 'version': ver, 'sqlServerVersion': vname, 'edition': R.choice(['Standard', 'Enterprise', 'Developer']),
+            'properties': {'sqlServerName': 'MSSQLSERVER', 'hostName': host, 'version': vname, 'edition': R.choice(['Standard', 'Enterprise', 'Developer']),
                            'numberOfUserDatabases': ndb, 'isHighAvailabilityEnabled': R.random() < 0.25, 'isClustered': False, 'status': 'Running',
-                           'machineArmIds': [m['id']], 'productSupportStatus': {'supportStatus': support}, 'maxServerMemoryInUseInMb': R.choice([8192, 16384, 32768]),
+                           'machineArmIds': [m['id']], 'productSupportStatus': {'supportStatus': support, 'currentVersion': ver}, 'maxServerMemoryInUseInMb': R.choice([8192, 16384, 32768]),
                            'logicalCpuCount': m['properties']['numberOfProcessorCore']}}
     add('Discovery_Sql_Servers', [inst])
     sql_instances.append((inst, m))
     for d in range(ndb):
         dbn = R.choice(['Orders', 'Billing', 'Inventory', 'HR', 'Telemetry', 'Catalog', 'Reporting', 'Identity', 'Ledger']) + f'{d + 1:02d}'
         add('Discovery_Sql_Databases', [{'_Project': PROJECT, '_Site': 'iic-master-site', '_SqlSite': 'iic-sql-site', 'id': f'{sqlsite}/sqlDatabases/{host}-{dbn}',
-                                         'name': f'{host}-{dbn}', 'properties': {'databaseName': dbn, 'sqlServerName': f'{host}\\MSSQLSERVER', 'hostName': host,
-                                                                                'sizeMb': round(R.uniform(200, 180000), 1), 'compatibilityLevel': R.choice(['Compatibility110', 'Compatibility130', 'Compatibility150']),
+                                         'name': f'{host}-{dbn}', 'properties': {'databaseName': dbn, 'sqlServerName': f'{host}\\MSSQLSERVER', 'hostname': host,
+                                                                                'sizeMB': round(R.uniform(200, 180000), 1), 'compatibilityLevel': R.choice(['Compatibility110', 'Compatibility130', 'Compatibility150']),
                                                                                 'status': 'Online'}}])
 add('Discovery_SqlSites', [{'_Project': PROJECT, '_Site': 'iic-master-site', 'id': sqlsite, 'name': 'iic-sql-site', 'properties': {'provisioningState': 'Succeeded'}}])
 add('Discovery_WebAppSites', [{'_Project': PROJECT, '_Site': 'iic-master-site', 'id': websites, 'name': 'iic-webapp-site', 'properties': {'provisioningState': 'Succeeded'}}])
@@ -282,7 +282,7 @@ else:
         add('Assessment_SQL_AssessedInstances', [{'_Project': PROJECT, '_AssessmentProject': 'iic-migrate-assessment', '_Group': 'all-servers', '_Assessment': 'sql-estate',
                                                   'id': f"{sql_id}/assessedSqlInstances/{inst['name']}", 'name': inst['name'],
                                                   'properties': {'instanceName': 'MSSQLSERVER', 'machineName': inst['properties']['hostName'], 'machineArmId': m['id'],
-                                                                 'sqlEdition': inst['properties']['edition'], 'sqlVersion': inst['properties']['sqlServerVersion'],
+                                                                 'sqlEdition': inst['properties']['edition'], 'sqlVersion': inst['properties']['version'],
                                                                  'numberOfCoresAllocated': inst['properties']['logicalCpuCount'], 'percentageCoresUtilization': round(R.uniform(5, 70), 1),
                                                                  'recommendedAzureSqlTargetType': target, 'recommendedSuitability': suit,
                                                                  'azureSqlMISuitabilityDetails': {'suitability': suit, 'monthlyComputeCost': cost, 'monthlyStorageCost': round(cost * 0.12, 2),

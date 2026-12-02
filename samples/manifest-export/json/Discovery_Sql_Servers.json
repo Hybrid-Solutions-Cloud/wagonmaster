@@ -9,8 +9,7 @@
   "properties": {
    "sqlServerName": "MSSQLSERVER",
    "hostName": "iic-sql-003",
-   "version": "13.0.5026.0",
-   "sqlServerVersion": "SQL Server 2016",
+   "version": "SQL Server 2016",
    "edition": "Standard",
    "numberOfUserDatabases": 3,
    "isHighAvailabilityEnabled": false,
@@ -20,7 +19,8 @@
     "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-sql-003-7746f0"
    ],
    "productSupportStatus": {
-    "supportStatus": "Extended"
+    "supportStatus": "Extended",
+    "currentVersion": "13.0.5026.0"
    },
    "maxServerMemoryInUseInMb": 8192,
    "logicalCpuCount": 4
@@ -36,8 +36,7 @@
   "properties": {
    "sqlServerName": "MSSQLSERVER",
    "hostName": "iic-sql-010",
-   "version": "14.0.2037.2",
-   "sqlServerVersion": "SQL Server 2017",
+   "version": "SQL Server 2017",
    "edition": "Developer",
    "numberOfUserDatabases": 2,
    "isHighAvailabilityEnabled": false,
@@ -47,7 +46,8 @@
     "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-sql-010-4df9f7"
    ],
    "productSupportStatus": {
-    "supportStatus": "Extended"
+    "supportStatus": "Extended",
+    "currentVersion": "14.0.2037.2"
    },
    "maxServerMemoryInUseInMb": 32768,
    "logicalCpuCount": 4
@@ -63,8 +63,7 @@
   "properties": {
    "sqlServerName": "MSSQLSERVER",
    "hostName": "iic-sql-019",
-   "version": "13.0.5026.0",
-   "sqlServerVersion": "SQL Server 2016",
+   "version": "SQL Server 2016",
    "edition": "Developer",
    "numberOfUserDatabases": 8,
    "isHighAvailabilityEnabled": false,
@@ -74,7 +73,8 @@
     "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-sql-019-614604"
    ],
    "productSupportStatus": {
-    "supportStatus": "Extended"
+    "supportStatus": "Extended",
+    "currentVersion": "13.0.5026.0"
    },
    "maxServerMemoryInUseInMb": 32768,
    "logicalCpuCount": 8
@@ -90,8 +90,7 @@
   "properties": {
    "sqlServerName": "MSSQLSERVER",
    "hostName": "iic-sql-040",
-   "version": "13.0.5026.0",
-   "sqlServerVersion": "SQL Server 2016",
+   "version": "SQL Server 2016",
    "edition": "Enterprise",
    "numberOfUserDatabases": 5,
    "isHighAvailabilityEnabled": false,
@@ -101,7 +100,8 @@
     "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-sql-040-75937c"
    ],
    "productSupportStatus": {
-    "supportStatus": "Extended"
+    "supportStatus": "Extended",
+    "currentVersion": "13.0.5026.0"
    },
    "maxServerMemoryInUseInMb": 16384,
    "logicalCpuCount": 4
@@ -117,8 +117,7 @@
   "properties": {
    "sqlServerName": "MSSQLSERVER",
    "hostName": "iic-sql-054",
-   "version": "15.0.2000.5",
-   "sqlServerVersion": "SQL Server 2019",
+   "version": "SQL Server 2019",
    "edition": "Enterprise",
    "numberOfUserDatabases": 1,
    "isHighAvailabilityEnabled": false,
@@ -128,7 +127,8 @@
     "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-sql-054-ea6a2b"
    ],
    "productSupportStatus": {
-    "supportStatus": "Mainstream"
+    "supportStatus": "Mainstream",
+    "currentVersion": "15.0.2000.5"
    },
    "maxServerMemoryInUseInMb": 16384,
    "logicalCpuCount": 8
@@ -144,8 +144,7 @@
   "properties": {
    "sqlServerName": "MSSQLSERVER",
    "hostName": "iic-sql-080",
-   "version": "14.0.2037.2",
-   "sqlServerVersion": "SQL Server 2017",
+   "version": "SQL Server 2017",
    "edition": "Enterprise",
    "numberOfUserDatabases": 8,
    "isHighAvailabilityEnabled": false,
@@ -155,7 +154,8 @@
     "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-sql-080-c44933"
    ],
    "productSupportStatus": {
-    "supportStatus": "Extended"
+    "supportStatus": "Extended",
+    "currentVersion": "14.0.2037.2"
    },
    "maxServerMemoryInUseInMb": 16384,
    "logicalCpuCount": 16
@@ -171,8 +171,7 @@
   "properties": {
    "sqlServerName": "MSSQLSERVER",
    "hostName": "iic-sql-092",
-   "version": "14.0.2037.2",
-   "sqlServerVersion": "SQL Server 2017",
+   "version": "SQL Server 2017",
    "edition": "Developer",
    "numberOfUserDatabases": 3,
    "isHighAvailabilityEnabled": false,
@@ -182,7 +181,8 @@
     "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-sql-092-47af62"
    ],
    "productSupportStatus": {
-    "supportStatus": "Extended"
+    "supportStatus": "Extended",
+    "currentVersion": "14.0.2037.2"
    },
    "maxServerMemoryInUseInMb": 32768,
    "logicalCpuCount": 8
@@ -198,8 +198,7 @@
   "properties": {
    "sqlServerName": "MSSQLSERVER",
    "hostName": "iic-sql-099",
-   "version": "14.0.2037.2",
-   "sqlServerVersion": "SQL Server 2017",
+   "version": "SQL Server 2017",
    "edition": "Standard",
    "numberOfUserDatabases": 1,
    "isHighAvailabilityEnabled": false,
@@ -209,7 +208,8 @@
     "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-sql-099-602949"
    ],
    "productSupportStatus": {
-    "supportStatus": "Extended"
+    "supportStatus": "Extended",
+    "currentVersion": "14.0.2037.2"
    },
    "maxServerMemoryInUseInMb": 32768,
    "logicalCpuCount": 16
@@ -225,8 +225,7 @@
   "properties": {
    "sqlServerName": "MSSQLSERVER",
    "hostName": "iic-sql-126",
-   "version": "11.0.7001.0",
-   "sqlServerVersion": "SQL Server 2012",
+   "version": "SQL Server 2012",
    "edition": "Standard",
    "numberOfUserDatabases": 2,
    "isHighAvailabilityEnabled": false,
@@ -236,7 +235,8 @@
     "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-sql-126-ff7874"
    ],
    "productSupportStatus": {
-    "supportStatus": "Unsupported"
+    "supportStatus": "Unsupported",
+    "currentVersion": "11.0.7001.0"
    },
    "maxServerMemoryInUseInMb": 16384,
    "logicalCpuCount": 2
@@ -252,8 +252,7 @@
   "properties": {
    "sqlServerName": "MSSQLSERVER",
    "hostName": "iic-sql-128",
-   "version": "11.0.7001.0",
-   "sqlServerVersion": "SQL Server 2012",
+   "version": "SQL Server 2012",
    "edition": "Developer",
    "numberOfUserDatabases": 2,
    "isHighAvailabilityEnabled": false,
@@ -263,7 +262,8 @@
     "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-sql-128-1a98ec"
    ],
    "productSupportStatus": {
-    "supportStatus": "Unsupported"
+    "supportStatus": "Unsupported",
+    "currentVersion": "11.0.7001.0"
    },
    "maxServerMemoryInUseInMb": 16384,
    "logicalCpuCount": 8
@@ -279,8 +279,7 @@
   "properties": {
    "sqlServerName": "MSSQLSERVER",
    "hostName": "iic-sql-146",
-   "version": "11.0.7001.0",
-   "sqlServerVersion": "SQL Server 2012",
+   "version": "SQL Server 2012",
    "edition": "Standard",
    "numberOfUserDatabases": 5,
    "isHighAvailabilityEnabled": true,
@@ -290,7 +289,8 @@
     "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-sql-146-016307"
    ],
    "productSupportStatus": {
-    "supportStatus": "Unsupported"
+    "supportStatus": "Unsupported",
+    "currentVersion": "11.0.7001.0"
    },
    "maxServerMemoryInUseInMb": 8192,
    "logicalCpuCount": 4
@@ -306,8 +306,7 @@
   "properties": {
    "sqlServerName": "MSSQLSERVER",
    "hostName": "iic-sql-159",
-   "version": "15.0.2000.5",
-   "sqlServerVersion": "SQL Server 2019",
+   "version": "SQL Server 2019",
    "edition": "Enterprise",
    "numberOfUserDatabases": 1,
    "isHighAvailabilityEnabled": true,
@@ -317,7 +316,8 @@
     "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-sql-159-8a4860"
    ],
    "productSupportStatus": {
-    "supportStatus": "Mainstream"
+    "supportStatus": "Mainstream",
+    "currentVersion": "15.0.2000.5"
    },
    "maxServerMemoryInUseInMb": 8192,
    "logicalCpuCount": 4
@@ -333,8 +333,7 @@
   "properties": {
    "sqlServerName": "MSSQLSERVER",
    "hostName": "iic-sql-208",
-   "version": "11.0.7001.0",
-   "sqlServerVersion": "SQL Server 2012",
+   "version": "SQL Server 2012",
    "edition": "Developer",
    "numberOfUserDatabases": 1,
    "isHighAvailabilityEnabled": false,
@@ -344,7 +343,8 @@
     "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-sql-208-147742"
    ],
    "productSupportStatus": {
-    "supportStatus": "Unsupported"
+    "supportStatus": "Unsupported",
+    "currentVersion": "11.0.7001.0"
    },
    "maxServerMemoryInUseInMb": 8192,
    "logicalCpuCount": 2
@@ -360,8 +360,7 @@
   "properties": {
    "sqlServerName": "MSSQLSERVER",
    "hostName": "iic-sql-220",
-   "version": "11.0.7001.0",
-   "sqlServerVersion": "SQL Server 2012",
+   "version": "SQL Server 2012",
    "edition": "Standard",
    "numberOfUserDatabases": 4,
    "isHighAvailabilityEnabled": false,
@@ -371,7 +370,8 @@
     "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/HyperVSites/iic-hyperv-site/machines/iic-sql-220-a22b1c"
    ],
    "productSupportStatus": {
-    "supportStatus": "Unsupported"
+    "supportStatus": "Unsupported",
+    "currentVersion": "11.0.7001.0"
    },
    "maxServerMemoryInUseInMb": 8192,
    "logicalCpuCount": 8

@@ -6,6 +6,8 @@ All notable changes to this repository are recorded here. Each tool is versioned
 
 ### Unreleased
 
+- First report built from a real export (#7). Discovery, SQL Server and web app fields matched, with three fixes: the SQL Server version name is read from `properties.version` and the build from `productSupportStatus.currentVersion` (they were the other way round), and a SQL database's host from `properties.hostname`. The sample generator now writes the real field names.
+- A large report names its three largest datasets in the size warning, instead of always suggesting the software inventory.
 - Report text says Azure Catalyst, the new name for Azure Migrate.
 - `Get-Help -Full` now shows the script's help. A blank line was missing after `#Requires`, so PowerShell ignored the whole help block.
 - Fixed `ConvertTo-HCSEmbeddedJson`: it replaced U+2028 and U+2029 with the same characters instead of their JSON escapes. The script is now plain ASCII, which also clears the analyzer BOM warning.

@@ -159,12 +159,12 @@ var MAP = {
   },
   sqlServer: {
     name: ['properties.sqlServerName', 'properties.instanceName', 'name'], host: ['properties.hostName', 'properties.machineName'],
-    version: ['properties.sqlServerVersion', 'properties.version'], build: ['properties.version'], edition: ['properties.edition', 'properties.sqlEdition'],
+    version: ['properties.version', 'properties.sqlServerVersion'], build: ['properties.productSupportStatus.currentVersion'], edition: ['properties.edition', 'properties.sqlEdition'],
     databases: ['properties.numberOfUserDatabases', 'properties.userDatabaseCount'], ha: ['properties.isHighAvailabilityEnabled'],
     support: ['properties.productSupportStatus.supportStatus'], status: ['properties.status']
   },
   sqlDatabase: {
-    name: ['properties.databaseName', 'name'], server: ['properties.sqlServerName'], host: ['properties.hostName'],
+    name: ['properties.databaseName', 'name'], server: ['properties.sqlServerName'], host: ['properties.hostname', 'properties.hostName'],
     sizeMb: ['properties.sizeMb', 'properties.sizeMB'], compat: ['properties.compatibilityLevel'], status: ['properties.status']
   },
   sqlAssessed: {

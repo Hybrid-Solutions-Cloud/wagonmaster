@@ -8,8 +8,8 @@
   "properties": {
    "databaseName": "Orders01",
    "sqlServerName": "iic-sql-003\\MSSQLSERVER",
-   "hostName": "iic-sql-003",
-   "sizeMb": 100837.9,
+   "hostname": "iic-sql-003",
+   "sizeMB": 100837.9,
    "compatibilityLevel": "Compatibility130",
    "status": "Online"
   }
@@ -23,8 +23,8 @@
   "properties": {
    "databaseName": "Reporting02",
    "sqlServerName": "iic-sql-003\\MSSQLSERVER",
-   "hostName": "iic-sql-003",
-   "sizeMb": 9939.0,
+   "hostname": "iic-sql-003",
+   "sizeMB": 9939.0,
    "compatibilityLevel": "Compatibility110",
    "status": "Online"
   }
@@ -38,8 +38,8 @@
   "properties": {
    "databaseName": "Ledger03",
    "sqlServerName": "iic-sql-003\\MSSQLSERVER",
-   "hostName": "iic-sql-003",
-   "sizeMb": 91425.3,
+   "hostname": "iic-sql-003",
+   "sizeMB": 91425.3,
    "compatibilityLevel": "Compatibility130",
    "status": "Online"
   }
@@ -53,8 +53,8 @@
   "properties": {
    "databaseName": "Ledger01",
    "sqlServerName": "iic-sql-010\\MSSQLSERVER",
-   "hostName": "iic-sql-010",
-   "sizeMb": 164432.9,
+   "hostname": "iic-sql-010",
+   "sizeMB": 164432.9,
    "compatibilityLevel": "Compatibility130",
    "status": "Online"
   }
@@ -68,8 +68,8 @@
   "properties": {
    "databaseName": "HR02",
    "sqlServerName": "iic-sql-010\\MSSQLSERVER",
-   "hostName": "iic-sql-010",
-   "sizeMb": 23997.5,
+   "hostname": "iic-sql-010",
+   "sizeMB": 23997.5,
    "compatibilityLevel": "Compatibility110",
    "status": "Online"
   }
@@ -83,8 +83,8 @@
   "properties": {
    "databaseName": "Ledger01",
    "sqlServerName": "iic-sql-019\\MSSQLSERVER",
-   "hostName": "iic-sql-019",
-   "sizeMb": 173449.9,
+   "hostname": "iic-sql-019",
+   "sizeMB": 173449.9,
    "compatibilityLevel": "Compatibility150",
    "status": "Online"
   }
@@ -98,8 +98,8 @@
   "properties": {
    "databaseName": "Reporting02",
    "sqlServerName": "iic-sql-019\\MSSQLSERVER",
-   "hostName": "iic-sql-019",
-   "sizeMb": 164248.7,
+   "hostname": "iic-sql-019",
+   "sizeMB": 164248.7,
    "compatibilityLevel": "Compatibility130",
    "status": "Online"
   }
@@ -113,8 +113,8 @@
   "properties": {
    "databaseName": "Orders03",
    "sqlServerName": "iic-sql-019\\MSSQLSERVER",
-   "hostName": "iic-sql-019",
-   "sizeMb": 147217.5,
+   "hostname": "iic-sql-019",
+   "sizeMB": 147217.5,
    "compatibilityLevel": "Compatibility130",
    "status": "Online"
   }
@@ -128,8 +128,8 @@
   "properties": {
    "databaseName": "Orders04",
    "sqlServerName": "iic-sql-019\\MSSQLSERVER",
-   "hostName": "iic-sql-019",
-   "sizeMb": 153522.2,
+   "hostname": "iic-sql-019",
+   "sizeMB": 153522.2,
    "compatibilityLevel": "Compatibility130",
    "status": "Online"
   }
@@ -143,8 +143,8 @@
   "properties": {
    "databaseName": "Telemetry05",
    "sqlServerName": "iic-sql-019\\MSSQLSERVER",
-   "hostName": "iic-sql-019",
-   "sizeMb": 177902.9,
+   "hostname": "iic-sql-019",
+   "sizeMB": 177902.9,
    "compatibilityLevel": "Compatibility110",
    "status": "Online"
   }
@@ -158,8 +158,8 @@
   "properties": {
    "databaseName": "HR06",
    "sqlServerName": "iic-sql-019\\MSSQLSERVER",
-   "hostName": "iic-sql-019",
-   "sizeMb": 94690.9,
+   "hostname": "iic-sql-019",
+   "sizeMB": 94690.9,
    "compatibilityLevel": "Compatibility130",
    "status": "Online"
   }
@@ -173,8 +173,8 @@
   "properties": {
    "databaseName": "Billing07",
    "sqlServerName": "iic-sql-019\\MSSQLSERVER",
-   "hostName": "iic-sql-019",
-   "sizeMb": 160986.0,
+   "hostname": "iic-sql-019",
+   "sizeMB": 160986.0,
    "compatibilityLevel": "Compatibility130",
    "status": "Online"
   }
@@ -188,8 +188,8 @@
   "properties": {
    "databaseName": "HR08",
    "sqlServerName": "iic-sql-019\\MSSQLSERVER",
-   "hostName": "iic-sql-019",
-   "sizeMb": 61231.1,
+   "hostname": "iic-sql-019",
+   "sizeMB": 61231.1,
    "compatibilityLevel": "Compatibility110",
    "status": "Online"
   }
@@ -203,8 +203,8 @@
   "properties": {
    "databaseName": "Orders01",
    "sqlServerName": "iic-sql-040\\MSSQLSERVER",
-   "hostName": "iic-sql-040",
-   "sizeMb": 26062.6,
+   "hostname": "iic-sql-040",
+   "sizeMB": 26062.6,
    "compatibilityLevel": "Compatibility150",
    "status": "Online"
   }
@@ -218,8 +218,8 @@
   "properties": {
    "databaseName": "Catalog02",
    "sqlServerName": "iic-sql-040\\MSSQLSERVER",
-   "hostName": "iic-sql-040",
-   "sizeMb": 31061.3,
+   "hostname": "iic-sql-040",
+   "sizeMB": 31061.3,
    "compatibilityLevel": "Compatibility110",
    "status": "Online"
   }
@@ -233,8 +233,8 @@
   "properties": {
    "databaseName": "Reporting03",
    "sqlServerName": "iic-sql-040\\MSSQLSERVER",
-   "hostName": "iic-sql-040",
-   "sizeMb": 131216.7,
+   "hostname": "iic-sql-040",
+   "sizeMB": 131216.7,
    "compatibilityLevel": "Compatibility150",
    "status": "Online"
   }
@@ -248,8 +248,8 @@
   "properties": {
    "databaseName": "Telemetry04",
    "sqlServerName": "iic-sql-040\\MSSQLSERVER",
-   "hostName": "iic-sql-040",
-   "sizeMb": 178442.6,
+   "hostname": "iic-sql-040",
+   "sizeMB": 178442.6,
    "compatibilityLevel": "Compatibility110",
    "status": "Online"
   }
@@ -263,8 +263,8 @@
   "properties": {
    "databaseName": "Ledger05",
    "sqlServerName": "iic-sql-040\\MSSQLSERVER",
-   "hostName": "iic-sql-040",
-   "sizeMb": 43967.5,
+   "hostname": "iic-sql-040",
+   "sizeMB": 43967.5,
    "compatibilityLevel": "Compatibility130",
    "status": "Online"
   }
@@ -278,8 +278,8 @@
   "properties": {
    "databaseName": "Identity01",
    "sqlServerName": "iic-sql-054\\MSSQLSERVER",
-   "hostName": "iic-sql-054",
-   "sizeMb": 115231.8,
+   "hostname": "iic-sql-054",
+   "sizeMB": 115231.8,
    "compatibilityLevel": "Compatibility130",
    "status": "Online"
   }
@@ -293,8 +293,8 @@
   "properties": {
    "databaseName": "Billing01",
    "sqlServerName": "iic-sql-080\\MSSQLSERVER",
-   "hostName": "iic-sql-080",
-   "sizeMb": 174847.9,
+   "hostname": "iic-sql-080",
+   "sizeMB": 174847.9,
    "compatibilityLevel": "Compatibility130",
    "status": "Online"
   }
@@ -308,8 +308,8 @@
   "properties": {
    "databaseName": "Telemetry02",
    "sqlServerName": "iic-sql-080\\MSSQLSERVER",
-   "hostName": "iic-sql-080",
-   "sizeMb": 168166.9,
+   "hostname": "iic-sql-080",
+   "sizeMB": 168166.9,
    "compatibilityLevel": "Compatibility130",
    "status": "Online"
   }
@@ -323,8 +323,8 @@
   "properties": {
    "databaseName": "Reporting03",
    "sqlServerName": "iic-sql-080\\MSSQLSERVER",
-   "hostName": "iic-sql-080",
-   "sizeMb": 36853.4,
+   "hostname": "iic-sql-080",
+   "sizeMB": 36853.4,
    "compatibilityLevel": "Compatibility110",
    "status": "Online"
   }
@@ -338,8 +338,8 @@
   "properties": {
    "databaseName": "Catalog04",
    "sqlServerName": "iic-sql-080\\MSSQLSERVER",
-   "hostName": "iic-sql-080",
-   "sizeMb": 10214.0,
+   "hostname": "iic-sql-080",
+   "sizeMB": 10214.0,
    "compatibilityLevel": "Compatibility130",
    "status": "Online"
   }
@@ -353,8 +353,8 @@
   "properties": {
    "databaseName": "Identity05",
    "sqlServerName": "iic-sql-080\\MSSQLSERVER",
-   "hostName": "iic-sql-080",
-   "sizeMb": 89929.7,
+   "hostname": "iic-sql-080",
+   "sizeMB": 89929.7,
    "compatibilityLevel": "Compatibility130",
    "status": "Online"
   }
@@ -368,8 +368,8 @@
   "properties": {
    "databaseName": "Inventory06",
    "sqlServerName": "iic-sql-080\\MSSQLSERVER",
-   "hostName": "iic-sql-080",
-   "sizeMb": 84660.8,
+   "hostname": "iic-sql-080",
+   "sizeMB": 84660.8,
    "compatibilityLevel": "Compatibility130",
    "status": "Online"
   }
@@ -383,8 +383,8 @@
   "properties": {
    "databaseName": "Ledger07",
    "sqlServerName": "iic-sql-080\\MSSQLSERVER",
-   "hostName": "iic-sql-080",
-   "sizeMb": 22486.5,
+   "hostname": "iic-sql-080",
+   "sizeMB": 22486.5,
    "compatibilityLevel": "Compatibility110",
    "status": "Online"
   }
@@ -398,8 +398,8 @@
   "properties": {
    "databaseName": "Inventory08",
    "sqlServerName": "iic-sql-080\\MSSQLSERVER",
-   "hostName": "iic-sql-080",
-   "sizeMb": 15083.2,
+   "hostname": "iic-sql-080",
+   "sizeMB": 15083.2,
    "compatibilityLevel": "Compatibility130",
    "status": "Online"
   }
@@ -413,8 +413,8 @@
   "properties": {
    "databaseName": "Reporting01",
    "sqlServerName": "iic-sql-092\\MSSQLSERVER",
-   "hostName": "iic-sql-092",
-   "sizeMb": 141894.6,
+   "hostname": "iic-sql-092",
+   "sizeMB": 141894.6,
    "compatibilityLevel": "Compatibility130",
    "status": "Online"
   }
@@ -428,8 +428,8 @@
   "properties": {
    "databaseName": "HR02",
    "sqlServerName": "iic-sql-092\\MSSQLSERVER",
-   "hostName": "iic-sql-092",
-   "sizeMb": 137804.6,
+   "hostname": "iic-sql-092",
+   "sizeMB": 137804.6,
    "compatibilityLevel": "Compatibility110",
    "status": "Online"
   }
@@ -443,8 +443,8 @@
   "properties": {
    "databaseName": "Telemetry03",
    "sqlServerName": "iic-sql-092\\MSSQLSERVER",
-   "hostName": "iic-sql-092",
-   "sizeMb": 16429.3,
+   "hostname": "iic-sql-092",
+   "sizeMB": 16429.3,
    "compatibilityLevel": "Compatibility110",
    "status": "Online"
   }
@@ -458,8 +458,8 @@
   "properties": {
    "databaseName": "Inventory01",
    "sqlServerName": "iic-sql-099\\MSSQLSERVER",
-   "hostName": "iic-sql-099",
-   "sizeMb": 73813.8,
+   "hostname": "iic-sql-099",
+   "sizeMB": 73813.8,
    "compatibilityLevel": "Compatibility110",
    "status": "Online"
   }
@@ -473,8 +473,8 @@
   "properties": {
    "databaseName": "Ledger01",
    "sqlServerName": "iic-sql-126\\MSSQLSERVER",
-   "hostName": "iic-sql-126",
-   "sizeMb": 46660.2,
+   "hostname": "iic-sql-126",
+   "sizeMB": 46660.2,
    "compatibilityLevel": "Compatibility110",
    "status": "Online"
   }
@@ -488,8 +488,8 @@
   "properties": {
    "databaseName": "Telemetry02",
    "sqlServerName": "iic-sql-126\\MSSQLSERVER",
-   "hostName": "iic-sql-126",
-   "sizeMb": 60291.3,
+   "hostname": "iic-sql-126",
+   "sizeMB": 60291.3,
    "compatibilityLevel": "Compatibility150",
    "status": "Online"
   }
@@ -503,8 +503,8 @@
   "properties": {
    "databaseName": "Identity01",
    "sqlServerName": "iic-sql-128\\MSSQLSERVER",
-   "hostName": "iic-sql-128",
-   "sizeMb": 175921.4,
+   "hostname": "iic-sql-128",
+   "sizeMB": 175921.4,
    "compatibilityLevel": "Compatibility150",
    "status": "Online"
   }
@@ -518,8 +518,8 @@
   "properties": {
    "databaseName": "Telemetry02",
    "sqlServerName": "iic-sql-128\\MSSQLSERVER",
-   "hostName": "iic-sql-128",
-   "sizeMb": 102661.4,
+   "hostname": "iic-sql-128",
+   "sizeMB": 102661.4,
    "compatibilityLevel": "Compatibility110",
    "status": "Online"
   }
@@ -533,8 +533,8 @@
   "properties": {
    "databaseName": "Ledger01",
    "sqlServerName": "iic-sql-146\\MSSQLSERVER",
-   "hostName": "iic-sql-146",
-   "sizeMb": 90955.7,
+   "hostname": "iic-sql-146",
+   "sizeMB": 90955.7,
    "compatibilityLevel": "Compatibility130",
    "status": "Online"
   }
@@ -548,8 +548,8 @@
   "properties": {
    "databaseName": "Reporting02",
    "sqlServerName": "iic-sql-146\\MSSQLSERVER",
-   "hostName": "iic-sql-146",
-   "sizeMb": 128745.7,
+   "hostname": "iic-sql-146",
+   "sizeMB": 128745.7,
    "compatibilityLevel": "Compatibility150",
    "status": "Online"
   }
@@ -563,8 +563,8 @@
   "properties": {
    "databaseName": "HR03",
    "sqlServerName": "iic-sql-146\\MSSQLSERVER",
-   "hostName": "iic-sql-146",
-   "sizeMb": 59895.1,
+   "hostname": "iic-sql-146",
+   "sizeMB": 59895.1,
    "compatibilityLevel": "Compatibility110",
    "status": "Online"
   }
@@ -578,8 +578,8 @@
   "properties": {
    "databaseName": "Reporting04",
    "sqlServerName": "iic-sql-146\\MSSQLSERVER",
-   "hostName": "iic-sql-146",
-   "sizeMb": 134483.4,
+   "hostname": "iic-sql-146",
+   "sizeMB": 134483.4,
    "compatibilityLevel": "Compatibility110",
    "status": "Online"
   }
@@ -593,8 +593,8 @@
   "properties": {
    "databaseName": "Inventory05",
    "sqlServerName": "iic-sql-146\\MSSQLSERVER",
-   "hostName": "iic-sql-146",
-   "sizeMb": 75272.3,
+   "hostname": "iic-sql-146",
+   "sizeMB": 75272.3,
    "compatibilityLevel": "Compatibility150",
    "status": "Online"
   }
@@ -608,8 +608,8 @@
   "properties": {
    "databaseName": "Reporting01",
    "sqlServerName": "iic-sql-159\\MSSQLSERVER",
-   "hostName": "iic-sql-159",
-   "sizeMb": 27566.6,
+   "hostname": "iic-sql-159",
+   "sizeMB": 27566.6,
    "compatibilityLevel": "Compatibility110",
    "status": "Online"
   }
@@ -623,8 +623,8 @@
   "properties": {
    "databaseName": "Identity01",
    "sqlServerName": "iic-sql-208\\MSSQLSERVER",
-   "hostName": "iic-sql-208",
-   "sizeMb": 137219.8,
+   "hostname": "iic-sql-208",
+   "sizeMB": 137219.8,
    "compatibilityLevel": "Compatibility110",
    "status": "Online"
   }
@@ -638,8 +638,8 @@
   "properties": {
    "databaseName": "Inventory01",
    "sqlServerName": "iic-sql-220\\MSSQLSERVER",
-   "hostName": "iic-sql-220",
-   "sizeMb": 107112.1,
+   "hostname": "iic-sql-220",
+   "sizeMB": 107112.1,
    "compatibilityLevel": "Compatibility150",
    "status": "Online"
   }
@@ -653,8 +653,8 @@
   "properties": {
    "databaseName": "Orders02",
    "sqlServerName": "iic-sql-220\\MSSQLSERVER",
-   "hostName": "iic-sql-220",
-   "sizeMb": 141635.6,
+   "hostname": "iic-sql-220",
+   "sizeMB": 141635.6,
    "compatibilityLevel": "Compatibility150",
    "status": "Online"
   }
@@ -668,8 +668,8 @@
   "properties": {
    "databaseName": "Telemetry03",
    "sqlServerName": "iic-sql-220\\MSSQLSERVER",
-   "hostName": "iic-sql-220",
-   "sizeMb": 173706.2,
+   "hostname": "iic-sql-220",
+   "sizeMB": 173706.2,
    "compatibilityLevel": "Compatibility110",
    "status": "Online"
   }
@@ -683,8 +683,8 @@
   "properties": {
    "databaseName": "HR04",
    "sqlServerName": "iic-sql-220\\MSSQLSERVER",
-   "hostName": "iic-sql-220",
-   "sizeMb": 61778.8,
+   "hostname": "iic-sql-220",
+   "sizeMB": 61778.8,
    "compatibilityLevel": "Compatibility150",
    "status": "Online"
   }
