@@ -9,7 +9,7 @@ BeforeAll {
     $script:scriptPath = (Resolve-Path (Join-Path $PSScriptRoot '../../src/manifest/Export-WagonmasterManifest.ps1')).Path
 
     # Stubs shadow the real Az cmdlets, so a missing mock fails loudly instead of calling Azure.
-    function Invoke-AzRestMethod { param([string]$Path, [string]$Uri, [string]$Method) throw 'Invoke-AzRestMethod was not mocked.' }
+    function Invoke-AzRestMethod { param([string]$Path, [string]$Uri, [string]$Method, [string]$Payload) throw 'Invoke-AzRestMethod was not mocked.' }
     function Get-AzResource { param([string]$ResourceGroupName) throw 'Get-AzResource was not mocked.' }
     function Search-AzGraph { param([string]$Query, [string]$Subscription, [int]$First, [string]$SkipToken) throw 'Search-AzGraph was not mocked.' }
 
@@ -942,6 +942,17 @@ Describe 'Choosing export areas' {
         $areas | Should -Be @('Discovery', 'Software', 'Assessments', 'BusinessCase', 'Waves')
     }
 
+    It 'adds Dependencies only when asked for, by switch or by name' {
+        $areas = Resolve-HCSExportArea
+        $areas | Should -Not -Contain 'Dependencies'
+        $areas = Resolve-HCSExportArea -IncludeDependencies
+        $areas | Should -Be @('Discovery', 'Assessments', 'BusinessCase', 'Waves', 'Migration', 'Dependencies', 'ResourceGraph')
+        $areas = Resolve-HCSExportArea -Include 'Dependencies'
+        $areas | Should -Be @('Dependencies')
+        $areas = Resolve-HCSExportArea -IncludeDependencies -Exclude 'ResourceGraph', 'Migration'
+        $areas | Should -Be @('Discovery', 'Assessments', 'BusinessCase', 'Waves', 'Dependencies')
+    }
+
     It 'adds Discovery when Software is chosen on its own' {
         $areas = Resolve-HCSExportArea -Include 'Software'
         $areas | Should -Be @('Discovery', 'Software')
@@ -985,7 +996,7 @@ Describe 'Choosing export areas' {
     It 'records areas not chosen as Skipped in the summary' {
         Add-HCSSkippedArea -Areas @('Discovery', 'Assessments', 'BusinessCase', 'Waves', 'Migration')
         $rows = @(ConvertTo-HCSSummary -CallLog @($script:manifest))
-        @($rows.Dataset) | Should -Be @('Area: ResourceGraph', 'Area: Software')
+        @($rows.Dataset) | Should -Be @('Area: Dependencies', 'Area: ResourceGraph', 'Area: Software')
         @($rows.Status | Select-Object -Unique) | Should -Be @('Skipped')
         $rows[0].Calls | Should -Be 0
     }
@@ -1029,7 +1040,7 @@ Describe 'Dry run plan and start up output' {
         ($plan | Where-Object Name -eq 'dr1').Handling | Should -Be 'Exported directly: Migration status'
         ($plan | Where-Object Name -eq 'or1').Handling | Should -Be 'Resource Graph only'
         ($plan | Where-Object Name -eq 'or1').Type | Should -Be 'Microsoft.ApplicationMigration/oracleSites'
-        ($plan | Where-Object Name -eq 'map1').Handling | Should -Be 'Resource Graph only'
+        ($plan | Where-Object Name -eq 'map1').Handling | Should -Be 'Resource Graph only: its own area is not selected'
     }
 
     It 'marks resources whose area is not selected' {
@@ -1203,6 +1214,242 @@ Describe 'Run folder setup fixes from review' {
             Join-Path $run.PartsFolder 'Rel.jsonl' | Should -Exist
         } finally {
             Pop-Location
+        }
+    }
+}
+
+Describe 'Dependency export' {
+    BeforeAll {
+        $script:mapId = "/subscriptions/$($script:sub)/resourceGroups/rg/providers/Microsoft.DependencyMap/maps/map1"
+        $script:siteId = "/subscriptions/$($script:sub)/resourceGroups/rg/providers/Microsoft.OffAzure/VMwareSites/site1"
+        $script:statusUri = 'https://management.azure.com/operations/op1?api-version=1'
+        $script:blobLink = 'https://acct1.blob.core.windows.net/exports/out.csv?sv=2024&sig=SECRETSIG'
+        $script:postPath = "$($script:mapId)/exportDependencies?api-version=2025-07-01-preview"
+        $script:locationUri = 'https://management.azure.com/results/r1?api-version=1'
+    }
+    BeforeEach {
+        $script:datasets = [ordered]@{}
+        $script:manifest = [System.Collections.Generic.List[object]]::new()
+        $script:output = $null
+        $script:deniedScopes = [ordered]@{}
+        $script:runOut = Join-Path $TestDrive "dep-$([guid]::NewGuid())"
+        New-Item -ItemType Directory -Path $script:runOut | Out-Null
+        $script:finalBody = @{ status = 'Succeeded'; properties = @{ exportedDataSasUri = $script:blobLink; statusCode = 'Ok' } }
+        $script:postResponse = [pscustomobject]@{ StatusCode = 202; Content = ''; Headers = @{ 'Azure-AsyncOperation' = $script:statusUri } }
+        Mock Invoke-AzRestMethod {
+            if ($Method -eq 'POST') { return $script:postResponse }
+            if ($Uri -eq $script:statusUri) { return New-ArmResponse -Body $script:finalBody }
+            if ($Uri -eq $script:locationUri) { return New-ArmResponse -Body @{ properties = @{ exportedDataSasUri = $script:blobLink } } }
+            New-ArmResponse -Body @{ value = @(@{ id = $script:mapId; name = 'map1' }) }
+        }
+        Mock Invoke-WebRequest { Set-Content -Path $OutFile -Value 'a,b' }
+    }
+
+    Context 'helpers' {
+        It 'reads a header from real HTTP headers in any case, and from a dictionary' {
+            $message = [System.Net.Http.HttpResponseMessage]::new()
+            $message.Headers.Add('Azure-AsyncOperation', 'https://management.azure.com/op')
+            Get-HCSResponseHeader -Response ([pscustomobject]@{ Headers = $message.Headers }) -Name 'azure-asyncoperation' | Should -Be 'https://management.azure.com/op'
+            Get-HCSResponseHeader -Response ([pscustomobject]@{ Headers = $message.Headers }) -Name 'Location' | Should -Be ''
+            Get-HCSResponseHeader -Response ([pscustomobject]@{ Headers = @{ Location = 'https://x/y' } }) -Name 'location' | Should -Be 'https://x/y'
+            Get-HCSResponseHeader -Response ([pscustomobject]@{ StatusCode = 200 }) -Name 'Location' | Should -Be ''
+        }
+
+        It 'builds the export request itself, and refuses anything that is not a dependency map' {
+            $response = Invoke-HCSArmPost -MapId $script:mapId -ApplianceName 'site1', 'site2'
+            $response.StatusCode | Should -Be 202
+            Should -Invoke Invoke-AzRestMethod -Times 1 -Exactly -ParameterFilter { $Method -eq 'POST' -and $Path -eq $script:postPath -and $Payload -eq '{"applianceNameList":["site1","site2"]}' }
+            foreach ($bad in "/subscriptions/$($script:sub)/resourceGroups/rg/providers/Microsoft.Migrate/migrateProjects/p",
+                "$($script:mapId)?x=1", "$($script:mapId)/exportDependencies", "$($script:mapId)/discoverySources/s1", 'https://evil.example/x',
+                "/subscriptions/$($script:sub)/resourceGroups/../providers/Microsoft.DependencyMap/maps/map1",
+                "/subscriptions/$($script:sub)/resourceGroups/rg/providers/Microsoft.DependencyMap/maps/..",
+                "/subscriptions/$($script:sub)/resourceGroups/rg/providers/Microsoft.DependencyMap/maps/m%2F..%2Fx",
+                '/subscriptions/not-a-guid/resourceGroups/rg/providers/Microsoft.DependencyMap/maps/map1') {
+                { Invoke-HCSArmPost -MapId $bad -ApplianceName 'a' } | Should -Throw '*only starts the dependency map export*'
+            }
+            Should -Invoke Invoke-AzRestMethod -Times 1 -Exactly
+        }
+
+        It 'follows an operation address only on an Azure management host' {
+            Get-HCSOperationAddress -Address '' | Should -Be ''
+            Get-HCSOperationAddress -Address 'https://management.azure.com/op?x=1' | Should -Be 'https://management.azure.com/op?x=1'
+            Get-HCSOperationAddress -Address 'https://management.usgovcloudapi.net/op' | Should -Be 'https://management.usgovcloudapi.net/op'
+            Get-HCSOperationAddress -Address 'https://management.azure.com/op/1?api-version=1&s=a%2Fb..c&t=638' | Should -Be 'https://management.azure.com/op/1?api-version=1&s=a%2Fb..c&t=638'
+            Get-HCSOperationAddress -Address "/subscriptions/$($script:sub)/providers/x/operations/1" | Should -Be "/subscriptions/$($script:sub)/providers/x/operations/1"
+            foreach ($bad in 'http://management.azure.com/op', 'https://evil.example/op', 'https://management.azure.com.evil.example/op', 'https://management.azure.com@evil.example/op', '//evil.example/op',
+                '/subscriptions/x/../../evil', '/subscriptions/x/..', 'https://management.azure.com/a/../b', '/subscriptions/x%2F..%2Fy', '/subscriptions/x\y') {
+                { Get-HCSOperationAddress -Address $bad } | Should -Throw '*not on an Azure management host*'
+            }
+        }
+
+        It 'turns a refused POST into an error that carries the status code' {
+            Mock Invoke-AzRestMethod { New-ArmResponse -StatusCode 403 -Body @{ error = @{ code = 'AuthorizationFailed'; message = 'no' } } }
+            $caught = $null
+            try { Invoke-HCSArmPost -MapId $script:mapId -ApplianceName 'a' } catch { $caught = $_ }
+            $caught.Exception.Message | Should -Be 'HTTP 403 AuthorizationFailed: no'
+            $caught.Exception.Data['StatusCode'] | Should -Be 403
+        }
+
+        It 'waits for a long running operation, and stops on failure or timeout' {
+            $script:polls = 0
+            Mock Invoke-AzRestMethod { $script:polls++; New-ArmResponse -Body @{ status = $(if ($script:polls -lt 3) { 'Running' } else { 'Succeeded' }); properties = @{ x = 1 } } }
+            (Wait-HCSOperation -StatusUri $script:statusUri).properties.x | Should -Be 1
+            $script:polls | Should -Be 3
+            Mock Invoke-AzRestMethod { New-ArmResponse -Body @{ status = 'Failed'; error = @{ message = 'No data in range.' } } }
+            { Wait-HCSOperation -StatusUri $script:statusUri } | Should -Throw 'The export failed. No data in range.'
+            Mock Invoke-AzRestMethod { New-ArmResponse -Body @{ status = 'Running' } }
+            { Wait-HCSOperation -StatusUri $script:statusUri -TimeoutSeconds 0 } | Should -Throw '*did not finish within 0 seconds*'
+        }
+
+        It 'accepts a final result without a status once it holds the file link' {
+            Mock Invoke-AzRestMethod { New-ArmResponse -Body @{ properties = @{ exportedDataSasUri = $script:blobLink } } }
+            (Wait-HCSOperation -StatusUri $script:statusUri -TimeoutSeconds 0).properties.exportedDataSasUri | Should -Be $script:blobLink
+            Mock Invoke-AzRestMethod { New-ArmResponse -Body @{ properties = @{ other = 1 } } }
+            { Wait-HCSOperation -StatusUri $script:statusUri -TimeoutSeconds 0 } | Should -Throw '*did not finish*'
+        }
+
+        It 'downloads only from Azure blob storage over https, without following redirects' {
+            foreach ($bad in 'http://acct1.blob.core.windows.net/x', 'https://evil.example/x?sig=1', 'https://acct1.blob.core.windows.net.evil.example/x', 'https://management.azure.com/x') {
+                { Save-HCSExportFile -Link $bad -Path (Join-Path $TestDrive 'f.csv') } | Should -Throw '*not an Azure blob storage address*'
+            }
+            Should -Invoke Invoke-WebRequest -Times 0 -Exactly
+            Save-HCSExportFile -Link $script:blobLink -Path (Join-Path $TestDrive 'f.csv')
+            Save-HCSExportFile -Link 'https://acct1.blob.core.usgovcloudapi.net/x?sig=1' -Path (Join-Path $TestDrive 'g.csv')
+            Should -Invoke Invoke-WebRequest -Times 2 -Exactly
+            Should -Invoke Invoke-WebRequest -Times 1 -Exactly -ParameterFilter { $Uri -eq $script:blobLink -and $OutFile -like '*f.csv.partial' -and $MaximumRedirection -eq 0 }
+            Join-Path $TestDrive 'f.csv' | Should -Exist
+            Join-Path $TestDrive 'f.csv.partial' | Should -Not -Exist
+        }
+
+        It 'leaves no partial file when a download fails, and keeps an earlier good file' {
+            $target = Join-Path $TestDrive "keep-$([guid]::NewGuid()).csv"
+            Set-Content -Path $target -Value 'good'
+            Mock Invoke-WebRequest { Set-Content -Path $OutFile -Value 'half'; throw 'connection lost' }
+            { Save-HCSExportFile -Link $script:blobLink -Path $target } | Should -Throw 'connection lost'
+            "$target.partial" | Should -Not -Exist
+            (Get-Content -Path $target -Raw).Trim() | Should -Be 'good'
+        }
+    }
+
+    Context 'Export-HCSDependencyData' {
+        It 'starts the export for each map, waits, and saves the file unchanged without logging the link' {
+            Export-HCSDependencyData -ResourceIds @($script:siteId, $script:mapId) -OutputFolder $script:runOut -Project 'p'
+
+            Should -Invoke Invoke-AzRestMethod -Times 1 -Exactly -ParameterFilter { $Method -eq 'POST' -and $Path -eq $script:postPath -and $Payload -eq '{"applianceNameList":["site1"]}' }
+            Should -Invoke Invoke-WebRequest -Times 1 -Exactly -ParameterFilter { $Uri -eq $script:blobLink -and $OutFile -eq "$(Join-Path (Join-Path $script:runOut 'dependencies') 'map1-dependencies.csv').partial" }
+            Join-Path (Join-Path $script:runOut 'dependencies') 'map1-dependencies.csv' | Should -Exist
+            $row = $script:manifest | Where-Object Dataset -eq 'Dependencies_Export'
+            $row.Status | Should -Be 'OK'
+            $row.Source | Should -Be "$($script:mapId)/exportDependencies"
+            $row.Message | Should -BeLike 'Saved dependencies/map1-dependencies.csv*'
+            $script:datasets['Dependencies_Maps'][0]._Project | Should -Be 'p'
+            $script:datasets.Contains('Dependencies_DiscoverySources') | Should -BeTrue
+            (ConvertTo-Json -InputObject @($script:manifest) -Depth 5) | Should -Not -Match 'SECRETSIG'
+            Should -Invoke Write-HCSLog -Times 0 -ParameterFilter { $Message -match 'SECRETSIG' }
+        }
+
+        It 'reads the final result from Location when the status document has no file link' {
+            $script:finalBody = @{ status = 'Succeeded' }
+            $script:postResponse = [pscustomobject]@{ StatusCode = 202; Content = ''; Headers = @{ 'Azure-AsyncOperation' = $script:statusUri; Location = $script:locationUri } }
+            Export-HCSDependencyData -ResourceIds @($script:siteId, $script:mapId) -OutputFolder $script:runOut -Project 'p'
+            ($script:manifest | Where-Object Dataset -eq 'Dependencies_Export').Status | Should -Be 'OK'
+            Should -Invoke Invoke-AzRestMethod -Times 1 -Exactly -ParameterFilter { $Uri -eq $script:locationUri }
+        }
+
+        It 'never sends the sign in token to an operation address off Azure management' {
+            $script:postResponse = [pscustomobject]@{ StatusCode = 202; Content = ''; Headers = @{ 'Azure-AsyncOperation' = 'https://evil.example/op?sig=SECRETSIG' } }
+            Export-HCSDependencyData -ResourceIds @($script:siteId, $script:mapId) -OutputFolder $script:runOut -Project 'p'
+            $row = $script:manifest | Where-Object Dataset -eq 'Dependencies_Export'
+            $row.Status | Should -Be 'Error'
+            $row.Message | Should -BeLike '*not on an Azure management host*'
+            Should -Invoke Invoke-AzRestMethod -Times 0 -Exactly -ParameterFilter { $Uri -like '*evil*' }
+            Should -Invoke Invoke-WebRequest -Times 0 -Exactly
+        }
+
+        It 'follows the Location header when there is no Azure-AsyncOperation header' {
+            $script:postResponse = [pscustomobject]@{ StatusCode = 202; Content = ''; Headers = @{ Location = $script:statusUri } }
+            Export-HCSDependencyData -ResourceIds @($script:siteId, $script:mapId) -OutputFolder $script:runOut -Project 'p'
+            ($script:manifest | Where-Object Dataset -eq 'Dependencies_Export').Status | Should -Be 'OK'
+        }
+
+        It 'uses a result returned straight away, with no operation to follow' {
+            $script:postResponse = [pscustomobject]@{ StatusCode = 200; Content = ($script:finalBody | ConvertTo-Json -Depth 5 -Compress); Headers = @{} }
+            Export-HCSDependencyData -ResourceIds @($script:siteId, $script:mapId) -OutputFolder $script:runOut -Project 'p'
+            ($script:manifest | Where-Object Dataset -eq 'Dependencies_Export').Status | Should -Be 'OK'
+        }
+
+        It 'finds the map in the resource group when none is linked' {
+            Export-HCSDependencyData -ResourceIds @($script:siteId) -OutputFolder $script:runOut -Project 'p' -Subscription $script:sub -ResourceGroup 'rg'
+            Should -Invoke Invoke-AzRestMethod -Times 1 -Exactly -ParameterFilter { $Method -eq 'POST' }
+            Should -Invoke Invoke-AzRestMethod -Times 1 -Exactly -ParameterFilter { $Path -eq "/subscriptions/$($script:sub)/resourceGroups/rg/providers/Microsoft.DependencyMap/maps?api-version=2025-07-01-preview" }
+            ($script:manifest | Where-Object Dataset -eq 'Dependencies_Export').Status | Should -Be 'OK'
+        }
+
+        It 'records NotAvailable, and sends nothing, when the project has no dependency map' {
+            Mock Invoke-AzRestMethod { New-ArmResponse -Body @{ value = @() } }
+            Export-HCSDependencyData -ResourceIds @($script:siteId) -OutputFolder $script:runOut -Project 'p' -Subscription $script:sub -ResourceGroup 'rg'
+            $row = $script:manifest | Where-Object Dataset -eq 'Dependencies_Export'
+            $row.Status | Should -Be 'NotAvailable'
+            $row.Message | Should -BeLike 'No dependency map was found*'
+            Should -Invoke Invoke-AzRestMethod -Times 0 -Exactly -ParameterFilter { $Method -eq 'POST' }
+        }
+
+        It 'does not send the export when no discovery appliance is linked' {
+            Export-HCSDependencyData -ResourceIds @($script:mapId) -OutputFolder $script:runOut -Project 'p'
+            ($script:manifest | Where-Object Dataset -eq 'Dependencies_Export').Status | Should -Be 'NotAvailable'
+            Should -Invoke Invoke-AzRestMethod -Times 0 -Exactly -ParameterFilter { $Method -eq 'POST' }
+        }
+
+        It 'records a refused export as AccessDenied with the permission Azure names, and does not stop' {
+            $script:denyText = "The client 'abc' with object id '123' does not have authorization to perform action 'Microsoft.DependencyMap/maps/exportDependencies/action' over scope '/x'."
+            Mock Invoke-AzRestMethod {
+                if ($Method -eq 'POST') { return New-ArmResponse -StatusCode 403 -Body @{ error = @{ code = 'AuthorizationFailed'; message = $script:denyText } } }
+                New-ArmResponse -Body @{ value = @() }
+            }
+            { Export-HCSDependencyData -ResourceIds @($script:siteId, $script:mapId) -OutputFolder $script:runOut -Project 'p' } | Should -Not -Throw
+            $row = $script:manifest | Where-Object Dataset -eq 'Dependencies_Export'
+            $row.Status | Should -Be 'AccessDenied'
+            $row.Action | Should -Be 'Microsoft.DependencyMap/maps/exportDependencies/action'
+            $row.Message | Should -Not -Match "abc|object id '123'"
+            Should -Invoke Invoke-WebRequest -Times 0 -Exactly
+        }
+
+        It 'records an export that finishes without a file as an Error' {
+            $script:finalBody = @{ status = 'Succeeded'; properties = @{ statusCode = 'NoDataAvailable' } }
+            Export-HCSDependencyData -ResourceIds @($script:siteId, $script:mapId) -OutputFolder $script:runOut -Project 'p'
+            $row = $script:manifest | Where-Object Dataset -eq 'Dependencies_Export'
+            $row.Status | Should -Be 'Error'
+            $row.Message | Should -BeLike '*returned no file (status code NoDataAvailable)*'
+        }
+
+        It 'never downloads from an address that is not Azure blob storage' {
+            $script:finalBody = @{ status = 'Succeeded'; properties = @{ exportedDataSasUri = 'https://evil.example/x?sig=SECRETSIG' } }
+            Export-HCSDependencyData -ResourceIds @($script:siteId, $script:mapId) -OutputFolder $script:runOut -Project 'p'
+            $row = $script:manifest | Where-Object Dataset -eq 'Dependencies_Export'
+            $row.Status | Should -Be 'Error'
+            $row.Message | Should -Not -Match 'SECRETSIG|evil.example'
+            Should -Invoke Invoke-WebRequest -Times 0 -Exactly
+        }
+
+        It 'records an export that does not start as NotAvailable on 404 and Error on a server failure' {
+            Mock Invoke-AzRestMethod {
+                if ($Method -eq 'POST') { return New-ArmResponse -StatusCode $script:postStatus -Body @{ error = @{ code = 'X'; message = 'no' } } }
+                New-ArmResponse -Body @{ value = @() }
+            }
+            $script:postStatus = 404
+            Export-HCSDependencyData -ResourceIds @($script:siteId, $script:mapId) -OutputFolder $script:runOut -Project 'p'
+            $script:postStatus = 500
+            Mock Start-Sleep { }
+            Export-HCSDependencyData -ResourceIds @($script:siteId, $script:mapId) -OutputFolder $script:runOut -Project 'p'
+            @($script:manifest | Where-Object Dataset -eq 'Dependencies_Export').Status | Should -Be @('NotAvailable', 'Error')
+        }
+    }
+
+    Context 'planning' {
+        It 'lists a dependency map as exported directly only when the Dependencies area is chosen' {
+            $ids = @($script:siteId, $script:mapId)
+            (Get-HCSExportPlan -ResourceIds $ids -Areas @('Discovery', 'Dependencies') | Where-Object Type -eq 'Microsoft.DependencyMap/maps').Handling | Should -Be 'Exported directly: Dependencies'
+            (Get-HCSExportPlan -ResourceIds $ids -Areas @('Discovery') | Where-Object Type -eq 'Microsoft.DependencyMap/maps').Handling | Should -Be 'Not exported: area not selected'
         }
     }
 }

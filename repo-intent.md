@@ -14,7 +14,7 @@ Anyone in IT planning or running a migration: project managers, architects, admi
 
 | Tool | In one line | Does | Does not |
 | --- | --- | --- | --- |
-| **Manifest** | Gets the data out | Exports everything an Azure Catalyst project holds to CSV and JSON. Read only. | Analyse, judge readiness or size anything |
+| **Manifest** | Gets the data out | Exports everything an Azure Catalyst project holds to CSV and JSON. Read only, apart from one opt in export action. | Analyse, judge readiness or size anything |
 | **Waypoint** | Shows the data | Reports on a Manifest export. 1.0: the inventory, to explore, drill into and export as CSV, Excel, JSON, PDF or Word. 1.x: Microsoft's assessments, business cases, waves and migration progress as Azure reported them. | Calculate its own readiness or sizing, or favour any target |
 | **Trailboss** (planned) | Plans the move | One solution per migration path: VMware to Azure, to Azure VMware Solution, to Azure Local (with an import file for Azure Local Surveyor) and to Hyper-V. Move groups, waves and target choice per workload. | Size Azure Local clusters |
 

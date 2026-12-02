@@ -1,5 +1,34 @@
 #Requires -Version 7.0
 
+<#PSScriptInfo
+
+.VERSION 1.4.0
+
+.GUID 56c8cbb6-d239-4a46-b644-8463577a85a1
+
+.AUTHOR Kristopher Turner
+
+.COMPANYNAME Hybrid Solutions Cloud
+
+.COPYRIGHT (c) 2026 Hybrid Solutions Cloud. MIT License.
+
+.TAGS Azure AzureMigrate AzureCatalyst Migration Export Inventory Assessment Wagonmaster
+
+.LICENSEURI https://github.com/Hybrid-Solutions-Cloud/wagonmaster/blob/main/LICENSE
+
+.PROJECTURI https://github.com/Hybrid-Solutions-Cloud/wagonmaster
+
+.EXTERNALMODULEDEPENDENCIES
+
+.REQUIREDSCRIPTS
+
+.EXTERNALSCRIPTDEPENDENCIES
+
+.RELEASENOTES
+1.4.0: optional dependency export (-IncludeDependencies), and publishing as a PowerShell Gallery script.
+
+#>
+
 <#
 .SYNOPSIS
     Exports all available data from an Azure Catalyst project to CSV and JSON.
@@ -48,11 +77,15 @@
         Migration    Replication and migration items in linked Recovery Services vaults
         Graph        Every Azure Catalyst record in the MigrateResources Resource Graph table
 
-    Not collected: agentless dependency data. Microsoft does not expose a documented API
-    for it; export it from the portal (Manage Dependencies > Export dependencies).
+    Optional: agentless dependency data. Add -IncludeDependencies to start Microsoft's
+    dependency map export and save the file it produces, unchanged, under dependencies/.
+    This uses Microsoft's preview dependency map API and has not yet been run against a
+    real project. Without the switch, export dependency data from the portal (Manage
+    Dependencies > Export dependencies).
 
-    The script is read-only. It never changes anything in Azure, and each run writes to a
-    new timestamped folder, so it is safe to run as often as needed.
+    The script never changes anything in Azure, and each run writes to a new timestamped
+    folder, so it is safe to run as often as needed. Every call is a GET except one: the
+    optional dependency export starts with a POST that reads data and changes nothing.
 
 .PARAMETER ConfigPath
     Path to a YAML config file. If omitted, .\config\wagonmaster-manifest.yml next to the script
@@ -102,8 +135,8 @@
 
 .PARAMETER Include
     Export only these areas: Discovery, Software, Assessments, BusinessCase, Waves,
-    Migration, ResourceGraph. Default: every area except Software. Software brings
-    Discovery with it. Config: include_areas. Env: WAGONMASTER_INCLUDE_AREAS (comma separated).
+    Migration, Dependencies, ResourceGraph. Default: every area except Software and
+    Dependencies. Software brings Discovery with it. Config: include_areas. Env: WAGONMASTER_INCLUDE_AREAS (comma separated).
 
 .PARAMETER Exclude
     Export every default area except these. An area cannot be in both -Include and -Exclude.
@@ -115,6 +148,12 @@
 .PARAMETER IncludeSoftwareInventory
     Also pull installed software for every discovered machine. One API call per machine,
     so this is slow on large estates. Same as adding Software to the areas.
+
+.PARAMETER IncludeDependencies
+    Also export agentless dependency data: starts Microsoft's dependency map export for
+    each map linked to the project and saves the file it produces under dependencies/.
+    Off by default because it sends one POST per map (an export action that changes
+    nothing) and needs permission to run it. Same as adding Dependencies to the areas.
 
 .PARAMETER SkipResourceGraph
     Do not query the Azure Resource Graph MigrateResources table. Same as -Exclude ResourceGraph.
@@ -157,14 +196,15 @@
 .NOTES
     Author: Kristopher Turner
     Contact: kris@hybridsolutions.cloud
-    Version: 1.3.1
+    Version: 1.4.0
 
-    ScriptVersion    = "1.3.1"
+    ScriptVersion    = "1.4.0"
     TaskReference    = "wagonmaster/manifest"
     DocumentationRef = "docs/manifest/usage.md"
     LastUpdated      = "2026-12-02"
     UpdatedBy        = "Kristopher Turner"
     ChangeLog        = @(
+        "1.4.0 - 2026-12-02 - Optional dependency export (-IncludeDependencies) through the preview dependency map API, the only POST; Gallery script metadata"
         "1.3.1 - 2026-12-02 - Project level machine assessments: the list comes back as a bare JSON array; each assessment is now its own record and its assessed machines and summaries are exported"
         "1.3.0 - 2026-12-01 - First release checked against a real project: project level assessments, waves, choose areas, project search, live log, streaming to disk, AccessDenied status, stable API versions"
         "1.2.1 - 2026-11-12 - First CI run: script parses and static tests pass; documented suppression for the service principal secret environment variable"
@@ -175,6 +215,8 @@
 
     Required permissions: Reader on the resource group that holds the Azure Catalyst
     project (and on any linked Recovery Services vault if it lives elsewhere).
+    -IncludeDependencies also needs the dependency map export action,
+    Microsoft.DependencyMap/maps/exportDependencies/action, on the dependency map.
 
     Parameters are intentionally not marked Mandatory. Mandatory would force PowerShell's
     own prompt before the config file and environment variables are read, which breaks
@@ -206,6 +248,7 @@ param(
 
     [switch]$UseDeviceCode,
     [switch]$IncludeSoftwareInventory,
+    [switch]$IncludeDependencies,
     [switch]$SkipResourceGraph,
     [switch]$SkipMigrationStatus,
     [switch]$NonInteractive,
@@ -233,6 +276,7 @@ $ApiVersions = @{
     ProjectAssessment = '2024-03-03-preview'
     ContainerAppsAssessment = '2025-09-09-preview'
     MigrateProjectWaves = '2026-06-01-preview'
+    DependencyMap = '2025-07-01-preview'
 }
 
 # Project level assessments: the model the current portal creates. They sit directly under
@@ -380,9 +424,9 @@ function Get-HCSListSetting {
 
 function Resolve-HCSExportArea {
     <#
-        Works out which areas to export. Default: every area except Software. -Include limits
+        Works out which areas to export. Default: every area except Software and Dependencies. -Include limits
         the run to the areas named; -Exclude removes areas. The older switches still work:
-        -IncludeSoftwareInventory adds Software, -SkipMigrationStatus and -SkipResourceGraph
+        -IncludeSoftwareInventory adds Software, -IncludeDependencies adds Dependencies, -SkipMigrationStatus and -SkipResourceGraph
         exclude Migration and ResourceGraph. Software needs the discovered machine lists, so
         it brings Discovery with it. Returns the areas in export order.
     #>
@@ -390,10 +434,11 @@ function Resolve-HCSExportArea {
         [string[]]$Include = @(),
         [string[]]$Exclude = @(),
         [switch]$IncludeSoftwareInventory,
+        [switch]$IncludeDependencies,
         [switch]$SkipMigrationStatus,
         [switch]$SkipResourceGraph
     )
-    $all = @('Discovery', 'Software', 'Assessments', 'BusinessCase', 'Waves', 'Migration', 'ResourceGraph')
+    $all = @('Discovery', 'Software', 'Assessments', 'BusinessCase', 'Waves', 'Migration', 'Dependencies', 'ResourceGraph')
     $normalize = {
         param($names, $source)
         foreach ($name in @($names)) {
@@ -409,8 +454,9 @@ function Resolve-HCSExportArea {
 
     if ($SkipMigrationStatus) { $excludeSet += 'Migration' }
     if ($SkipResourceGraph) { $excludeSet += 'ResourceGraph' }
-    $chosen = if ($includeSet.Count -gt 0) { $includeSet } else { $all | Where-Object { $_ -ne 'Software' } }
+    $chosen = if ($includeSet.Count -gt 0) { $includeSet } else { $all | Where-Object { $_ -notin @('Software', 'Dependencies') } }
     if ($IncludeSoftwareInventory) { $chosen = @($chosen) + 'Software' }
+    if ($IncludeDependencies) { $chosen = @($chosen) + 'Dependencies' }
     $chosen = @($chosen | Where-Object { $excludeSet -notcontains $_ })
     if ($chosen -contains 'Software' -and $chosen -notcontains 'Discovery') {
         if ($excludeSet -contains 'Discovery') { throw "Software needs Discovery, which is excluded. Remove Discovery from -Exclude or Software from the areas." }
@@ -424,7 +470,7 @@ function Resolve-HCSExportArea {
 function Add-HCSSkippedArea {
     # Records each area not chosen, so _Summary.csv shows it as Skipped rather than leaving it out.
     param([Parameter(Mandatory)][string[]]$Areas)
-    $all = @('Discovery', 'Software', 'Assessments', 'BusinessCase', 'Waves', 'Migration', 'ResourceGraph')
+    $all = @('Discovery', 'Software', 'Assessments', 'BusinessCase', 'Waves', 'Migration', 'Dependencies', 'ResourceGraph')
     foreach ($area in $all | Where-Object { $Areas -notcontains $_ }) {
         Add-HCSCallLogRow -Row (ConvertTo-HCSCallLogRow -Dataset "Area: $area" -Source 'not selected' -Records 0 -Status 'Skipped' `
             -Message "Not exported. Add it with -Include $area, or remove it from -Exclude.")
@@ -1158,8 +1204,9 @@ function Get-HCSExportPlan {
     <#
         Says how each linked resource will be exported, so a dry run can show it. Discovery
         sites, assessment projects and vaults are read directly. Other types that master
-        sites list (application sites, discovery hubs, dependency maps) have no direct calls;
-        their records come only through Resource Graph.
+        sites list (application sites, discovery hubs) have no direct calls; their records come only
+        through Resource Graph. Dependency maps are read directly, but only with the opt in
+        Dependencies area.
     #>
     param(
         [Parameter(Mandatory)][AllowEmptyCollection()][string[]]$ResourceIds,
@@ -1173,6 +1220,7 @@ function Get-HCSExportPlan {
         @{ Pattern = '/providers/Microsoft\.OffAzure/(VMwareSites|HyperVSites|ServerSites|ImportSites|MasterSites)/'; Stage = 'Discovery'; Needs = @('Discovery') }
         @{ Pattern = '/providers/Microsoft\.Migrate/assessmentProjects/'; Stage = 'Assessments and business cases'; Needs = @('Assessments', 'BusinessCase') }
         @{ Pattern = '/providers/(Microsoft\.RecoveryServices/vaults|Microsoft\.DataReplication/replicationVaults)/'; Stage = 'Migration status'; Needs = @('Migration') }
+        @{ Pattern = '/providers/Microsoft\.DependencyMap/maps/'; Stage = 'Dependencies'; Needs = @('Dependencies') }
     )
     foreach ($id in $ResourceIds | Sort-Object) {
         $type = if ($id -match '(?i)/providers/([^/]+/[^/]+)/') { $Matches[1] } else { 'unknown' }
@@ -1422,6 +1470,208 @@ function Export-HCSWaveData {
     [void](Add-HCSDataset -DatasetName 'Project_MigrationEntityGroups' -Path "$ProjectId/migrationEntityGroups?$api" -Context $context)
 }
 
+function Get-HCSResponseHeader {
+    # One header value from an Invoke-AzRestMethod response, or an empty string.
+    param($Response, [Parameter(Mandatory)][string]$Name)
+    $property = $Response.PSObject.Properties['Headers']
+    if (-not $property -or $null -eq $property.Value) { return '' }
+    $headers = $property.Value
+    if ($headers -is [System.Net.Http.Headers.HttpHeaders]) {
+        $values = $null
+        if ($headers.TryGetValues($Name, [ref]$values)) { return [string]($values | Select-Object -First 1) }
+        return ''
+    }
+    if ($headers -is [System.Collections.IDictionary]) {
+        foreach ($key in $headers.Keys) {
+            if ([string]$key -ieq $Name) { return [string](@($headers[$key])[0]) }
+        }
+    }
+    return ''
+}
+
+function Invoke-HCSArmPost {
+    <#
+        The only call in this script that is not a GET. It starts the dependency map export,
+        an action that reads data and changes nothing in the project. It takes only a map ID
+        and appliance names and builds the path and body itself, so no other POST can be sent
+        through it, whatever the caller passes.
+    #>
+    param([Parameter(Mandatory)][string]$MapId, [Parameter(Mandatory)][string[]]$ApplianceName)
+    # Every segment is checked, so a crafted ID cannot carry dot segments, encoded separators or a query.
+    if ($MapId -notmatch '(?i)^/subscriptions/[0-9a-f\-]{36}/resourceGroups/(?!\.+/)[A-Za-z0-9_\-\.\(\)]{1,90}/providers/Microsoft\.DependencyMap/maps/(?!\.+$)[A-Za-z0-9_\-\.]{1,260}$') {
+        throw 'Invoke-HCSArmPost only starts the dependency map export.'
+    }
+    $path = "$MapId/exportDependencies?api-version=$($ApiVersions.DependencyMap)"
+    $body = ConvertTo-Json -InputObject ([ordered]@{ applianceNameList = @($ApplianceName) }) -Depth 5 -Compress
+    $response = Invoke-AzRestMethod -Path $path -Method POST -Payload $body
+    $status = [int]$response.StatusCode
+    if ($status -ge 200 -and $status -lt 300) { return $response }
+    $detail = [string]$response.Content
+    try {
+        $errorBody = $response.Content | ConvertFrom-Json -Depth 20
+        if ($errorBody.PSObject.Properties['error']) { $detail = "$($errorBody.error.code): $($errorBody.error.message)" }
+    } catch { Write-HCSLog 'Error response body was not JSON.' 'DEBUG' }
+    if ($detail -and $detail.Length -gt 400) { $detail = $detail.Substring(0, 400) + '...' }
+    $exception = [System.Exception]::new("HTTP $status $detail")
+    $exception.Data['StatusCode'] = $status
+    throw $exception
+}
+
+function Get-HCSOperationAddress {
+    # Validates an operation address from a response header before it is followed. The sign in
+    # token goes with every request to it, so only Azure Resource Manager is accepted: a path
+    # on the current host, or an https address on an Azure management host.
+    param([AllowEmptyString()][string]$Address)
+    if (-not $Address) { return '' }
+    $onAzure = $Address -match '(?i)^/subscriptions/' -or $Address -match '(?i)^https://management\.(azure\.com|usgovcloudapi\.net|chinacloudapi\.cn)/'
+    # Dot segments, backslashes and encoded separators in the path could make the address resolve somewhere other than
+    # the prefix checked above. The query string is left alone, since Azure's tokens there can contain encoded characters.
+    $pathPart = ($Address -split '\?', 2)[0]
+    if ($onAzure -and $pathPart -notmatch '(?i)(^|/)\.{1,2}(/|$)|\\|%2f|%5c' -and $Address -notmatch '\s') { return $Address }
+    throw 'Azure returned an operation address that is not on an Azure management host, so it was not followed.'
+}
+
+function Wait-HCSOperation {
+    # Polls an Azure long running operation with GET until it succeeds, and returns its body.
+    param([Parameter(Mandatory)][string]$StatusUri, [int]$TimeoutSeconds = 900, [int]$IntervalSeconds = 10)
+    $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
+    while ($true) {
+        $operation = Invoke-HCSArmRequest -Path $StatusUri
+        $state = [string](Get-HCSPropertyValue -InputObject $operation -Name 'status')
+        if ($state -eq 'Succeeded') { return $operation }
+        # The final result fetched from a Location address is the export itself and has no status.
+        if (-not $state -and (Get-HCSPropertyValue -InputObject $operation -Name 'properties.exportedDataSasUri')) { return $operation }
+        if ($state -in @('Failed', 'Canceled', 'Cancelled')) {
+            $reason = [string](Get-HCSPropertyValue -InputObject $operation -Name 'error.message')
+            throw "The export $($state.ToLower()). $reason".Trim()
+        }
+        if ((Get-Date) -ge $deadline) { throw "The export did not finish within $TimeoutSeconds seconds (last status '$state')." }
+        Start-Sleep -Seconds $IntervalSeconds
+    }
+}
+
+function Save-HCSExportFile {
+    # Downloads the exported file from the temporary link Azure returns. The link carries its
+    # own access signature, so it is fetched without the Azure sign in, only from Azure blob
+    # storage, without following redirects, and never written to a log.
+    param([Parameter(Mandatory)][string]$Link, [Parameter(Mandatory)][string]$Path)
+    if ($Link -notmatch '(?i)^https://[a-z0-9\-]+\.blob\.core\.(windows\.net|usgovcloudapi\.net|chinacloudapi\.cn)/') {
+        throw 'Azure returned a download link that is not an Azure blob storage address, so it was not used.'
+    }
+    # Redirects are off so the download cannot leave Azure blob storage. The file is written
+    # beside its final name and moved into place only when the whole download worked.
+    $partial = "$Path.partial"
+    try {
+        Invoke-WebRequest -Uri $Link -OutFile $partial -MaximumRedirection 0 -TimeoutSec 600 -ErrorAction Stop
+        Move-Item -Path $partial -Destination $Path -Force
+    } finally {
+        Remove-Item -Path $partial -Force -ErrorAction SilentlyContinue
+    }
+}
+
+function Export-HCSDependencyData {
+    <#
+        Opt in. Starts Microsoft's dependency map export for each dependency map linked to
+        the project, waits for it, and saves the file Microsoft produces exactly as it comes.
+        The file is not parsed, so it is the same CSV the portal's Export dependencies gives.
+        Nothing here has been run against a real project yet: the request and result shapes
+        follow Microsoft's published SDK models for api-version 2025-07-01-preview. Any
+        failure is recorded as a dataset error and never stops the run.
+    #>
+    param(
+        [Parameter(Mandatory)][AllowEmptyCollection()][string[]]$ResourceIds,
+        [Parameter(Mandatory)][string]$OutputFolder,
+        [string]$Project,
+        [string]$Subscription = '',
+        [string]$ResourceGroup = '',
+        [int]$TimeoutSeconds = 900
+    )
+    $api = "api-version=$($ApiVersions.DependencyMap)"
+    $context = [ordered]@{ Project = $Project }
+    Write-HCSLog 'Dependencies (this run sends one POST per dependency map to start the export)' 'HEADER'
+
+    $mapIds = @($ResourceIds | Where-Object { $_ -match '(?i)/providers/Microsoft\.DependencyMap/maps/[^/]+$' })
+    if ($mapIds.Count -gt 0) {
+        foreach ($mapId in $mapIds) { [void](Add-HCSDataset -DatasetName 'Dependencies_Maps' -Path "$($mapId)?$api" -Context $context) }
+    } elseif ($Subscription -and $ResourceGroup) {
+        $listed = Add-HCSDataset -DatasetName 'Dependencies_Maps' -Path "/subscriptions/$Subscription/resourceGroups/$ResourceGroup/providers/Microsoft.DependencyMap/maps?$api" -Context $context
+        $mapIds = @($listed | ForEach-Object { [string](Get-HCSPropertyValue -InputObject $_ -Name 'id') } | Where-Object { $_ -match '(?i)/providers/Microsoft\.DependencyMap/maps/[^/]+$' })
+    }
+    foreach ($mapId in $mapIds) {
+        [void](Add-HCSDataset -DatasetName 'Dependencies_DiscoverySources' -Path "$mapId/discoverySources?$api" -Context ([ordered]@{ Project = $Project; Map = (Get-HCSResourceName $mapId) }))
+    }
+
+    $appliances = @($ResourceIds | Where-Object { $_ -match '(?i)/providers/Microsoft\.OffAzure/(VMwareSites|HyperVSites|ServerSites)/' } |
+        ForEach-Object { Get-HCSResourceName $_ } | Sort-Object -Unique)
+    if ($mapIds.Count -eq 0 -or $appliances.Count -eq 0) {
+        $why = if ($mapIds.Count -eq 0) { 'No dependency map was found for this project, so agentless dependency analysis is not set up or is not on the new dependency map.' }
+               else { 'No discovery appliance sites are linked to the project, so there is nothing to export dependencies for.' }
+        Write-HCSLog "Dependencies: $why" 'WARN'
+        Add-HCSCallLogRow -Row (ConvertTo-HCSCallLogRow -Dataset 'Dependencies_Export' -Source 'dependency map' -Records 0 -Status 'NotAvailable' -Message $why)
+        return
+    }
+
+    foreach ($mapId in $mapIds) {
+        $mapName = Get-HCSResourceName $mapId
+        $source = "$mapId/exportDependencies"
+        $timer = [System.Diagnostics.Stopwatch]::StartNew()
+        $status = 'OK'
+        $message = ''
+        $action = ''
+        try {
+            $response = Invoke-HCSArmPost -MapId $mapId -ApplianceName $appliances
+            Write-HCSLog "Dependencies: export started for map '$mapName' ($($appliances.Count) appliances). Waiting for it to finish." 'INFO'
+            $asyncUri = Get-HCSOperationAddress -Address (Get-HCSResponseHeader -Response $response -Name 'Azure-AsyncOperation')
+            $locationUri = Get-HCSOperationAddress -Address (Get-HCSResponseHeader -Response $response -Name 'Location')
+            $statusUri = if ($asyncUri) { $asyncUri } else { $locationUri }
+            $result = $null
+            if ($statusUri) {
+                $result = Wait-HCSOperation -StatusUri $statusUri -TimeoutSeconds $TimeoutSeconds
+            } elseif (-not [string]::IsNullOrWhiteSpace($response.Content)) {
+                $result = $response.Content | ConvertFrom-Json -Depth 100
+            }
+            $link = [string](Get-HCSPropertyValue -InputObject $result -Name 'properties.exportedDataSasUri')
+            if (-not $link -and $asyncUri -and $locationUri) {
+                # The status document may carry only the outcome; the file's link is in the final result.
+                $final = Invoke-HCSArmRequest -Path $locationUri
+                $link = [string](Get-HCSPropertyValue -InputObject $final -Name 'properties.exportedDataSasUri')
+                if (-not $link) { $result = $final }
+            }
+            if (-not $link) {
+                $code = [string](Get-HCSPropertyValue -InputObject $result -Name 'properties.statusCode')
+                throw "The export finished but returned no file$(if ($code) { " (status code $code)" }). There may be no dependency data in the time range."
+            }
+            $blobName = [System.IO.Path]::GetFileName(([uri]$link).AbsolutePath)
+            $extension = [System.IO.Path]::GetExtension($blobName)
+            if ($extension -notmatch '^\.[A-Za-z0-9]{1,5}$') { $extension = '.zip' }
+            $folder = Join-Path $OutputFolder 'dependencies'
+            New-Item -ItemType Directory -Path $folder -Force | Out-Null
+            $fileName = "$($mapName -replace '[^\w\-]', '_')-dependencies$extension"
+            Save-HCSExportFile -Link $link -Path (Join-Path $folder $fileName)
+            $size = (Get-Item -Path (Join-Path $folder $fileName)).Length
+            $message = "Saved dependencies/$fileName ($([math]::Round($size / 1KB, 1)) KB), as Microsoft produced it."
+            Write-HCSLog "Dependencies: $message" 'PASS'
+        } catch {
+            $statusCode = if ($_.Exception.Data.Contains('StatusCode')) { [int]$_.Exception.Data['StatusCode'] } else { 0 }
+            $message = ConvertTo-HCSSafeMessage -Message ($_.Exception.Message -replace 'https://\S+', '[link removed]')
+            if ($statusCode -eq 403) {
+                $status = 'AccessDenied'
+                $action = Get-HCSDeniedAction -Message $message
+                Write-HCSLog "Dependencies: access denied for map '$mapName' ($(if ($action) { "needs $action" } else { 'Azure did not name the permission' }))." 'WARN'
+            } elseif ($statusCode -in @(400, 404)) {
+                $status = 'NotAvailable'
+                Write-HCSLog "Dependencies: export not available for map '$mapName' ($message)." 'WARN'
+            } else {
+                $status = 'Error'
+                Write-HCSLog "Dependencies: export failed for map '$mapName': $message" 'WARN'
+            }
+        }
+        $timer.Stop()
+        Add-HCSCallLogRow -Row (ConvertTo-HCSCallLogRow -Dataset 'Dependencies_Export' -Source $source -Records 0 -Status $status `
+            -Message $message -Seconds $timer.Elapsed.TotalSeconds -Action $action)
+    }
+}
+
 function Export-HCSMigrationData {
     param([Parameter(Mandatory)][AllowEmptyCollection()][string[]]$ResourceIds, [string]$Project)
     foreach ($vaultId in $ResourceIds | Where-Object { $_ -match '/providers/Microsoft\.RecoveryServices/vaults/' }) {
@@ -1564,7 +1814,7 @@ $script:config = Import-HCSConfig -Path $resolvedConfigPath -WasRequested $confi
 $areas = Resolve-HCSExportArea `
     -Include (Get-HCSListSetting -ParameterValue $Include -ConfigKey 'include_areas' -EnvVarName 'WAGONMASTER_INCLUDE_AREAS') `
     -Exclude (Get-HCSListSetting -ParameterValue $Exclude -ConfigKey 'exclude_areas' -EnvVarName 'WAGONMASTER_EXCLUDE_AREAS') `
-    -IncludeSoftwareInventory:$IncludeSoftwareInventory -SkipMigrationStatus:$SkipMigrationStatus -SkipResourceGraph:$SkipResourceGraph
+    -IncludeSoftwareInventory:$IncludeSoftwareInventory -IncludeDependencies:$IncludeDependencies -SkipMigrationStatus:$SkipMigrationStatus -SkipResourceGraph:$SkipResourceGraph
 Write-HCSLog "Areas to export: $($areas -join ', ')" 'INFO'
 if ($areas -contains 'ResourceGraph') { Install-HCSModuleIfMissing -Name 'Az.ResourceGraph' }
 
@@ -1771,6 +2021,10 @@ if ($areas -contains 'Migration') {
     Export-HCSMigrationData -ResourceIds $linkedIds -Project $projectNameValue
     Complete-HCSPendingDataset -Stage 'Migration status'
 }
+if ($areas -contains 'Dependencies') {
+    Export-HCSDependencyData -ResourceIds $linkedIds -OutputFolder $runFolder -Project $projectNameValue -Subscription $subscriptionIdValue -ResourceGroup $resourceGroupValue
+    Complete-HCSPendingDataset -Stage 'Dependencies'
+}
 if ($areas -contains 'ResourceGraph') {
     Export-HCSResourceGraphData -Subscription $subscriptionIdValue -ResourceGroup $resourceGroupValue -Project $projectNameValue
     Complete-HCSPendingDataset -Stage 'Resource Graph'
@@ -1786,7 +2040,7 @@ $summary | Export-Csv -Path (Join-Path $runFolder '_Summary.csv') -Encoding utf8
 $script:manifest | Export-Csv -Path (Join-Path $runFolder '_CallLog.csv') -Encoding utf8BOM
 [pscustomobject]@{
     ExportedAtUtc   = (Get-Date).ToUniversalTime().ToString('o')
-    ScriptVersion   = '1.3.1'
+    ScriptVersion   = '1.4.0'
     SubscriptionId  = $subscriptionIdValue
     ResourceGroup   = $resourceGroupValue
     Project         = $projectNameValue
@@ -1794,10 +2048,10 @@ $script:manifest | Export-Csv -Path (Join-Path $runFolder '_CallLog.csv') -Encod
     SignedInAs      = (Get-AzContext).Account.Id
     LinkedResources = @($linkedIds | Sort-Object)
     Areas           = @($areas)
-    SkippedAreas    = @('Discovery', 'Software', 'Assessments', 'BusinessCase', 'Waves', 'Migration', 'ResourceGraph' | Where-Object { $areas -notcontains $_ })
+    SkippedAreas    = @('Discovery', 'Software', 'Assessments', 'BusinessCase', 'Waves', 'Migration', 'Dependencies', 'ResourceGraph' | Where-Object { $areas -notcontains $_ })
     ApiVersions     = $ApiVersions
     Datasets        = @($summary)
-    Notes           = 'Agentless dependency data is not available through a documented API. Export it from the portal: Manage Dependencies > Export dependencies.'
+    Notes           = if ($areas -contains 'Dependencies') { 'Dependency data was requested through the preview dependency map API. See the Dependencies_Export rows in _CallLog.csv and the dependencies folder.' } else { 'Agentless dependency data was not requested. Add -IncludeDependencies, or export it from the portal: Manage Dependencies > Export dependencies.' }
 } | ConvertTo-Json -Depth 10 | Set-Content -Path (Join-Path $runFolder '_Manifest.json') -Encoding utf8
 
 
@@ -1809,4 +2063,6 @@ if ($errorCount -gt 0) {
 }
 Write-HCSAccessReport -CallLog @($script:manifest)
 Write-HCSLog "Done. $exported datasets exported to '$runFolder'." 'PASS'
-Write-HCSLog 'Reminder: export dependency data from the portal (Manage Dependencies > Export dependencies); it has no public API.' 'INFO'
+if ($areas -notcontains 'Dependencies') {
+    Write-HCSLog 'Dependency data was not exported. Add -IncludeDependencies, or export it from the portal (Manage Dependencies > Export dependencies).' 'INFO'
+}

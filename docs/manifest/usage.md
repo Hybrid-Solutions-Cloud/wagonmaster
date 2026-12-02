@@ -1,10 +1,10 @@
 # How to use Wagonmaster Manifest
 
-Script version 1.3.1. Last updated 2026-12-02. [Download this page as a Word document](/downloads/wagonmaster-manifest-usage.docx){target="_self"}.
+Script version 1.4.0. Last updated 2026-12-02. [Download this page as a Word document](/downloads/wagonmaster-manifest-usage.docx){target="_self"}.
 
 ## What it does
 
-Wagonmaster Manifest is the script `Export-WagonmasterManifest.ps1`. It reads everything an Azure Catalyst (formerly Azure Migrate) project exposes through Azure APIs and writes each dataset twice: a flattened CSV for Excel or Power BI, and a JSON file with the full structure. It is read only and never changes anything in Azure.
+Wagonmaster Manifest is the script `Export-WagonmasterManifest.ps1`. It reads everything an Azure Catalyst (formerly Azure Migrate) project exposes through Azure APIs and writes each dataset twice: a flattened CSV for Excel or Power BI, and a JSON file with the full structure. It never changes anything in Azure. Every call is a read (a GET), apart from one opt in action: the dependency export that `-IncludeDependencies` starts.
 
 | Area | What you get |
 | --- | --- |
@@ -14,9 +14,10 @@ Wagonmaster Manifest is the script `Export-WagonmasterManifest.ps1`. It reads ev
 | Business case | Business cases and their evaluated machines and workloads |
 | Waves | Microsoft's migration waves, their tasks, and the workloads and applications assigned to them |
 | Migration | Replication and migration items from linked vaults |
+| Dependencies (optional) | Microsoft's agentless dependency export for each dependency map, saved as the file Microsoft produces, with `-IncludeDependencies`. Preview. See [Dependency data](#dependency-data) |
 | Resource Graph | Every project record in the `MigrateResources` table |
 
-Not included: agentless dependency data. Export it from the portal under Manage Dependencies, then Export dependencies. Azure keeps that data for 30 days, so export it on a regular schedule.
+Agentless dependency data is off by default. Add `-IncludeDependencies` (see [Dependency data](#dependency-data)), or export it from the portal under Manage Dependencies, then Export dependencies. Azure keeps that data for 30 days, so export it on a regular schedule.
 
 ## Before you start
 
@@ -90,6 +91,7 @@ To use a config file, copy `config\wagonmaster-manifest.example.yml` to `config\
 | `-DryRun` | Signs in, finds the project, lists what would be exported and how, then stops. Writes no files. See [Reading the dry run](#reading-the-dry-run). |
 | `-ListProjects` | Signs in, lists every Azure Catalyst project the identity can read across its subscriptions, then stops. With an output folder set, also writes `projects-<time>.csv` there. Works with every sign in method. |
 | `-IncludeSoftwareInventory` | Adds installed software for every machine. One call per machine, so it is slow on large estates. Same as adding `Software` to the areas. |
+| `-IncludeDependencies` | Adds Microsoft's dependency export, saved under `dependencies/`. Sends one POST per dependency map and needs one extra permission. Preview, not yet run against a real project. Same as adding `Dependencies` to the areas. See [Dependency data](#dependency-data). |
 | `-SkipResourceGraph` | Skips the Resource Graph `MigrateResources` query. Same as `-Exclude ResourceGraph`. |
 | `-SkipMigrationStatus` | Skips replication and migration status from linked vaults. Same as `-Exclude Migration`. |
 | `-UseDeviceCode` | Interactive sign in with a device code instead of a browser. |
@@ -121,7 +123,7 @@ DRY RUN: 14 resources linked to the project:
 ```
 
 - **Exported directly**: Manifest calls the resource's own API in that stage.
-- **Resource Graph only**: newer site types that a master site lists, such as Oracle, Mongo, PostgreSQL and storage sites, discovery hubs and dependency maps. Manifest has no direct calls for them, so their records come only from the Resource Graph query. If the ResourceGraph area is not chosen, they are listed as not exported.
+- **Resource Graph only**: newer site types that a master site lists, such as Oracle, Mongo, PostgreSQL and storage sites, and discovery hubs. Manifest has no direct calls for them, so their records come only from the Resource Graph query. If the ResourceGraph area is not chosen, they are listed as not exported.
 - **Resource Graph only: its own area is not selected**: the resource belongs to an area left out with `-Include` or `-Exclude`, but it sits in the project's resource group, so the Resource Graph query still returns its records. A vault in another resource group is not covered and shows as not exported.
 - **Not exported: area not selected**: the resource belongs to an area left out, and ResourceGraph is not selected either.
 
@@ -129,7 +131,7 @@ The log line "Found N resources linked to the project through its solutions" cou
 
 ## Choosing what to export
 
-By default Manifest exports every area except Software. To export only part of a project, name areas with `-Include` or leave some out with `-Exclude`:
+By default Manifest exports every area except Software and Dependencies. To export only part of a project, name areas with `-Include` or leave some out with `-Exclude`:
 
 | Area | Datasets |
 | --- | --- |
@@ -139,6 +141,7 @@ By default Manifest exports every area except Software. To export only part of a
 | `BusinessCase` | `BusinessCase*` |
 | `Waves` | `Project_Waves`, `Project_Tasks`, `Project_MigrationEntities` and `Project_MigrationEntityGroups` |
 | `Migration` | `Migration_*` |
+| `Dependencies` | `Dependencies_*` and the file under `dependencies/`. Off unless chosen. Dependency maps are exported directly only when this area is chosen. |
 | `ResourceGraph` | `ResourceGraph_*` |
 
 ```powershell
@@ -154,6 +157,26 @@ In a config file use a YAML list, such as `include_areas: [Discovery, Assessment
 - An area named in both `-Include` and `-Exclude` stops the run with an error, as does an unknown area name.
 - `-DryRun` prints the areas that would be exported.
 - Areas not exported appear in `_Summary.csv` as `Area: <name>` with the status Skipped, and `_Manifest.json` lists them under `SkippedAreas`.
+
+## Dependency data
+
+Agentless dependency analysis records which servers talk to which. Microsoft has no read only API for it, so Manifest asks for it only when you add `-IncludeDependencies` (or `-Include Dependencies`).
+
+For each dependency map linked to the project, Manifest:
+
+1. Reads the map and its discovery sources with GET calls (`Dependencies_Maps` and `Dependencies_DiscoverySources`).
+2. Sends **one POST** to the map's `exportDependencies` action, naming the project's discovery appliances. This is the only call in Manifest that is not a GET. It reads data and changes nothing in the project.
+3. Waits for the export to finish, which can take several minutes, then downloads the file from the temporary link Azure returns.
+4. Saves the file unchanged under `dependencies/` in the run folder, for example `dependencies/<map>-dependencies.zip`. Manifest does not open or convert it, and Waypoint does not read it yet.
+
+Each map gets a `Dependencies_Export` row in `_Summary.csv` and `_CallLog.csv`. A map that cannot export is a row with a status and a message, and the rest of the run carries on. A project with no dependency map, or no discovery appliance, gets a `NotAvailable` row and nothing is sent.
+
+Things to know:
+
+- **One extra permission.** Reader does not include the export action. The identity also needs `Microsoft.DependencyMap/maps/exportDependencies/action` on the map. Without it the row shows AccessDenied with the permission Azure names. See [Security and access](./security#dependency-export-optional).
+- **Preview, and not yet run against a real project.** It uses the preview dependency map API, `2025-07-01-preview`. The request and result follow Microsoft's published SDK, but this part has not been run against a real project, so treat the first run as a test. The first thing to check is that the appliance names Manifest sends, which are the names of the project's discovery sites, are the ones the export expects. If Azure rejects them, the `Dependencies_Export` row says so.
+- **The download link is temporary and secret.** Manifest uses it without your Azure sign in, only on Azure blob storage, without following redirects, and never writes it to a log or a file.
+- **No time range is set.** Manifest takes Microsoft's default. For a specific range, use the portal.
 
 ## Unattended runs
 
@@ -255,10 +278,12 @@ A failed dataset never stops the run. Check `_Summary.csv` first, then `export.l
 | Device code sign in is refused | Conditional Access blocks device code flow | Run without `-UseDeviceCode`. |
 | More data than expected | Several projects share one resource group and the fallback collected all of them | Filter on the `_Site` column, or keep one project per resource group. |
 | Module install fails | The PowerShell Gallery is blocked | Install the Az modules from your internal repository first. |
+| `Dependencies_Export` shows AccessDenied | Reader does not include the dependency export action | Grant `Microsoft.DependencyMap/maps/exportDependencies/action` on the map, or run without `-IncludeDependencies`. See [Security and access](./security#dependency-export-optional). |
+| `Dependencies_Export` shows NotAvailable or Error | No dependency map, no appliance, or Azure rejected the request | Read the message in `_CallLog.csv`. The export is a preview API that has not yet been run against a real project. |
 
 Other limits:
 
-- Dependency data is not exported. Use the portal.
+- Dependency data is off by default, and the optional export has not yet been run against a real project. See [Dependency data](#dependency-data).
 - Software inventory makes one call per machine. Expect a long run on estates with thousands of servers.
 - Every API path was checked against Microsoft Learn and run against a real project. Preview API versions can still change. See [Verification status](./api-reference#verification-status).
 - Exports contain server names, IP addresses and software lists. Treat the output folder as confidential. See [Security and access](./security).

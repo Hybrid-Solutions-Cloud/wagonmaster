@@ -4,7 +4,7 @@ Thanks for helping with Wagonmaster. Issues and pull requests are welcome.
 
 ## Ground rules
 
-- **Read only tools stay read only.** Manifest must never send anything other than GET requests to Azure.
+- **Read only tools stay read only.** Manifest must never send anything other than GET requests to Azure, except the one owner approved POST that starts the opt in dependency export (`Invoke-HCSArmPost`).
 - **Least privilege.** If a change needs more access than the docs state, update the Security and access page in the same pull request.
 - **Never commit exports or real config files.** They contain customer data. The `.gitignore` covers the default paths.
 - **Docs change with code.** The API reference lists every call a tool makes. Keep it in step.
