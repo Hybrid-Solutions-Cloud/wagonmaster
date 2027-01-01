@@ -28,7 +28,7 @@ Everything here is a recommendation. Nothing is decided until the owner says so.
 | 3 | #121 read calls | #119, #120 |
 | 4 | #122 console, read only | #121 |
 | 5 | #123 approvals and stop switch | #111, #121, #122 |
-| 6 | #134 hold, pause, start, retry | #123 |
+| 6 | #134 hold, pause, start, retry | #111, #121, #123 |
 | Any time after the journal is versioned | #130 report | #119 |
 | Any time after the monitor is tested in the lab | #129 checks, #131 change reference | #112 |
 | Last | #117 guide | #112, and the API if it is to be documented |

@@ -28,6 +28,8 @@ NOT VERIFIED: that the role the controller holds allows suspend and resume, how 
 
 The [specification](/trailboss/specification#_3-storage) lists "holds" among what `approvals` contains. There is no hold kind in the file table or the code. Adding it as one more kind is not safe: an older controller ignores a kind it does not know and carries on.
 
+A paused server needs both undone: **Resume** calls `Resume-AzMigrateServerReplication` and releases the hold, shown as two actions, and for a file server an operator turns the copy schedule back on. The controller asks for a pause only while the server is in delta sync, and shows `Pause in progress`, `Paused` and `Resume queued` until the next state [P2].
+
 **Recommended:** holds work like the stop switch, not like approvals. Path `approvals/_hold/<wave>/`, each file naming servers or the whole wave. The newest file for a server decides. Anything that is not a valid `release`, including a faulty or newer file, means held. The controller reads it before every action, beside the switch. Upgrade controller and monitor before the console offers hold: a controller that does not know the folder does not look in it, so the API must refuse to write a hold until the controller's last run reports that it reads holds.
 
 Who: any approver may hold. Release needs a delivery name, as `resume` does.
@@ -37,7 +39,7 @@ Who: any approver may hold. Release needs a delivery name, as `resume` does.
 | Option | Gives | Costs |
 | --- | --- | --- |
 | An engineer runs `Invoke-WagonmasterTrailbossStep.ps1` on the VM | The design's `assist` mode. Not built yet | Not from the console |
-| **A `start` request file naming wave, server, step and expiry, which the next run reads. Recommended** | Same conditions, gates and journal as any run. The engine already accepts a one server, one step filter | Waits for the next scheduled run |
+| **A `start` request file in `approvals/_start/<wave>/` naming wave, server, step and expiry, which the next run reads. Recommended** | Same conditions, gates and journal as any run. The engine already accepts a one server, one step filter | Waits for the next scheduled run |
 | The API calls the controller | Immediate | Opens a way into the controller VM. Rejected |
 
 In `control` mode the controller starts steps by itself, so "start" has no meaning there beyond releasing a hold. A start request is used once: the journal records its ID. It expires, by default after one hour.

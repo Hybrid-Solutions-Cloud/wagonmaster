@@ -18,7 +18,7 @@ Private to the customer's network. Apart from the controller and monitor VMs, be
 | F. On the monitor or controller VM | Nothing new | **Rejected.** A fault in the web code would have that VM's identity |
 | G. No server: the console is static files and the browser reads and writes Blob storage with the person's token | Nothing to host but files, no API identity at all. Storage has CORS rules for browsers [H11] | Breaks "one API for both" (R20): scripts and ticket tools get no API. Every rule is written again in TypeScript. This is the honest alternative if R20 is dropped |
 
-**Proposed shape for A.** One function app in its own resource group. Private endpoint in, public access off. Virtual network integration out, to the storage private endpoint. It serves both the API and the console's built files, so there is one address and no CORS. Host storage is a separate account, reached with a managed identity, shared key off [H5]. PowerShell 7.6: 7.4 reached end of support on 10 November 2026 [H12] and Functions lists 7.6 [H1]. Subnet sizes for integration are as Microsoft states for the plan [H4].
+**Proposed shape for A.** One function app in its own resource group. Private endpoint in, public access off. Virtual network integration out, to the storage private endpoint. It serves both the API and the console's built files, so there is one address and no CORS. Host storage is a separate account, reached with a managed identity, shared key off [H5]. PowerShell 7.6: 7.4 reached end of support on 10 November 2026 [H12] and Functions lists 7.6 [H1]. The integration subnet is delegated to `Microsoft.App/environments`, and Microsoft strongly recommends /27 or larger [H4].
 
 The controller's identity gets no role on this resource group, for the same reason it has none on the storage account's group: whoever can change the API's code can act as its users.
 
@@ -39,13 +39,13 @@ The controller's identity gets no role on this resource group, for the same reas
 
 | Option | What an attacker who owns the API gets | Verdict |
 | --- | --- | --- |
-| **The API swaps the person's token for a storage token (on behalf of flow) and writes as that person** | Only what signed in people could do, while they are signed in. Storage checks the person's own role | **Recommended** |
+| **The API swaps the person's token for a storage token (on behalf of flow) and writes as that person** | Only what the people whose tokens reach it could do, for as long as those tokens and any refresh tokens stay valid. Storage checks the person's own role | **Recommended** |
 | The API writes with its own identity that may add to `approvals` | Any approval, in any name, at any time | Rejected |
 
 - The on behalf of flow works for users, not for apps, and uses delegated permissions only [S8].
 - The API needs no secret: a user assigned managed identity can be the app registration's federated credential [S9].
 - The person needs the storage role as well as the app role. The design's approvers group already has add rights on `approvals`.
-- With `StorageBlobLogs` turned on, storage records the object ID of whoever wrote each blob [S10]. That is the proof of who signed that [specification 5.4](/trailboss/specification#_5-4-the-limit-of-this-method) says is missing. Logging is best effort [S11] and needs a Log Analytics workspace, which the design does not otherwise need, so it stays optional.
+- With `StorageBlobLogs` turned on, storage records the object ID of whoever wrote each blob [S10]. That is a record of who wrote each approval, which [specification 5.4](/trailboss/specification#_5-4-the-limit-of-this-method) says is missing. It is not a signature, and logging is best effort [S11], so an entry can be missing. It also needs a Log Analytics workspace, which the design does not otherwise need, so it stays optional.
 - Reading uses the API's own identity with read on `plan`, `status`, `journal`, `approvals` and `control`. Not on `evidence`, which holds file names.
 
 ## Matching a person to an approver

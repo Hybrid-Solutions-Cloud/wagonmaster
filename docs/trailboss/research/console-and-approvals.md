@@ -29,13 +29,13 @@ Rules: every value and every note is shown as text, never as HTML. A screen olde
 
 ## Sign in library
 
-`@azure/msal-react` 5.9.2 lists React 19.2.1 or later as a peer, with `@azure/msal-browser` 5.32.1 (npm registry, read 2027-01-01). Waypoint is on React 19.3.1. Authorization code flow with PKCE [C1]. Refresh tokens for a single page app last 24 hours [C2], so an approver may be asked to sign in again in a long cutover. The guide must say so.
+`@azure/msal-react` 5.9.2 accepts React `^19.2.1` (and 16.8 to 18) as a peer, and needs `@azure/msal-browser` 5.32.1 or later 5.x (npm registry, read 2027-01-01). Waypoint is on React 19.3.1. Authorization code flow with PKCE [C1]. Refresh tokens for a single page app last 24 hours [C2], so an approver may be asked to sign in again in a long cutover. The guide must say so.
 
 ## Approvals and stop switch (#123)
 
 The console writes the same files as `New-WagonmasterApproval.ps1`. The controller does not change to accept them, except for `byId` if plan schema 2 is agreed ([sign in](/trailboss/research/api-hosting-and-sign-in#matching-a-person-to-an-approver)).
 
-The API, not the browser, sets `id`, `by`, `byId`, `at`, `wave` and `planHash`, and checks the content with the same `Test-HCSApprovalContent` the controller uses. One piece of code, two callers.
+The API, not the browser, sets `by`, `byId`, `at`, `wave` and `planHash`, takes `id` from the request key below after checking its form, and checks the content with the same `Test-HCSApprovalContent` the controller uses. One piece of code, two callers.
 
 | Step | Rule |
 | --- | --- |

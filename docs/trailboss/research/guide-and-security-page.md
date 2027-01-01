@@ -16,7 +16,7 @@ For the API reference: **an OpenAPI 3 file kept in `src/trailboss/api/` as the s
 
 1. What it does and does not do. The three parts and the modes.
 2. Before you start: people, sides, roles, network paths, versions.
-3. Install: storage, identities, rights, monitor, controller. Each step with its check.
+3. Install: plan tool, storage, identities, rights, monitor, controller. Each step with its check.
 4. Make and review a plan.
 5. **Dry run.** Monitor only, then `-DryRun`.
 6. Run a wave: each gate, who gives it, what to look at first.

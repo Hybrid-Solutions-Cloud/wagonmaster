@@ -17,8 +17,8 @@ Written 2027-01-01. The issue: open, update and close tickets and change records
 
 - A ticket tool **never opens a gate**. An approved change record is not an approval file. Changing that would make the ticket tool an approver, and it is an owner decision.
 - A ticket tool that is down never delays or blocks a migration. Events are kept and sent again.
-- Each event has an ID made from wave, server, kind and journal `seq`, so a repeat updates the same ticket and does not open another.
-- No address, ID or file name is sent. Server names and states are. The guide says what leaves.
+- Each event has an ID, so a repeat updates the same ticket and does not open another. A server event is made from wave, server, kind and journal `seq`. A wave event has no server or `seq`, so it is made from wave, plan hash and kind.
+- No address, Azure or machine ID or file name is sent. Server names, states, the event ID and the change reference are. The guide says what leaves.
 - The address and any credential are kept in Key Vault, as the Teams webhook is.
 
 ## Notes on three tools

@@ -36,7 +36,8 @@ Refusing is not the same as skipping. Skipping a journal line could make the con
 | --- | --- | --- |
 | Plan file | Nothing in the wave acts (as now) | |
 | Approval file that opens something | Ignores it and says so (as now) | Nothing opens |
-| Approval file in `_switch/`, or a hold (see [Control](/trailboss/research/control-requests)) | Treats it as stop or held | A doubt never lets anything run. `Get-HCSStopSwitch` already does this |
+| File in `_switch/` | Any file that is not a `resume` stops, whatever its version. A `resume` it does not know is ignored, so the file before it still decides | A doubt never starts anything that was stopped. `Get-HCSStopSwitch` already does this |
+| Hold (see [Control](/trailboss/research/control-requests)) | Treats the servers as held | As above |
 | Journal line | **Stops that server** with reason `unknownVersion`. No action, no guess | The line may record a call to Azure |
 | Run log line | Ignores the line | Nothing is decided from it |
 | `status.json`, heartbeat | Console and API answer "this file is newer than I understand". A heartbeat that cannot be read counts as stale | The A3 check on the monitor heartbeat then fails closed |
@@ -59,7 +60,7 @@ No new rights, no Azure resource. A few bytes per journal line.
 4. Change the monitor's heartbeat and approval readers.
 5. Tests: one for each row of the table, with a file written as version 2.
 6. Specification: a "Versions" section with the table, and `schema` in the examples.
-7. Upgrade order in the guide: readers first (monitor, API), then the writer (controller). Never the other way round.
+7. Upgrade order in the guide, for each format: every reader before the writer. Journal, run log and controller heartbeat: monitor and API before the controller. `status.json` and the monitor heartbeat: controller, API and console before the monitor. Approvals: controller and monitor before the API.
 
 ## Sources
 
