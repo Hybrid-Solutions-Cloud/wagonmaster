@@ -275,6 +275,8 @@ All of these, checked again immediately before the action:
 6. For G2: now is inside `window`, and `expires` is not later than `window.end`.
 7. Each side that the gate needs has given one (section 5.2).
 
+A confirmation for a step after O8 or F8 counts only when it was given after the server was migrated.
+
 A file that fails is ignored, and the reason goes in the run log and the status file. If `approvals` cannot be read, nothing acts.
 
 ### 5.2 Gates
@@ -386,7 +388,7 @@ The ordinary steps, with these hand steps added for a SQL Server availability gr
 | AG1 | Queries run on every replica; primary, endpoint, commit mode, databases and log shipping partners recorded | O2 |
 | AG2 | In use or not, and whether every replica moves in this wave | O2 |
 | AG3 | Endpoint port open both ways; every endpoint URL holds a name | O5 |
-| AG4 | After O7: every secondary in the healthy state of its commit mode and `HEALTHY`; log backed up | O8 |
+| AG4 | After O7: every secondary in the healthy state of its commit mode and `HEALTHY`; log backed up. One given earlier does not count | O8 |
 | AG5 | After the DNS change: every replica `CONNECTED`, each database as at AG4 | O11 |
 | AG6 | Only while replicas are split: log reuse does not stay at `AVAILABILITY_REPLICA` | Confirmed each day until the last replica of the group has passed AG5. A missing day alerts; it blocks nothing |
 | AG7 | A secondary that does not reconnect | By the database administrator. AG5 stays open until it is settled |
@@ -606,7 +608,7 @@ The config file holds: storage account name, identity client ID, the waves to ru
 
 ### 9.2 Stopped servers
 
-A server stops with a reason and stays stopped until an engineer writes a `clear` that names the step. `resumeAt` is the same step, and the step's check runs again from the start. There are two exceptions:
+A server stops with a reason and stays stopped until an engineer writes a `clear` that names the step. `resumeAt` is the same step, and the step's check runs again from the start. A call whose outcome is not known is not sent again: the run follows it. There are two exceptions:
 
 | Stopped at | `resumeAt` allowed | Needs |
 | --- | --- | --- |

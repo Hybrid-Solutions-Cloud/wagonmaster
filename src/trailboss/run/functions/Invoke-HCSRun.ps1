@@ -226,8 +226,20 @@ function Update-HCSFile {
 }
 
 function Get-HCSSince {
-    # From when a confirmation counts: some belong to the window that is open now.
-    param($Item, [string] $Name)
+    # From when a confirmation counts: some belong to the window that is open now, and some say
+    # something about the server after a step, so an earlier one does not count.
+    param($Item, $Step, [string] $Name)
+    # After O7: the replicas, with the application stopped.
+    if ($Name -ceq 'AG4') {
+        $stopped = @($Item.Journal.Entries | Where-Object { $_['event'] -ceq 'done' -and $_['step'] -ceq 'O7' }) | Select-Object -Last 1
+        if ($stopped) { return ConvertTo-HCSTime $stopped['at'] }
+    }
+    # A step after the migrate call is about the Azure VM.
+    $migrate = [array]::IndexOf([string[]]@($Item.Steps.Action), 'A3')
+    if ($migrate -ge 0 -and [array]::IndexOf([string[]]@($Item.Steps.Id), $Step.Id) -gt $migrate) {
+        $moved = @($Item.Journal.Entries | Where-Object { $_['event'] -ceq 'done' -and $_['action'] -ceq 'A3' }) | Select-Object -Last 1
+        if ($moved) { return ConvertTo-HCSTime $moved['at'] }
+    }
     if ($Name -cin 'noOpenFiles') { return (Get-HCSRecordedWindow $Item).Start }
     if ($Name -ceq 'scheduleOff') {
         $final = @(Get-HCSPass $Item 'finalPassDone') | Select-Object -Last 1
@@ -240,7 +252,7 @@ function Find-HCSMissingConfirmation {
     <# The first confirmation that is still missing, or $null. Adds the ones found to $Used. #>
     param($Item, $Step, [string[]] $Name, [System.Collections.Generic.List[string]] $Used)
     foreach ($n in @($Name | Where-Object { $_ })) {
-        $found = @(Get-HCSConfirmation $Item $Step.Ref $n (Get-HCSSince $Item $n)) | Select-Object -Last 1
+        $found = @(Get-HCSConfirmation $Item $Step.Ref $n (Get-HCSSince $Item $Step $n)) | Select-Object -Last 1
         if (-not $found) { return $n }
         if ($null -ne $Used) { $Used.Add([string]$found.Data['id']) }
     }
@@ -630,8 +642,12 @@ function Clear-HCSServer {
             if (-not $step.Window -or $migrateSent -or $resume -cne $back) { $Run.Ignored[$file.Name] = "resumeAt $resume is not allowed here"; continue }
             if ($back -ceq 'F3' -and -not @(Get-HCSConfirmation $Item $step.Ref 'writesRestored' $at).Count) { Set-HCSResult $Item 'stopped' 'confirmation writesRestored'; return }
         }
+        # A call that may still be running is followed, not forgotten: entering the step again
+        # would drop the intent and the job ID. An operator's request is written again.
+        $open = $resume -ceq $Item.StepId -and $Item.State.Intent -and -not $Item.State.JobEnded -and
+        -not $script:HCSOperatorActions.ContainsKey([string]$Item.State.Intent['action'])
         if (-not (Add-HCSJournalEntry $Run $Item 'cleared' @{ id = $data['id']; reason = $data['reason']; resumeAt = $resume })) { return }
-        [void](Add-HCSJournalEntry $Run $Item 'entered' @{} $resume)
+        if (-not $open) { [void](Add-HCSJournalEntry $Run $Item 'entered' @{} $resume) }
         $Item.StepId = $resume
         Set-HCSResult $Item 'cleared' "resumes at $resume"
         return

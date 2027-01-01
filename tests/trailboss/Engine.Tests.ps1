@@ -49,6 +49,23 @@ Describe '1: every step, good' {
         foreach ($item in 'CL1', 'CL2', 'AG1', 'AG2', 'AG3', 'AG4', 'AG5', 'databaseBackup') { $given | Should -Contain $item }
     }
 
+    It 'does not take an AG4 given before O7, or a sourceOff given before the move' {
+        $db = New-World {
+            param($p)
+            $p.servers[0].type = 'agMember'
+            $p.servers[0].ag = [ordered]@{ group = 'iic-ag'; cluster = 'none'; movesInThisWave = @() }
+            $p.servers[1].dependsOn = @()
+        }
+        [void](Add-FakeConfirmation $db $app 'AG4' 'AG4')
+        [void](Add-FakeConfirmation $db $app 'O9' 'sourceOff')
+        [void](Step-FakeServer $db $script:app -Until 'O8')
+        (Get-FakeServer (Invoke-FakeRun $db) $app).reason | Should -Be 'confirmation AG4'
+        @(Get-Calls $db 'A3').Count | Should -Be 0
+        [void](Step-FakeServer $db $script:app -Until 'O9')
+        [void](Add-FakeConfirmation $db $app 'O9' 'bootPicture')
+        (Get-FakeServer (Invoke-FakeRun $db) $app).reason | Should -Be 'confirmation sourceOff'
+    }
+
     It 'moves a server by at most one action in a run' {
         $db = New-World
         [void](Step-FakeServer $db $script:app -Until 'O2')
@@ -378,6 +395,17 @@ Describe '17: a migrate job that may still be running keeps its place' {
         $run = Invoke-FakeRun $db
         (Get-FakeServer $run $app).status | Should -Be 'stopped'
         (Get-FakeServer (Invoke-FakeRun $db) $file).reason | Should -Be 'maxMigratingAtOnce is reached'
+        @(Get-Calls $db 'A3').Count | Should -Be 1
+    }
+
+    It 'also after its server is cleared, and follows the same job' {
+        $db.World["$app/A3/GetProgress"] = @{ State = 'unknown' }
+        [void](Invoke-FakeRun $db)
+        [void](Add-FakeFile $db @{ kind = 'clear'; step = 'O8'; reason = 'read in the portal'; servers = @($app); by = $people.delivery })
+        (Get-FakeServer (Invoke-FakeRun $db) $app).status | Should -Be 'cleared'
+        $db.World["$app/A3/GetProgress"] = @{ State = 'running' }
+        (Get-FakeServer (Invoke-FakeRun $db) $file).reason | Should -Be 'maxMigratingAtOnce is reached'
+        (Get-FakeServer (Invoke-FakeRun $db) $app).status | Should -Be 'running'
         @(Get-Calls $db 'A3').Count | Should -Be 1
     }
 
