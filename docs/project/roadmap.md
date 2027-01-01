@@ -16,6 +16,8 @@ Reporting comes in three tiers. Waypoint covers the first two; Trailboss is the 
 | 2. Azure Catalyst results | What did Azure already calculate? | Waypoint 1.x |
 | 3. Migration solutions | Where should each workload go, and is it ready? | Trailboss |
 
+How each open item could be done, and what blocks it, is in the [backlog plans](/project/backlog-plans).
+
 ## Done: Manifest
 
 Manifest 1.4.0 is released. It has run against a real project, exports every documented read only dataset, has unit tests with CI green, and has current docs and Word downloads. It also has an opt in dependency export, which has not yet been run against a real project.
