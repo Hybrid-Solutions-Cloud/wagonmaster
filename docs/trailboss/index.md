@@ -3,7 +3,7 @@
 Trailboss will plan the waves, run the migrations and monitor them. A trail boss decides how the herd moves, in what order, and where it ends up. Trailboss does the same for workloads: which servers move together, in which wave, and to which target.
 
 ::: info Planned
-Trailboss is not released yet. Work starts after Waypoint 1.0, the inventory report. The [design](/trailboss/design) is written. The [plan builder and check](/trailboss/plan) and the [monitor](/trailboss/monitor) are built and not released; the monitor has never been run against Azure. Nothing else is built. Follow it on [GitHub](https://github.com/Hybrid-Solutions-Cloud/wagonmaster/issues/19).
+Trailboss is not released yet. Work starts after Waypoint 1.0, the inventory report. The [design](/trailboss/design) is written. The [plan builder and check](/trailboss/plan), the [monitor](/trailboss/monitor), and the engine, approval script and storage layout of Trailboss Run, are built and not released; none of them has been run against Azure. Trailboss cannot run a migration yet. Follow it on [GitHub](https://github.com/Hybrid-Solutions-Cloud/wagonmaster/issues/19).
 :::
 
 ## What it will do

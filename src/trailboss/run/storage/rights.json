@@ -1,0 +1,66 @@
+{
+  "containers": {
+    "plan": { "retention": false, "appends": false },
+    "approvals": { "retention": true, "appends": false },
+    "journal": { "retention": true, "appends": true },
+    "evidence": { "retention": true, "appends": false },
+    "control": { "retention": false, "appends": false },
+    "status": { "retention": false, "appends": false }
+  },
+  "roles": {
+    "read": {
+      "builtInId": "2a2b9908-6ea1-4ae2-8e65-a410df84e7d1",
+      "name": "Storage Blob Data Reader",
+      "dataActions": ["Microsoft.Storage/storageAccounts/blobServices/containers/blobs/read"]
+    },
+    "write": {
+      "builtInId": "ba92f5b4-2d11-453d-a403-e96b0029c9fe",
+      "name": "Storage Blob Data Contributor",
+      "dataActions": [
+        "Microsoft.Storage/storageAccounts/blobServices/containers/blobs/read",
+        "Microsoft.Storage/storageAccounts/blobServices/containers/blobs/write",
+        "Microsoft.Storage/storageAccounts/blobServices/containers/blobs/delete",
+        "Microsoft.Storage/storageAccounts/blobServices/containers/blobs/move/action",
+        "Microsoft.Storage/storageAccounts/blobServices/containers/blobs/add/action"
+      ]
+    },
+    "add": {
+      "builtInId": "",
+      "name": "Trailboss blob adder",
+      "dataActions": ["Microsoft.Storage/storageAccounts/blobServices/containers/blobs/add/action"]
+    },
+    "readAdd": {
+      "builtInId": "",
+      "name": "Trailboss blob reader and adder",
+      "dataActions": [
+        "Microsoft.Storage/storageAccounts/blobServices/containers/blobs/read",
+        "Microsoft.Storage/storageAccounts/blobServices/containers/blobs/add/action"
+      ]
+    }
+  },
+  "assignments": [
+    { "identity": "controller", "container": "plan", "role": "read" },
+    { "identity": "controller", "container": "approvals", "role": "read" },
+    { "identity": "controller", "container": "status", "role": "read" },
+    { "identity": "controller", "container": "control", "role": "write" },
+    { "identity": "controller", "container": "journal", "role": "readAdd" },
+    { "identity": "controller", "container": "evidence", "role": "readAdd" },
+    { "identity": "monitor", "container": "plan", "role": "read" },
+    { "identity": "monitor", "container": "approvals", "role": "read" },
+    { "identity": "monitor", "container": "journal", "role": "read" },
+    { "identity": "monitor", "container": "evidence", "role": "read" },
+    { "identity": "monitor", "container": "control", "role": "read" },
+    { "identity": "monitor", "container": "status", "role": "write" },
+    { "identity": "approvers", "container": "approvals", "role": "add" },
+    { "identity": "approvers", "container": "plan", "role": "read" },
+    { "identity": "approvers", "container": "status", "role": "read" },
+    { "identity": "approvers", "container": "control", "role": "read" },
+    { "identity": "approvers", "container": "journal", "role": "read" },
+    { "identity": "deliveryApprovers", "container": "evidence", "role": "read" },
+    { "identity": "planUploaders", "container": "plan", "role": "write" },
+    { "identity": "operators", "container": "evidence", "role": "add" },
+    { "identity": "operators", "container": "control", "role": "read" },
+    { "identity": "operators", "container": "status", "role": "read" },
+    { "identity": "operators", "container": "journal", "role": "read" }
+  ]
+}
