@@ -56,6 +56,15 @@ Shared across paths: move groups, waves and target choice per workload.
 
 The [Trailboss design](/trailboss/design) goes further: Trailboss also monitors the migration and, if you install Trailboss Run, carries it out. A console and an API come after that. Nothing is built.
 
+## Later: more for Trailboss
+
+Not started and not researched. Each is designed before any code.
+
+- **More targets for Trailboss Run:** Azure VMware Solution, Azure Local and Hyper-V
+- **More modules:** databases, more kinds of file share, and application checks after cutover
+- **A sign off report** for each wave, built from the journal
+- **Links to ticketing and change tools**
+
 ## Later: bring your own intelligence
 
 Not started, and designed before any code ([#101](https://github.com/Hybrid-Solutions-Cloud/wagonmaster/issues/101)). The idea is to let people connect the language model or MCP server of their choice to Waypoint, Trailboss or both, to add intelligence the tools do not have on their own.
