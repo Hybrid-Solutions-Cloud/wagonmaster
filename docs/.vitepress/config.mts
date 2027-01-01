@@ -56,6 +56,7 @@ const trailbossSidebar = [
       { text: 'Monitor', link: '/trailboss/monitor' },
       { text: 'Migration modules', link: '/trailboss/modules' },
       { text: 'Specification', link: '/trailboss/specification' },
+      { text: 'Copy check and path script', link: '/trailboss/file-servers' },
       { text: 'Security', link: '/trailboss/security' },
       { text: 'Decision record', link: '/trailboss/decisions' },
     ],

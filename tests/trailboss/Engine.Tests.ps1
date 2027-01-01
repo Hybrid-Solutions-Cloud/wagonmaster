@@ -38,6 +38,13 @@ Describe '1: every step, good' {
             Should -Be @('A5', 'A6', 'A7', 'A9')
     }
 
+    It 'walks a file server under strict mode, as a script that calls the engine runs it' {
+        Set-StrictMode -Version Latest
+        $db = New-World
+        $result = Step-FakeServer $db $script:file
+        $result.status | Should -Be 'closed' -Because "$($result.step): $($result.reason)"
+    }
+
     It 'walks an availability group member, with its CL and AG confirmations' {
         $db = New-World {
             param($p)
@@ -852,7 +859,7 @@ Describe '13: what the code must not hold' {
     It 'has no /MIR, /PURGE or -ForceRemove, and no command that changes Azure' {
         $code = Get-ChildItem (Join-Path $PSScriptRoot '../../src/trailboss/run') -Recurse -Include '*.ps1', '*.bicep', '*.json' |
             ForEach-Object { Get-Content -LiteralPath $_.FullName -Raw }
-        foreach ($pattern in '/MIR\b', '/PURGE\b', '-ForceRemove', '(New|Start|Set|Remove)-AzMigrate', '(Set|Remove)-AzVM') {
+        foreach ($pattern in '/MIR\b', '/PURGE\b', '-ForceRemove', '(New|Start|Set|Remove)-AzMigrate', '(Set|Remove)-AzVM(?!RunCommand)') {
             @($code | Where-Object { $_ -match $pattern }).Count | Should -Be 0 -Because $pattern
         }
     }

@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "vmResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-app/providers/Microsoft.Compute/virtualMachines/iic-file-001",
+  "oldDrives": ["D:", "E:"],
+  "paths": [
+    {
+      "old": "E:\\Apps",
+      "new": "\\\\vol-iic.iic.example\\apps",
+      "volume": "\\\\vol-iic.iic.example\\apps"
+    },
+    {
+      "old": "E:\\Data",
+      "new": "\\\\iic.example\\files\\data",
+      "volume": "\\\\vol-iic.iic.example\\data"
+    }
+  ],
+  "services": [{ "name": "IicReports", "startType": "Automatic", "start": true }],
+  "tasks": [{ "path": "\\", "name": "Nightly report" }],
+  "removeShares": ["data"],
+  "checkShares": ["tools"],
+  "checkPaths": [],
+  "links": []
+}
