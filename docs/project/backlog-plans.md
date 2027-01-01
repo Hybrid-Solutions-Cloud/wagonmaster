@@ -6,7 +6,7 @@ Research and planning for the open Manifest, Waypoint and documentation issues. 
 
 | Issue | Where it stands | What blocks it |
 | --- | --- | --- |
-| [#6](#_6-least-privilege-custom-role) Custom role | Role needs two more actions before it is tested | A test subscription or an identity that can be given only this role, and the owner's go ahead |
+| [#6](#_6-least-privilege-custom-role) Custom role | Role needs more read actions before it is tested | A test subscription or an identity that can be given only this role, and the owner's go ahead |
 | [#7](#_7-field-mapping-from-a-real-export) Field mapping | Azure target done in 0.3.0 and 1.0.0 | A real Azure Local target export, or a decision to drop that part |
 | [#8](#_8-azure-local-replication-record-shape) Replication record shape | Checked against Microsoft's REST specification | Nothing. Two small sample fixes remain |
 | [#11](#_11-landing-page-card) Landing page card | Card already names Waypoint | A choice on demo links and wording |
@@ -24,7 +24,7 @@ The role is in [Manifest security](/manifest/security).
 
 ### Finding before any test
 
-The Resource Graph query returns nothing for resources the identity cannot read, without an error: "No results are returned if you don't have at least `read` permissions to the Azure object or object group" ([What is Azure Resource Graph](https://learn.microsoft.com/azure/governance/resource-graph/overview#permissions-in-azure-resource-graph)). The `migrateresources` table includes types under `microsoft.applicationmigration` (applications, file shares, Oracle, MongoDB, PostgreSQL, code scan reports) and `microsoft.mysqldiscovery` ([supported resource types](https://learn.microsoft.com/azure/governance/resource-graph/reference/supported-tables-resources#migrateresources)). The documented role grants neither provider. A run under the role would probably report success with those datasets missing. That outcome is **NOT VERIFIED** until tested.
+The Resource Graph query returns nothing for resources the identity cannot read, without an error: "No results are returned if you don't have at least `read` permissions to the Azure object or object group" ([What is Azure Resource Graph](https://learn.microsoft.com/azure/governance/resource-graph/overview#permissions-in-azure-resource-graph)). The `migrateresources` table includes types under `microsoft.applicationmigration` (applications, file shares, Oracle, MongoDB, PostgreSQL, code scan reports) and `microsoft.mysqldiscovery` ([supported resource types](https://learn.microsoft.com/azure/governance/resource-graph/reference/supported-tables-resources#migrateresources)). The documented role grants neither provider. It also does not list `Microsoft.ResourceGraph/resources/read`, which the [permissions reference](https://learn.microsoft.com/azure/role-based-access-control/permissions/management-and-governance) describes as submitting a query on resources; whether the query fails without it is **NOT VERIFIED**. A run under the role would probably report success with those datasets missing. That outcome is **NOT VERIFIED** until tested.
 
 ### Tasks
 
@@ -37,7 +37,7 @@ The Resource Graph query returns nothing for resources the identity cannot read,
 
 ### Build steps
 
-1. Add `Microsoft.ApplicationMigration/*/read` and `Microsoft.MySQLDiscovery/*/read` to the role in `docs/manifest/security.md`, labelled untested.
+1. Add `Microsoft.ResourceGraph/resources/read`, `Microsoft.ApplicationMigration/*/read` and `Microsoft.MySQLDiscovery/*/read` to the role in `docs/manifest/security.md`, labelled untested.
 2. If the dependency export is also to run under the role, add the three `Microsoft.DependencyMap` actions already listed there.
 3. Check whether `Get-AzSubscription` and the project lookup work with the assignment at resource group scope. **NOT VERIFIED**.
 4. Test as above. Compare record counts, because a filtered Resource Graph result does not show as `AccessDenied`.
@@ -113,7 +113,7 @@ Manifest 1.4.0 already exports through `Microsoft.DependencyMap/maps/exportDepen
 
 Recommended: prove the shipped export, and support the portal CSV in Waypoint (#16) as the route that needs no extra permission.
 
-Build steps for the live check: owner go ahead, an identity with `exportDependencies/action`, a project with agentless dependency analysis collecting. Confirm the appliance names, the download property `properties.exportedDataSasUri`, the permission name and the default time range. Record the columns. Projects with private endpoints return 403 for export ([troubleshoot dependencies](https://learn.microsoft.com/azure/migrate/troubleshoot-dependencies)). Then update the API reference and close, or keep open for a GET API, as the owner prefers.
+Build steps for the live check: owner go ahead, an identity with `exportDependencies/action`, a project with agentless dependency analysis collecting. Confirm the appliance names, the download property `properties.exportedDataSasUri`, the permission name and the default time range. Record the columns. For a project with private endpoints, a 403 on export is resolved by requesting it from a client connected to the Azure virtual network over a private network ([troubleshoot dependencies](https://learn.microsoft.com/azure/migrate/troubleshoot-dependencies)). Then update the API reference and close, or keep open for a GET API, as the owner prefers.
 
 ## #16 Dependency views
 
@@ -151,7 +151,7 @@ Build steps: allow a second source; build both models; add a diff module with un
 
 Data: Manifest's `Project_Waves`, `Project_Tasks`, `Project_MigrationEntities` and `Project_MigrationEntityGroups`, the Resource Graph type `microsoft.migrate/migrateprojects/waves/workloads`, and later Trailboss plan files.
 
-Waves created on or after 2026-11-11 use a new experience, and older waves the classic one ([wave migrations](https://learn.microsoft.com/azure/migrate/wave-migrations-overview)). Wave statuses are Pending configuration, Not Started, In progress, Needs action and Completed; workloads also have Failed ([reference](https://learn.microsoft.com/azure/migrate/reference-wave-migrations)). Whether new waves still appear in `migrateProjects/waves` is **NOT VERIFIED**. The newest template versions listed are `2026-06-01-preview` ([template reference](https://learn.microsoft.com/azure/templates/microsoft.migrate/allversions)).
+Wave planning and execution are in preview. Waves created on or after 2026-11-11 use a new experience, and older waves the classic one ([wave migrations](https://learn.microsoft.com/azure/migrate/wave-migrations-overview)). Wave statuses are Pending configuration, Not Started, In progress, Needs action and Completed; workloads also have Failed ([reference](https://learn.microsoft.com/azure/migrate/reference-wave-migrations)). Whether new waves still appear in `migrateProjects/waves` is **NOT VERIFIED**. The newest template versions listed are `2026-06-01-preview` ([template reference](https://learn.microsoft.com/azure/templates/microsoft.migrate/allversions)).
 
 | Step | Content | Source |
 | --- | --- | --- |
@@ -170,7 +170,7 @@ Blocked by: a real export from a project with waves, to learn the record shapes.
 | --- | --- |
 | Applications: grouping, criticality, complexity, managed by, confidence, members | Built in 1.0.0 |
 | PostgreSQL, MongoDB, Oracle, file shares | Built in 1.0.0 |
-| MySQL | The model matches `applicationmigration/mysqlsites`. Learn lists `microsoft.mysqldiscovery/mysqlsites/mysqlservers`. Add that type. Record shape **NOT VERIFIED** |
+| MySQL | Not read today: the model looks for `applicationmigration/mysqlsites` datasets, and Learn lists no such type, only `microsoft.mysqldiscovery/mysqlsites/mysqlservers`. Map that type. Record shape **NOT VERIFIED** |
 | Code insights per web app or application | **Not built** |
 
 The issue's mention of `MAP` in `template/waypoint.html` predates 1.0.
@@ -199,7 +199,7 @@ Blocked by: a real export that has those assessments.
 
 ## Suggested order
 
-1. #8 sample fixes, and the two role actions for #6. Both are small and need nothing external.
+1. #8 sample fixes, and the added role actions for #6. Both are small and need nothing external.
 2. #17 discovery only compare, and #20 with Trailboss plan waves.
 3. One live session with the owner's go ahead covering #15 and #6.
 4. An export with assessments, waves and code insights unlocks #31, #20 and #30.
