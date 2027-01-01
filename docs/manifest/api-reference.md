@@ -360,6 +360,22 @@ These are made by [Trailboss Monitor](/trailboss/monitor), not by Manifest. It i
 
 Towards Azure Resource Manager it sends GET only. Its Az cmdlets are `Connect-AzAccount`, `Get-AzContext`, `Get-AzAccessToken`, `Get-AzKeyVaultSecret` and `Invoke-AzRestMethod`. Its daily export runs Manifest with `-Include Migration`. What was and was not confirmed on Microsoft Learn is on the [Monitor page](/trailboss/monitor#confirmed-and-not-verified).
 
+## Trailboss Run calls
+
+These belong to Trailboss Run, not to Manifest. Its engine, approval script and storage layout are built, not released, and have never been run against Azure. No part of it calls Azure Resource Manager yet. All calls are to `https://{account}.blob.core.windows.net` with `x-ms-version` `2023-11-03` and a Microsoft Entra token.
+
+| Method | Blob operation | Used for |
+| --- | --- | --- |
+| GET | Get Blob | Plan, approvals, journal, evidence and time stamps |
+| GET | List Blobs (`restype=container&comp=list`) | Approval files |
+| HEAD | Get Blob Properties | The version of a blob; whether a name is taken |
+| PUT | Put Blob, block blob | Approval files, evidence, lock blobs, the controller's time stamp |
+| PUT | Put Blob, append blob | A new journal or run log |
+| PUT | Append Block (`comp=appendblock`) | Journal and run log entries |
+| PUT | Lease Blob (`comp=lease`: acquire, renew, release) | One run at a time for each server |
+
+Its Az cmdlets are `Get-AzContext` and `Get-AzAccessToken`, in the approval script. Nothing is deleted.
+
 ## Sources
 
 - [Azure Catalyst REST API](https://learn.microsoft.com/rest/api/migrate/)

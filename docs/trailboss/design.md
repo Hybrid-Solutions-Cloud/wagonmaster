@@ -1,7 +1,7 @@
 # Trailboss design
 
 ::: info Accepted design, mostly not built
-Only [Trailboss Plan](/trailboss/plan) and [Trailboss Monitor](/trailboss/monitor) are built, the monitor tested on recorded answers only; nothing else on this page is built or tested. The owner accepted it on 2027-01-01, with a console and an API as a later stage. The older wording elsewhere [has been changed](#wording-changed-when-this-was-accepted) to match. Last updated 2027-01-01.
+[Trailboss Plan](/trailboss/plan), [Trailboss Monitor](/trailboss/monitor), and the engine, approval script and storage layout of Trailboss Run, are built, not released, and tested on stand-ins and recorded answers only. Nothing else on this page is built, and nothing has run against Azure. The owner accepted it on 2027-01-01, with a console and an API as a later stage. The older wording elsewhere [has been changed](#wording-changed-when-this-was-accepted) to match. Last updated 2027-01-01.
 :::
 
 Related pages: [Migration modules](/trailboss/modules), [Specification](/trailboss/specification), [Decision record](/trailboss/decisions).
@@ -294,7 +294,7 @@ Tasks 1 to 5 give planning and monitoring with read only rights.
 
 ## Wording changed when this was accepted
 
-These lines elsewhere in the repository were no longer true. They were changed on 2027-01-01, except the security page, which is still to be written.
+These lines elsewhere in the repository were no longer true. They were changed on 2027-01-01. The security page was started with the storage layout and approval script, and does not yet cover the parts that are not built.
 
 | Where | Was | Changed to |
 | --- | --- | --- |
@@ -316,7 +316,7 @@ These lines elsewhere in the repository were no longer true. They were changed o
 | `CONTRIBUTING.md`, ground rules | "Read only tools stay read only." | Add the same exception for `src/trailboss/run/` |
 | `docs/.vitepress/config.mts`, menu and description | "migration planning (planned)", "and plan the move" | "plan, run and monitor (planned)", "plan the move and run it" |
 | [Issue 19](https://github.com/Hybrid-Solutions-Cloud/wagonmaster/issues/19) | Title "Trailboss: migration planning tool (groups, waves, targets, readiness)", "Trailboss plans the move", "Does not: Change anything in Azure", "Starts after: The Manifest complete and Waypoint milestones" | "Trailboss: plan, run and monitor migrations", "Trailboss plans, runs and monitors the move", "Does not: change anything in Azure without an approval, or at all unless Trailboss Run is installed", "Starts after: Manifest complete" |
-| New page `docs/trailboss/security.md` | None | Needed before the first release: rights of each piece, and every call |
+| New page `docs/trailboss/security.md` | None | Needed before the first release: rights of each piece, and every call. [Storage and approvals](/trailboss/security) written; the rest with each part |
 
 ## Open decisions for the owner
 

@@ -1,7 +1,7 @@
 # Trailboss specification
 
 ::: info Proposed
-Part of the [Trailboss design](/trailboss/design). Only the [plan file builder and check](/trailboss/plan) and the [monitor](/trailboss/monitor) are built, the monitor tested on recorded answers only; nothing else here is built or tested. It specifies Trailboss Run in full for Azure Catalyst (formerly Azure Migrate), and what Trailboss Monitor and Trailboss Plan share with it. Last updated 2026-12-31.
+Part of the [Trailboss design](/trailboss/design). The [plan file builder and check](/trailboss/plan), the [monitor](/trailboss/monitor), and the engine, approval script and storage layout of Trailboss Run, are built, not released, and tested on stand-ins and recorded answers only ([security](/trailboss/security)). No module acts on a server, and nothing here has run against Azure. It specifies Trailboss Run in full for Azure Catalyst (formerly Azure Migrate), and what Trailboss Monitor and Trailboss Plan share with it. Last updated 2026-12-31.
 :::
 
 **How to read it.** "The controller" is Trailboss Run. "The monitor" is Trailboss Monitor. "The plan file" is the wave's data file, made by Trailboss Plan. Marks such as **[A1]** point to the Microsoft pages in [Sources](#_16-sources). **NOT VERIFIED** means no page read confirms it, and a lab test (L1 to L15 of the [design](/trailboss/design#lab-tests)) has to. Every name, address and ID in an example is made up. Numbers called a *setting* are starting values, not findings. The lab and the first wave replace them.
@@ -275,6 +275,12 @@ All of these, checked again immediately before the action:
 6. For G2: now is inside `window`, and `expires` is not later than `window.end`.
 7. Each side that the gate needs has given one (section 5.2).
 
+A confirmation for a step after O8 or F8 counts only when it was given after the server was migrated. Where the operator confirms the result of a request (`scheduleOff`, `copyJobApproved`, and the pass results of A7), the confirmation counts only when it was given after the request that is open.
+
+When a cutover is moved back (a `clear` to O4 or F3), a G3 or G4 given before the `clear` no longer counts, and neither does a final or security pass that started before it.
+
+The `planReview` approval is checked again immediately before every action, so withdrawing it during a run stops the actions that have not started.
+
 A file that fails is ignored, and the reason goes in the run log and the status file. If `approvals` cannot be read, nothing acts.
 
 ### 5.2 Gates
@@ -386,8 +392,8 @@ The ordinary steps, with these hand steps added for a SQL Server availability gr
 | AG1 | Queries run on every replica; primary, endpoint, commit mode, databases and log shipping partners recorded | O2 |
 | AG2 | In use or not, and whether every replica moves in this wave | O2 |
 | AG3 | Endpoint port open both ways; every endpoint URL holds a name | O5 |
-| AG4 | After O7: every secondary in the healthy state of its commit mode and `HEALTHY`; log backed up | O8 |
-| AG5 | After the DNS change: every replica `CONNECTED`, each database as at AG4 | O11 |
+| AG4 | After O7: every secondary in the healthy state of its commit mode and `HEALTHY`; log backed up. One given earlier does not count | O8 |
+| AG5 | After the DNS change: every replica `CONNECTED`, each database as at AG4. One given before the DNS records were confirmed does not count | O11 |
 | AG6 | Only while replicas are split: log reuse does not stay at `AVAILABILITY_REPLICA` | Confirmed each day until the last replica of the group has passed AG5. A missing day alerts; it blocks nothing |
 | AG7 | A secondary that does not reconnect | By the database administrator. AG5 stays open until it is settled |
 
@@ -606,7 +612,7 @@ The config file holds: storage account name, identity client ID, the waves to ru
 
 ### 9.2 Stopped servers
 
-A server stops with a reason and stays stopped until an engineer writes a `clear` that names the step. `resumeAt` is the same step, and the step's check runs again from the start. There are two exceptions:
+A server stops with a reason and stays stopped until an engineer writes a `clear` that names the step. `resumeAt` is the same step, and the step's check runs again from the start. A call whose outcome is not known is not sent again: the run follows it. There are two exceptions:
 
 | Stopped at | `resumeAt` allowed | Needs |
 | --- | --- | --- |
