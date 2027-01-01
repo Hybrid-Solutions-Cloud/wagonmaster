@@ -54,6 +54,8 @@ Each path is its own solution with its own readiness rules, report and outputs:
 
 Shared across paths: move groups, waves and target choice per workload.
 
+The [Trailboss design](/trailboss/design) goes further: Trailboss also monitors the migration and, if you install Trailboss Run, carries it out. A console and an API come after that. Nothing is built.
+
 ## Later: bring your own intelligence
 
 Not started, and designed before any code ([#101](https://github.com/Hybrid-Solutions-Cloud/wagonmaster/issues/101)). The idea is to let people connect the language model or MCP server of their choice to Waypoint, Trailboss or both, to add intelligence the tools do not have on their own.

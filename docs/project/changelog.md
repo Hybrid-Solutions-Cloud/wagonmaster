@@ -2,6 +2,12 @@
 
 The full history is in [CHANGELOG.md](https://github.com/Hybrid-Solutions-Cloud/wagonmaster/blob/main/CHANGELOG.md).
 
+## Wagonmaster Trailboss
+
+| Version | Date | Changes |
+| --- | --- | --- |
+| Unreleased | 2027-01-01 | [Design](/trailboss/design) accepted, nothing built: Trailboss plans, runs and monitors migrations, with a console and an API as a later stage. |
+
 ## Wagonmaster Waypoint
 
 | Version | Date | Changes |
