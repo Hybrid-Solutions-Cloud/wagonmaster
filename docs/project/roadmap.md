@@ -1,12 +1,12 @@
 # Roadmap
 
-Wagonmaster has three tools, built in order: each one is finished before the next grows, because each builds on the data the one before it produces.
+Wagonmaster has three tools, built in order: each one is finished before the next grows, because each builds on the data the one before it produces. Trailboss's plan file and monitor may start before Waypoint 1.x is finished. They build on Manifest, not on Waypoint.
 
 | Tool | In one line | Status |
 | --- | --- | --- |
 | [Manifest](/manifest/) | Gets the data out: exports everything in an Azure Catalyst (formerly Azure Migrate) project to CSV and JSON | Released, 1.4.0 |
 | [Waypoint](/waypoint/) | Shows the data: reports on a Manifest export | Released, 1.0.0 |
-| [Trailboss](/trailboss/) | Plans the move: one solution per migration path | Planned |
+| [Trailboss](/trailboss/) | Plans, runs and monitors the move: one solution per migration path, one module per kind of source | Planned |
 
 Reporting comes in three tiers. Waypoint covers the first two; Trailboss is the third.
 
@@ -40,7 +40,7 @@ Waypoint 1.0.0 is released: everything Manifest discovered, laid out so people c
 
 - Server, SQL, web app, AVS, AKS and Container Apps assessments, group based and project level
 - Business cases, Microsoft's waves and migration entities
-- Replication and migration progress
+- Replication and migration progress, as an export recorded it. Live monitoring is Trailboss
 - Compare two exports to show progress over time
 
 ## Then: Trailboss, one solution per migration path
@@ -52,7 +52,7 @@ Each path is its own solution with its own readiness rules, report and outputs:
 - VMware to Azure Local, including the import file for [Azure Local Surveyor](https://azurelocal.cloud/azurelocal-surveyor/), which sizes the cluster
 - VMware to Hyper-V
 
-Shared across paths: move groups, waves and target choice per workload.
+Shared across paths: move groups, waves and target choice per workload. Then the monitor, then Trailboss Run with its first modules: VMware servers, and Windows file servers to Azure NetApp Files.
 
 The [Trailboss design](/trailboss/design) goes further: Trailboss also monitors the migration and, if you install Trailboss Run, carries it out. A console and an API come after that. Nothing is built.
 

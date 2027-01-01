@@ -8,7 +8,7 @@ Azure Catalyst (formerly Azure Migrate) holds everything a migration team learns
 
 ## Who it is for
 
-Anyone in IT planning or running a migration: project managers, architects, administrators and consultants. No Wagonmaster tool needs more than read access, and every tool runs without a license or a server.
+Anyone in IT planning or running a migration: project managers, architects, administrators and consultants. Manifest, Waypoint and Trailboss's planning and monitoring need no more than read access to Azure. Trailboss Run is optional and separate: it moves servers, and needs its own rights. No tool needs a license. Trailboss Monitor and Run each need a small VM.
 
 ## The tools
 
@@ -16,7 +16,7 @@ Anyone in IT planning or running a migration: project managers, architects, admi
 | --- | --- | --- | --- |
 | **Manifest** | Gets the data out | Exports everything an Azure Catalyst project holds to CSV and JSON. Read only, apart from one opt in export action. | Analyse, judge readiness or size anything |
 | **Waypoint** | Shows the data | Reports on a Manifest export. 1.0: the inventory, to explore, drill into and export as CSV, Excel, JSON, PDF or Word. 1.x: Microsoft's assessments, business cases, waves and migration progress as Azure reported them. | Calculate its own readiness or sizing, or favour any target |
-| **Trailboss** (planned) | Plans the move | One solution per migration path: VMware to Azure, to Azure VMware Solution, to Azure Local (with an import file for Azure Local Surveyor) and to Hyper-V. Move groups, waves and target choice per workload. | Size Azure Local clusters |
+| **Trailboss** (planned) | Plans, runs and monitors the move | One solution per migration path: VMware to Azure, to Azure VMware Solution, to Azure Local (with an import file for Azure Local Surveyor) and to Hyper-V. Move groups, waves and target choice per workload. Monitors replication, file copies and wave progress. With the optional Run part, moves servers and files through approved steps, one migration module for each kind of source. | Size Azure Local clusters |
 
 Reporting comes in three tiers: the inventory (Waypoint 1.0), Azure Catalyst's own results (Waypoint 1.x) and migration solutions (Trailboss). A migration path is never a tab in the inventory report.
 
@@ -26,7 +26,7 @@ Related tools outside this repo: [Azure Local Surveyor](https://azurelocal.cloud
 
 ## Order of work
 
-Manifest first, then Waypoint, then Trailboss. Each tool is finished before the next one grows, because each builds on the data the one before it produces.
+Manifest first, then Waypoint, then Trailboss. Each tool is finished before the next one grows, because each builds on the data the one before it produces. Trailboss's plan file and monitor may start before Waypoint 1.x is finished. They build on Manifest, not on Waypoint.
 
 Manifest is finished when:
 

@@ -1,7 +1,7 @@
 # Trailboss design
 
 ::: info Accepted design, not built
-Nothing on this page is built or tested. The owner accepted it on 2027-01-01, with a console and an API as a later stage. The [Trailboss overview](/trailboss/) and other pages keep their older wording until [it is changed](#wording-to-change-when-this-is-accepted). Last updated 2027-01-01.
+Nothing on this page is built or tested. The owner accepted it on 2027-01-01, with a console and an API as a later stage. The older wording elsewhere [has been changed](#wording-changed-when-this-was-accepted) to match. Last updated 2027-01-01.
 :::
 
 Related pages: [Migration modules](/trailboss/modules), [Specification](/trailboss/specification), [Decision record](/trailboss/decisions).
@@ -292,11 +292,11 @@ A lab needs a source of each kind. **Nested Hyper-V cannot prove the VMware comm
 
 Tasks 1 to 5 give planning and monitoring with read only rights.
 
-## Wording to change when this is accepted
+## Wording changed when this was accepted
 
-These lines elsewhere in the repository would no longer be true. They have not been changed.
+These lines elsewhere in the repository were no longer true. They were changed on 2027-01-01, except the security page, which is still to be written.
 
-| Where | Now | Change to |
+| Where | Was | Changed to |
 | --- | --- | --- |
 | `repo-intent.md`, Who it is for | "No Wagonmaster tool needs more than read access, and every tool runs without a license or a server." | "Manifest, Waypoint and Trailboss's planning and monitoring need no more than read access to Azure. Trailboss Run is optional and separate: it moves servers, and needs its own rights. No tool needs a license. Trailboss Monitor and Run each need a small VM." |
 | `repo-intent.md`, Trailboss row, In one line | "Plans the move" | "Plans, runs and monitors the move" |

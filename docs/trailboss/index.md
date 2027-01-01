@@ -1,14 +1,14 @@
 # Wagonmaster Trailboss
 
-Trailboss will be the planning tool in Wagonmaster. A trail boss decides how the herd moves, in what order, and where it ends up. Trailboss does the same for workloads: which servers move together, in which wave, and to which target.
+Trailboss will plan the waves, run the migrations and monitor them. A trail boss decides how the herd moves, in what order, and where it ends up. Trailboss does the same for workloads: which servers move together, in which wave, and to which target.
 
 ::: info Planned
-Trailboss is not built yet. Work starts after Waypoint 1.0, the inventory report. Follow it on [GitHub](https://github.com/Hybrid-Solutions-Cloud/wagonmaster/issues/19).
+Trailboss is not built yet. Work starts after Waypoint 1.0, the inventory report. The [design](/trailboss/design) is written. Nothing is built. Follow it on [GitHub](https://github.com/Hybrid-Solutions-Cloud/wagonmaster/issues/19).
 :::
 
 ## What it will do
 
-It reads a Manifest export and plans the move. Each migration path is a separate solution, with its own readiness rules, report and outputs, so a project only sees the paths it is considering.
+It reads a Manifest export and plans the move. It then watches the move and, if you install Trailboss Run, carries it out step by step. Each kind of move is a module. Each migration path is a separate solution, with its own readiness rules, report and outputs, so a project only sees the paths it is considering.
 
 | Solution | Plan |
 | --- | --- |
@@ -22,7 +22,7 @@ Shared by every solution: move groups and waves (Microsoft's own waves are the s
 ## What it will not do
 
 - **Size Azure Local clusters.** Azure Local Surveyor does that, and its sizing handoff feeds Azure Local Trailwright for deployment design.
-- **Change anything in Azure.** Like every Wagonmaster tool, it only reads.
+- **Change anything in Azure without an approval.** Plan and Monitor only read. Run is a separate install with its own rights.
 
 ## How the tools fit together
 
@@ -30,5 +30,5 @@ Shared by every solution: move groups and waves (Microsoft's own waves are the s
 | --- | --- |
 | Get the data out of Azure Catalyst | [Manifest](/manifest/) |
 | Report on what was discovered and what Azure calculated | [Waypoint](/waypoint/) |
-| Plan groups, waves and targets, one solution per migration path | Trailboss |
+| Plan groups, waves and targets, monitor the migration, and run it if you choose to | Trailboss |
 | Size an Azure Local cluster | [Azure Local Surveyor](https://azurelocal.cloud/azurelocal-surveyor/) |

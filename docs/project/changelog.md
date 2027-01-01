@@ -6,7 +6,7 @@ The full history is in [CHANGELOG.md](https://github.com/Hybrid-Solutions-Cloud/
 
 | Version | Date | Changes |
 | --- | --- | --- |
-| Unreleased | 2027-01-01 | [Design](/trailboss/design) accepted, nothing built: Trailboss plans, runs and monitors migrations, with a console and an API as a later stage. Linux by default for the controller and monitor, Windows Server supported, both tested. One view and one API for the server move and its data copy. |
+| Unreleased | 2027-01-01 | [Design](/trailboss/design) accepted, nothing built: Trailboss plans, runs and monitors migrations, with a console and an API as a later stage. The rest of the website and repository now says the same. Linux by default for the controller and monitor, Windows Server supported, both tested. One view and one API for the server move and its data copy. |
 
 ## Wagonmaster Waypoint
 
