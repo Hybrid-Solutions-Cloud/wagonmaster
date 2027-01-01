@@ -142,6 +142,10 @@ Describe 'Plan compare' {
 }
 
 Describe 'Trailboss Plan stays on files' {
+    It 'uses no hashing call that PowerShell 7.0 lacks' {
+        Get-ChildItem $script:source -Filter *.ps1 -Recurse | Select-String -Pattern '::HashData\(|::ToHexString\(' | Should -BeNullOrEmpty
+    }
+
     It 'parses, and never signs in to or calls Azure' {
         foreach ($file in Get-ChildItem $script:source -Filter *.ps1 -Recurse) {
             $errors = $null

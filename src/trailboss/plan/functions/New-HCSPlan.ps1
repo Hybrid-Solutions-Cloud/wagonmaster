@@ -169,6 +169,7 @@ function New-HCSPlan {
     foreach ($name in (Find-HCSRepeat @($waves | ForEach-Object { [string]$_['wave'] }))) { throw "Wave '$name' is listed twice." }
 
     $addresses = @()
+    $machineIds = @()
     for ($i = 0; $i -lt $waves.Count; $i++) {
         $wave = $waves[$i]
         if (-not (Test-HCSPlanName ([string]$wave['wave']))) { throw "Wave name '$($wave['wave'])' cannot be used as a folder name." }
@@ -183,6 +184,8 @@ function New-HCSPlan {
                     })
                 $server
             })
+        # Two decisions can name the same machine by machineId, so the resolved IDs are compared.
+        $machineIds += @(foreach ($s in $servers) { $s['machineId'] })
         $addresses += @(foreach ($s in $servers) { foreach ($nic in @($s['nics'])) { if ($nic -and $nic['ip']) { $nic['ip'] } } })
 
         $modules = [ordered]@{}
@@ -208,5 +211,6 @@ function New-HCSPlan {
             servers    = @(Get-HCSWaveOrder -Server $servers)
         }
     }
+    foreach ($id in (Find-HCSRepeat $machineIds)) { throw "Machine ID '$id' is used by more than one server." }
     foreach ($ip in (Find-HCSRepeat $addresses)) { throw "Address '$ip' is given to more than one server or card." }
 }

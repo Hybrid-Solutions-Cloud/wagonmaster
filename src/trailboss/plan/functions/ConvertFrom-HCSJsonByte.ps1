@@ -51,5 +51,8 @@ function Get-HCSByteHash {
     <# SHA-256 over bytes as stored, lower case hex. This is the plan hash. #>
     param([Parameter(Mandatory)] [byte[]] $Byte)
 
-    return [System.Convert]::ToHexString([System.Security.Cryptography.SHA256]::HashData($Byte)).ToLowerInvariant()
+    # SHA256.HashData and Convert.ToHexString need .NET 5, and PowerShell 7.0 runs on .NET Core 3.1.
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    try { return [System.BitConverter]::ToString($sha.ComputeHash($Byte)).Replace('-', '').ToLowerInvariant() }
+    finally { $sha.Dispose() }
 }

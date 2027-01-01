@@ -116,6 +116,9 @@ Describe 'Plan builder refusals' {
         @{ Name = 'a left out disk is not in the export'; Expect = '*0 disks called*'; Change = { param($d) $d.waves[1].servers[0].leftOut[0].disk = 'Hard disk 9' } }
         @{ Name = 'a card has no decision'; Expect = '*has no entry in nics*'; Change = { param($d) $d.waves[0].servers[0].nics = @() } }
         @{ Name = 'a decision key is misspelled'; Expect = '*leftout is not known*'; Change = { param($d) $d.waves[0].servers[0].leftout = @() } }
+        @{ Name = 'one machine is planned in two waves'; Expect = '*used by more than one server*'; Change = { param($d)
+                $copy = [ordered]@{ name = 'other'; type = 'watchOnly'; order = 40; machineId = $d.waves[1].servers[2].machineId }
+                $d.waves[0].servers += $copy } }
         @{ Name = 'an address is used in two waves'; Expect = '*more than one server*'; Change = { param($d) $d.waves[1].servers[1].nics[0].ip = '192.0.2.10' } }
         @{ Name = 'a server depends on a later wave'; Expect = '*later wave*'; Change = { param($d) $d.waves[0].servers[0].dependsOn = @('iic-file-001') } }
         @{ Name = 'a server is in two waves'; Expect = '*listed twice*'; Change = { param($d) $d.waves[1].servers[1].name = 'iic-app-022' } }
