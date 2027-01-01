@@ -856,20 +856,36 @@ Describe 'The record' {
 }
 
 Describe '13: what the code must not hold' {
-    It 'has no /MIR, /PURGE or -ForceRemove, and no command that changes Azure' {
-        $code = Get-ChildItem (Join-Path $PSScriptRoot '../../src/trailboss/run') -Recurse -Include '*.ps1', '*.bicep', '*.json' |
+    BeforeAll {
+        $script:runCode = Join-Path $PSScriptRoot '../../src/trailboss/run'
+        # The commands that are called, not the words: the help may name a command.
+        function Get-Called {
+            Get-ChildItem $script:runCode -Recurse -Include '*.ps1' | ForEach-Object {
+                $file = $_.Name
+                [System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$null, [ref]$null).FindAll({ param($node) $node -is [System.Management.Automation.Language.CommandAst] }, $true) |
+                    ForEach-Object { [pscustomobject]@{ File = $file; Command = $_.GetCommandName() } }
+            }
+        }
+    }
+
+    It 'has no /MIR, /PURGE or -ForceRemove' {
+        $code = Get-ChildItem $script:runCode -Recurse -Include '*.ps1', '*.bicep', '*.json', '*.yml' |
             ForEach-Object { Get-Content -LiteralPath $_.FullName -Raw }
-        foreach ($pattern in '/MIR\b', '/PURGE\b', '-ForceRemove', '(New|Start|Set|Remove)-AzMigrate', '(Set|Remove)-AzVM(?!RunCommand)') {
+        foreach ($pattern in '/MIR\b', '/PURGE\b', '-ForceRemove') {
             @($code | Where-Object { $_ -match $pattern }).Count | Should -Be 0 -Because $pattern
         }
     }
 
-    It 'does not sign in' {
-        # The commands that are called, not the words: the help may name the sign-in command.
-        $called = Get-ChildItem (Join-Path $PSScriptRoot '../../src/trailboss/run') -Recurse -Include '*.ps1' | ForEach-Object {
-            [System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$null, [ref]$null).FindAll({ param($node) $node -is [System.Management.Automation.Language.CommandAst] }, $true) | ForEach-Object { $_.GetCommandName() }
-        }
-        $called | Should -Contain 'Get-AzContext'
-        $called | Should -Not -Contain 'Connect-AzAccount'
+    It 'changes Azure only with six commands of the server module and two of Run Command' {
+        $changes = @(Get-Called | Where-Object { $_.Command -match '^(Add|New|Set|Start|Stop|Remove|Restart|Update|Initialize|Restore|Suspend|Resume|Move)-Az(?!Context)' })
+        @($changes.File | Sort-Object -Unique) | Should -Be @('New-HCSRunCommandClient.ps1', 'New-HCSVmwareModule.ps1')
+        # Run Command is for the copy check and the path script, and only their client makes or removes one.
+        @($changes | Where-Object File -EQ 'New-HCSRunCommandClient.ps1' | ForEach-Object Command | Sort-Object -Unique) | Should -Be @('Remove-AzVMRunCommand', 'Set-AzVMRunCommand')
+        @($changes | Where-Object File -EQ 'New-HCSVmwareModule.ps1' | ForEach-Object Command | Sort-Object -Unique) | Should -Be @('New-AzMigrateDiskMapping', 'New-AzMigrateNicMapping', 'New-AzMigrateServerReplication',
+            'Remove-AzMigrateServerReplication', 'Set-AzMigrateServerReplication', 'Start-AzMigrateServerMigration')
+    }
+
+    It 'signs in only in the start script' {
+        @(Get-Called | Where-Object Command -EQ 'Connect-AzAccount' | ForEach-Object File) | Should -Be @('Start-WagonmasterTrailbossRun.ps1')
     }
 }

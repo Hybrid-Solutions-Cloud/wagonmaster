@@ -54,7 +54,7 @@ Each path is its own solution with its own readiness rules, report and outputs:
 
 Shared across paths: move groups, waves and target choice per workload. Then the monitor, then Trailboss Run with its first modules: VMware servers, and Windows file servers to Azure NetApp Files.
 
-The [Trailboss design](/trailboss/design) goes further: Trailboss also monitors the migration and, if you install Trailboss Run, carries it out. A console and an API come after that. The [plan builder and check](/trailboss/plan), the [monitor](/trailboss/monitor), and the engine, approval script and storage layout of Trailboss Run, are built and not released. Trailboss Run cannot run a migration yet.
+The [Trailboss design](/trailboss/design) goes further: Trailboss also monitors the migration and, if you install Trailboss Run, carries it out. A console and an API come after that. The [plan builder and check](/trailboss/plan), the [monitor](/trailboss/monitor), and [Trailboss Run](/trailboss/run) with its VMware server module, are built and not released. Trailboss Run has never run against Azure and has no file module yet.
 
 ## Later: more for Trailboss
 

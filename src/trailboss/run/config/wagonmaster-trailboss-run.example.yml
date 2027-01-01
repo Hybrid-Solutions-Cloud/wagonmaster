@@ -1,0 +1,19 @@
+# Wagonmaster Trailboss Run: example config
+# Copy this file to wagonmaster-trailboss-run.yml (same folder) and fill in your values.
+# wagonmaster-trailboss-run.yml is gitignored. Never commit it.
+# Nothing here is a secret.
+
+# The storage account that holds the plan, approvals, journal, evidence, control and status containers
+storage_account: ""
+
+# Client ID of the controller's managed identity. Leave empty for a system assigned identity.
+identity_client_id: ""
+
+# The waves to run, as their folder names in the plan container
+waves:
+  - wave-01
+
+# Leave empty for a dry run: it reads everything and starts nothing.
+# assist: a scheduled run starts nothing by itself.
+# control: each run moves each server by at most one step, as the approvals allow.
+mode: ""
