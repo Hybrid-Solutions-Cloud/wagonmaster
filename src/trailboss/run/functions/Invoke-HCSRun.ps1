@@ -620,6 +620,11 @@ function Start-HCSAction {
             foreach ($id in $open.Ids) { $approvalIds.Add([string]$id) }
         }
 
+        # The reads above can outlast a lease. Another run may have taken one and counted the same
+        # free place, so both are confirmed again with nothing slow left before the intent.
+        if (-not (& $Run.Store.RenewLease 'control' $Item.LeaseName $Item.Lease)) { Set-HCSResult $Item 'skipped' 'the lease could not be renewed'; return }
+        if ($startLease -and -not (& $Run.Store.RenewLease 'control' '_start.lock' $startLease)) { Set-HCSResult $Item 'skipped' 'the start lock could not be renewed'; return }
+
         if (-not (Add-HCSJournalEntry $Run $Item 'intent' @{ action = $action; approvals = @($approvalIds | Select-Object -Unique) })) { return }
         Add-HCSNote $Run 'actionsStarted' ([ordered]@{ wave = $Item.Wave.Name; server = $Item.Name; step = $Step.Id; action = $action })
 

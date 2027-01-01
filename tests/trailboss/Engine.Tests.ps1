@@ -759,6 +759,20 @@ Describe '15: in the middle of a run' {
         @($db.Calls).Count | Should -Be 0
     }
 
+    It 'starts nothing when another run takes the start lock while the approvals are read' {
+        $db = New-World
+        [void](Step-FakeServer $db $script:app -Until 'O2')
+        [void](Add-FakeGate $db $app 'G1')
+        $list = $db.Store.List
+        $db.Store.List = {
+            param($Container, $Prefix)
+            if ($Container -eq 'approvals' -and $db.Leases.ContainsKey('control/_start.lock')) { $db.Leases['control/_start.lock'] = 'another run' }
+            & $list $Container $Prefix
+        }.GetNewClosure()
+        (Get-FakeServer (Invoke-FakeRun $db) $app).reason | Should -Be 'the start lock could not be renewed'
+        @($db.Calls).Count | Should -Be 0
+    }
+
     It 'starts nothing when the lease cannot be renewed' {
         $db = New-World
         [void](Step-FakeServer $db $script:app -Until 'O2')
