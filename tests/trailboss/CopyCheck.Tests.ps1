@@ -114,6 +114,17 @@ Describe 'copy check' -Skip:(-not $IsWindows) {
         (Invoke-Case $case -Exclude @('System Volume Information', 'link')).clean | Should -BeTrue
     }
 
+    It 'does not let robocopy walk into a junction' {
+        $case = New-Case
+        $outside = Join-Path $TestDrive "outside-$([guid]::NewGuid().ToString('n'))"
+        $null = New-Item -ItemType Directory $outside
+        [System.IO.File]::WriteAllText((Join-Path $outside 'elsewhere.txt'), 'x')
+        $null = New-Item -ItemType Junction -Path (Join-Path $case.Source 'away') -Target $outside
+        $result = Invoke-Case $case
+        $result.clean | Should -BeFalse
+        Get-Content -Raw -LiteralPath (Join-Path $case.Logs 'chk-test-0001.log') | Should -Not -Match 'elsewhere\.txt'
+    }
+
     It 'is not clean when a side is not there' {
         $case = New-Case
         $case.Target = Join-Path $TestDrive 'no-such-folder'

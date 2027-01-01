@@ -6,8 +6,8 @@
     points services, scheduled tasks and folder links at the volumes, removes the shares that moved,
     and checks the result.
 .DESCRIPTION
-    Sent by managed Run Command, or run by an administrator of the server. It runs under Windows
-    PowerShell 5.1 and later, as managed Run Command uses Windows PowerShell.
+    Sent by managed Run Command, or run by an administrator of the server. It is written for Windows
+    PowerShell 5.1 and later, so that the server needs nothing installed.
 
     Modes:
       check              Changes nothing. Shows what apply would change, and what would stop it.

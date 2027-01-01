@@ -29,18 +29,18 @@ The customer does this once, by hand, before the first wave with a file server. 
 
 For each job of the server in the plan file:
 
-1. `robocopy <source> <target> /E /L /BYTES /FP /TS /X /NP /R:0 /W:0 /UNILOG:<log>`, with `/XD` for `excludeDirs`. `/L` lists only [L1].
+1. `robocopy <source> <target> /E /L /BYTES /FP /TS /X /XJ /NP /R:0 /W:0 /UNILOG:<log>`, with `/XD` for `excludeDirs`. `/L` lists only [L1].
 2. The number of files and folders and the bytes on each side.
 3. Owner, group, inheritance and access rules of every folder in the first two levels and of 200 files, chosen by a seed that is new for each run.
 4. SHA-256 of the same 200 files.
 
-Clean means robocopy exit code 0, equal counts, no difference and nothing unreadable. A symbolic link or a junction is not followed and counts as unreadable, until the plan file leaves it out.
+Clean means robocopy exit code 0, equal counts, no difference and nothing unreadable. A symbolic link or a junction is not followed and counts as unreadable, until the plan file leaves it out. `/XJ` keeps robocopy from walking into a junction [L1].
 
 The result is kept under 3500 bytes by dropping entries of `firstDiffs`. A result that is still longer, from a server with many jobs, is read in parts of whole jobs. The specification says such a server is checked in several runs; reading one result in parts does the same with one check. The result file and the full log stay on the worker. The Run Commands are removed once the result has been read.
 
 ## Path script
 
-`vm/Set-WagonmasterVolumePath.ps1` runs inside the migrated file server. It runs under Windows PowerShell 5.1, which managed Run Command uses, so the server needs nothing installed. `functions/New-HCSPathScriptAdapter.ps1` is the A10 adapter. It sends the script only when the script and the input file both match the hashes in the plan file.
+`vm/Set-WagonmasterVolumePath.ps1` runs inside the migrated file server. It is written for Windows PowerShell 5.1, which Windows Server has already, so the server needs nothing installed. This is an exception to the repository's PowerShell 7 rule that the owner has still to accept. The pages read do not say which PowerShell managed Run Command starts. `functions/New-HCSPathScriptAdapter.ps1` is the A10 adapter. It sends the script only when the script and the input file both match the hashes in the plan file.
 
 The plan file's `scriptSha256` is the SHA-256 of the script file as the repository holds it, with line feed endings. `Get-FileHash` gives it. A new release of the script therefore needs a new plan file and its review.
 
@@ -93,6 +93,8 @@ The controller needs read, write and delete of managed Run Command on the copy w
 | Permissions of a share root or drive root against a volume root | They are set by different systems and may never be equal. If so, the check is not clean until this is settled | L7 |
 | The exit codes of robocopy with `/L`. Its page lists the codes and does not speak of `/L` [L1] | Seen on local folders only | L7 |
 | Managed Run Command: sending both scripts, the state and output it returns, and whether setting the same command again runs it again | Never sent | L9 |
+| That managed Run Command runs these scripts with Windows PowerShell. No page read says so [L2] | Never sent | L9 |
+| A junction or symbolic link seen through an SMB share | Tried with a local junction only | L7 |
 | The length limit of a parameter, since both inputs are sent as base64 | Microsoft's page gives none [L2] | L9 |
 | Read, write and delete of Run Command are enough for the custom role, through a firewall | No role yet | L9 |
 | The path script on a migrated server: wrong VM, second run, a service on an old drive, `D:` as temporary disk, restart | Stand-in only | L8 |

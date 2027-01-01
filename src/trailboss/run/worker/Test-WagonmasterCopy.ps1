@@ -153,8 +153,9 @@ function Invoke-HCSCopyJob {
     $target = ConvertTo-HCSRobocopyPath ([string]$Job['target'])
     $exclude = [string[]]@(@($Job['excludeDirs']) | Where-Object { $_ })
 
-    # /L lists only: nothing is copied, changed or removed.
-    $arguments = @($source, $target, '/E', '/L', '/BYTES', '/FP', '/TS', '/X', '/NP', '/R:0', '/W:0', "/UNILOG:$Log")
+    # /L lists only: nothing is copied, changed or removed. /XJ: a junction is not walked into; the count
+    # of each side still finds it and reports it as unreadable.
+    $arguments = @($source, $target, '/E', '/L', '/BYTES', '/FP', '/TS', '/X', '/XJ', '/NP', '/R:0', '/W:0', "/UNILOG:$Log")
     if ($exclude.Count) { $arguments += @('/XD') + $exclude }
     $PSNativeCommandUseErrorActionPreference = $false
     & robocopy.exe @arguments | Out-Null

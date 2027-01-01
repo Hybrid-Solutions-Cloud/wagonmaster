@@ -514,7 +514,7 @@ Runs on the copy worker. The check runs in a task that is **already registered t
 
 **For each job, the check does four things:**
 
-1. `robocopy <source> <target> /E /L /BYTES /FP /TS /X /NP /R:0 /W:0 /UNILOG:<log>`, with `/XD` for the plan file's `excludeDirs`. `/L` lists only. **`/MIR` and `/PURGE` appear nowhere in the code**, and a test searches for them.
+1. `robocopy <source> <target> /E /L /BYTES /FP /TS /X /XJ /NP /R:0 /W:0 /UNILOG:<log>`, with `/XD` for the plan file's `excludeDirs`. `/L` lists only. **`/MIR` and `/PURGE` appear nowhere in the code**, and a test searches for them.
 2. Counts files, folders and bytes on both sides, with the same exclusions.
 3. Compares the permissions (owner, group and access list) of a sample: every folder in the first two levels, and 200 files chosen with the run's seed. Robocopy's list does not show a permission difference.
 4. Compares SHA-256 hashes of the same 200 files.
