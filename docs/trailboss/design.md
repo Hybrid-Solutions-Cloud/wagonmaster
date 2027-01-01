@@ -83,7 +83,8 @@ Replication and file copies travel on the customer's own network. **Trailboss ad
 | Part | Choice | Why this is our choice | How it gets done |
 | --- | --- | --- | --- |
 | Language | PowerShell 7, with fixed versions of the `Az` modules | Microsoft's migration commands are PowerShell, and so is Manifest | Scripts with function files, and tests on recorded answers |
-| Where Run runs | One small Windows Server VM in the customer's network | A managed identity means no password. It can reach private addresses, and is removed at the end | The customer builds it. A scheduled task runs the script |
+| Where Run runs | One small VM in the customer's network, Linux by default | A managed identity means no password. It can reach private addresses, and is removed at the end | The customer builds it. A systemd timer on Linux, or a scheduled task on Windows, runs the script |
+| Operating system of both VMs | Linux by default, Windows Server supported | Linux needs no Windows licence. Some teams look after Windows only | One set of PowerShell 7 scripts, tested on both (L16). The copy worker stays Windows: it reads Windows file permissions |
 | Where Monitor runs | A second small VM, built first | Any code on a VM can use every identity on it [M12]. On one VM the monitor would hold the controller's rights | The customer builds it. If only one VM is allowed, both run there, the monitor is read only by its code alone, and the *control* stage is not used |
 | State | Files in one storage account: `plan`, `approvals`, `journal`, `evidence`, `control`, `status` | No database to run. A blob lease gives "exclusive write and delete access" [M9], so two runs cannot act on one server | Private endpoint, shared keys off. A retention policy that allows only appends protects the journal [M10] |
 | Secrets | None for Azure. In Key Vault: the address alerts are posted to, and the copy tool's sign in if its API needs one | Nothing to leak from code or a file | The customer owns the vault. Only the monitor reads the alert address |
@@ -255,6 +256,7 @@ A lab needs a source of each kind. **Nested Hyper-V cannot prove the VMware comm
 | L13 | Alerts: appliance off, bad health, controller stopped, monitor stopped, approval missing | Both | Each reaches a person. With the monitor stopped, no migrate step starts |
 | L14 | IDs from a Manifest export, through Plan, into a real replicate command | VMware | They are accepted |
 | L15 | Monitor with Reader only, calls recorded | Any | All readings work, Run Command results included. Every call to Azure management is a GET |
+| L16 | Monitor and Run on Linux and on Windows: L1, L10, L13 and L15 on each, and the schedule | Both | The same results on both. No second run starts while one is running, and a hung run is ended |
 
 **Run is taken into use in three stages.** *Watch*: Plan and Monitor only, Run not installed. *Assist*: an engineer starts each step. *Control*: the scheduled task starts them. It needs the monitor on a VM of its own. Each stage begins when its tests have passed.
 
@@ -273,7 +275,7 @@ A lab needs a source of each kind. **Nested Hyper-V cannot prove the VMware comm
 | 9 | Copy check | Run | 6 | L7 |
 | 10 | File module for a Windows file server: operator mode first, then the API | Run | 8, 9 | L5, L6 |
 | 11 | Path script | Run | 6 | L8, L9 |
-| 12 | Lab runs from one command each | All | A lab | L1 to L15 can be repeated |
+| 12 | Lab runs from one command each | All | A lab | L1 to L16 can be repeated |
 | 13 | Operating guide, security page and API reference | All | 8 | An engineer who did not build it does a dry run from the guide |
 | 14 | Research and test the next file modules | Run | 10 | Each open point in [Migration modules](/trailboss/modules#file-modules) is answered |
 | 15 | Versioned formats for status, journal and approval files | All | 2 | A reader refuses a version it does not know |

@@ -81,6 +81,18 @@ Part of the [Trailboss design](/trailboss/design). The owner accepted these deci
 
 **What would change the answer:** teams find Teams and the files enough. The console is then not built.
 
+## Decision 7: operating system of the controller and monitor VMs
+
+**Answer.** Linux by default, Windows Server supported, both tested.
+
+| Option | Why, or why not | How it gets done |
+| --- | --- | --- |
+| **Linux by default, Windows supported** | No Windows licence for most users, and teams that only run Windows can still use it. Two platforms to test. **Chosen** | Same scripts, two schedules, test L16 |
+| Windows only | One platform to test. A Windows licence on both VMs. **Not chosen** | |
+| Linux only | One platform to test. Shuts out teams that only run Windows. **Not chosen** | |
+
+**How it gets done.** [Specification, one run](/trailboss/specification#_9-one-run). The copy worker stays Windows.
+
 ## Sources
 
 Microsoft Learn, opened in full on 2026-12-31.
