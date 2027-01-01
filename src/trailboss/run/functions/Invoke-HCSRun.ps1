@@ -378,23 +378,26 @@ function Update-HCSOperatorAction {
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Dry run is the -DryRun of Invoke-HCSRun, as the repository does it.')]
     param($Run, $Item, $Step)
 
+    # The first copy runs for days beside the server's own steps, so F2c does not wait for it.
+    # No done is written: the request stays open until firstCopyDone is accepted at F2d.
+    if ($Step.Action -ceq 'A5') { Enter-HCSNextStep $Run $Item $Step; return }
+
     $window = Get-HCSRecordedWindow $Item
+    # This attempt at the cutover: the window, or later when it was moved back and tried again.
+    $attempt = @($window.Start, (Get-HCSMovedBack $Item)) | Where-Object { $_ } | Sort-Object | Select-Object -Last 1
     # What the operator confirms answers the request that is open now, not an earlier one.
     $asked = ConvertTo-HCSTime $Item.State.Intent['at']
     switch ($Step.Action) {
-        # The first copy runs for days beside the server's own steps, so F2c does not wait for it.
-        # No done is written: the request stays open until firstCopyDone is accepted at F2d.
-        'A5' { Enter-HCSNextStep $Run $Item $Step; return }
         'A6' {
             if (-not @(Get-HCSConfirmation $Item 'F5' 'scheduleOff' $asked).Count) { Wait-HCSServer $Run $Item 'operator: confirmation scheduleOff'; return }
         }
         'A7' {
-            $final = @(Get-HCSPass $Item 'finalPassDone' | Where-Object { $_.Start -ge $window.Start -and $_.At -ge $asked }) | Select-Object -Last 1
-            $g3 = @(Get-HCSApprovalOf $Item 'G3' | ForEach-Object { ConvertTo-HCSTime $_.Data['at'] } | Where-Object { $_ -ge $window.Start } | Sort-Object) | Select-Object -First 1
+            $final = @(Get-HCSPass $Item 'finalPassDone' | Where-Object { $_.Start -ge $attempt -and $_.At -ge $asked }) | Select-Object -Last 1
+            $g3 = @(Get-HCSApprovalOf $Item 'G3' | ForEach-Object { ConvertTo-HCSTime $_.Data['at'] } | Where-Object { $_ -ge $attempt } | Sort-Object) | Select-Object -First 1
             if (-not $final -or -not $g3 -or $final.Start -lt $g3) { Wait-HCSServer $Run $Item 'operator: confirmation finalPassDone for a pass that started after G3'; return }
             if ($final.Errors -ne 0) { Suspend-HCSServer $Run $Item 'finalPassError'; return }
             if ($Item.Server['copy']['securityPass']) {
-                $security = @(Get-HCSPass $Item 'securityPassDone' | Where-Object { $_.Start -ge $window.Start -and $_.At -ge $asked }) | Select-Object -Last 1
+                $security = @(Get-HCSPass $Item 'securityPassDone' | Where-Object { $_.Start -ge $attempt -and $_.At -ge $asked }) | Select-Object -Last 1
                 if (-not $security) { Wait-HCSServer $Run $Item 'operator: confirmation securityPassDone'; return }
                 if ($security.Errors -ne 0) { Suspend-HCSServer $Run $Item 'finalPassError'; return }
             }

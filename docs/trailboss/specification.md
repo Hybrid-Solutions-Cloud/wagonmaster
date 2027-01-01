@@ -277,7 +277,7 @@ All of these, checked again immediately before the action:
 
 A confirmation for a step after O8 or F8 counts only when it was given after the server was migrated. Where the operator confirms the result of a request (`scheduleOff`, `copyJobApproved`, and the pass results of A7), the confirmation counts only when it was given after the request that is open.
 
-When a cutover is moved back (a `clear` to O4 or F3), a G3 or G4 given before the `clear` no longer counts.
+When a cutover is moved back (a `clear` to O4 or F3), a G3 or G4 given before the `clear` no longer counts, and neither does a final or security pass that started before it.
 
 The `planReview` approval is checked again immediately before every action, so withdrawing it during a run stops the actions that have not started.
 

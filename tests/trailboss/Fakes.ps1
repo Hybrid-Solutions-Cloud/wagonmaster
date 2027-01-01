@@ -121,7 +121,7 @@ function New-FakeWorld {
     param([scriptblock] $Change)
     $db = @{
         Blobs = [ordered]@{}; Leases = @{}; Version = 0; Now = [System.DateTimeOffset]'2030-01-11T10:00:00Z'
-        World = @{}; Calls = [System.Collections.Generic.List[string]]::new(); Performed = @{}; CheckStarted = @{}
+        Errors = [System.Collections.Generic.List[string]]::new(); World = @{}; Calls = [System.Collections.Generic.List[string]]::new(); Performed = @{}; CheckStarted = @{}
     }
     $db.Store = New-FakeStore $db
     $db.Module = New-FakeModule $db
@@ -202,7 +202,9 @@ function Invoke-FakeRun {
         & $Db.Store.Put 'status' 'heartbeat.json' ([System.Text.Encoding]::UTF8.GetBytes("{`"at`":`"$(Format-HCSTime $Db.Now)`"}")) | Out-Null
     }
     $clock = { $Db.Now }.GetNewClosure()
-    Invoke-HCSRun -Store $Db.Store -Module $Db.Module -Wave 'wave-02' -Mode $Mode -Only $Only -DryRun:$DryRun -Clock $clock
+    $run = Invoke-HCSRun -Store $Db.Store -Module $Db.Module -Wave 'wave-02' -Mode $Mode -Only $Only -DryRun:$DryRun -Clock $clock
+    foreach ($problem in @($run.errors)) { $Db.Errors.Add([string]$problem) }
+    $run
 }
 
 function Get-FakeServer {

@@ -22,6 +22,7 @@ Describe '1: every step, good' {
         $result = Step-FakeServer $db $script:app
         $result.status | Should -Be 'closed' -Because "$($result.step): $($result.reason)"
         @($db.Calls) | Should -Be @("$app/A1", "$app/A2", "$app/A3", "$app/A4")
+        $db.Errors | Should -BeNullOrEmpty
         $done = @(Get-FakeJournal $db $app | Where-Object { $_['event'] -eq 'done' -and -not $_['action'] } | ForEach-Object { $_['step'] })
         $done | Should -Be @('O1', 'O2', 'O2w', 'O3', 'O3v', 'O4', 'O5', 'O6', 'O7', 'O8', 'O9', 'O10', 'O11', 'O12', 'O13', 'O14')
     }
@@ -32,6 +33,7 @@ Describe '1: every step, good' {
         $result.status | Should -Be 'closed' -Because "$($result.step): $($result.reason)"
         # A5, A6, A7 and A9 are the operator's: no module call.
         @($db.Calls) | Should -Be @("$file/A1", "$file/A2", "$file/A8", "$file/A3", "$file/A10", "$file/A10", "$file/A10", "$file/A4")
+        $db.Errors | Should -BeNullOrEmpty
         @(Get-FakeJournal $db $file | Where-Object { $_['event'] -eq 'started' -and $_['request'] } | ForEach-Object { $_['action'] }) |
             Should -Be @('A5', 'A6', 'A7', 'A9')
     }
@@ -561,6 +563,22 @@ Describe '9: the copy check finds a difference' {
         [void](Step-FakeServer $db $script:file -Until 'F8')
         @(Get-Calls $db 'A3').Count | Should -Be 0
         @(Get-FakeJournal $db $file | Where-Object { $_['check'] })[-1]['check']['clean'] | Should -BeFalse
+    }
+
+    It 'does not take a final pass from before the cutover was moved back' {
+        $db = New-World
+        [void](Step-FakeServer $db $script:file -Until 'F7')
+        $first = @(& $db.Store.List 'approvals' 'wave-02/' | ForEach-Object { ConvertFrom-HCSJsonByte -Byte (& $db.Store.Get 'approvals' $_.Name).Bytes } | Where-Object { $_['item'] -eq 'finalPassDone' })[0]
+        $db.World["$file/F7/TestReady"] = @{ Ready = $false; Stop = 'differs from the plan' }
+        (Get-FakeServer (Invoke-FakeRun $db) $file).status | Should -Be 'stopped'
+        $db.World.Remove("$file/F7/TestReady")
+        [void](Add-FakeConfirmation $db $file 'F7' 'writesRestored')
+        [void](Add-FakeFile $db @{ kind = 'clear'; step = 'F7'; resumeAt = 'F3'; reason = 'moved'; servers = @($file); by = $people.delivery })
+        [void](Step-FakeServer $db $script:file -Until 'F6')
+        [void](Invoke-FakeRun $db)
+        # The operator hands in the pass of the first attempt again, now.
+        [void](Add-FakeConfirmation $db $file 'F6' 'finalPassDone' @{ start = $first['start']; end = $first['end']; filesCopied = 3; errors = 0 })
+        (Get-FakeServer (Invoke-FakeRun $db) $file).step | Should -Be 'F6'
     }
 
     It 'refuses a G4 that holds another check run' {
