@@ -38,6 +38,13 @@ Describe '1: every step, good' {
             Should -Be @('A5', 'A6', 'A7', 'A9')
     }
 
+    It 'walks a file server under strict mode, as a script that calls the engine runs it' {
+        Set-StrictMode -Version Latest
+        $db = New-World
+        $result = Step-FakeServer $db $script:file
+        $result.status | Should -Be 'closed' -Because "$($result.step): $($result.reason)"
+    }
+
     It 'walks an availability group member, with its CL and AG confirmations' {
         $db = New-World {
             param($p)
@@ -869,10 +876,12 @@ Describe '13: what the code must not hold' {
         }
     }
 
-    It 'changes Azure only with six commands, all in the server module' {
+    It 'changes Azure only with six commands of the server module and two of Run Command' {
         $changes = @(Get-Called | Where-Object { $_.Command -match '^(Add|New|Set|Start|Stop|Remove|Restart|Update|Initialize|Restore|Suspend|Resume|Move)-Az(?!Context)' })
-        @($changes.File | Sort-Object -Unique) | Should -Be @('New-HCSVmwareModule.ps1')
-        @($changes.Command | Sort-Object -Unique) | Should -Be @('New-AzMigrateDiskMapping', 'New-AzMigrateNicMapping', 'New-AzMigrateServerReplication',
+        @($changes.File | Sort-Object -Unique) | Should -Be @('New-HCSRunCommandClient.ps1', 'New-HCSVmwareModule.ps1')
+        # Run Command is for the copy check and the path script, and only their client makes or removes one.
+        @($changes | Where-Object File -EQ 'New-HCSRunCommandClient.ps1' | ForEach-Object Command | Sort-Object -Unique) | Should -Be @('Remove-AzVMRunCommand', 'Set-AzVMRunCommand')
+        @($changes | Where-Object File -EQ 'New-HCSVmwareModule.ps1' | ForEach-Object Command | Sort-Object -Unique) | Should -Be @('New-AzMigrateDiskMapping', 'New-AzMigrateNicMapping', 'New-AzMigrateServerReplication',
             'Remove-AzMigrateServerReplication', 'Set-AzMigrateServerReplication', 'Start-AzMigrateServerMigration')
     }
 

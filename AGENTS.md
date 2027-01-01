@@ -21,7 +21,7 @@ If the HCS Governance MCP server is available (`.mcp.json`), call `bootstrap` fo
 - Tools that report must stay read only: GET requests only. Trailboss Monitor sends GET requests only to Azure management. It may write its own status files and post alerts. Only `src/trailboss/run/` may change anything in Azure. One owner approved exception: Manifest's opt in dependency export (`-IncludeDependencies`) sends one POST per dependency map to start Microsoft's export action. It lives in `Invoke-HCSArmPost`, a test enforces that it is the only non GET call, and `docs/manifest/security.md` documents it. Do not add any other.
 - Never add access requirements without updating `docs/manifest/security.md`.
 - Never commit exports, real config files, secrets, subscription IDs or tenant IDs.
-- PowerShell 7 only, `Verb-Noun.ps1` names, approved verbs, `-DryRun` instead of ShouldProcess.
+- PowerShell 7 only (one exception, approved by the owner on 2027-01-01: the scripts that run on a file server or the copy worker, `src/trailboss/run/vm/Set-WagonmasterVolumePath.ps1`, `src/trailboss/run/worker/Read-WagonmasterCopyCheck.ps1` and `Start-WagonmasterCopyCheck.ps1`, are written for Windows PowerShell 5.1, because those servers do not have PowerShell 7), `Verb-Noun.ps1` names, approved verbs, `-DryRun` instead of ShouldProcess.
 - Keep `docs/manifest/api-reference.md` in step with every API call in the code.
 - Docs prose: no dashes as sentence punctuation.
 - The repo is designed to grow: a new tool gets `src/<tool>/`, `tests/<tool>/` and `docs/<tool>/`. Do not add tool code at the repo root.

@@ -200,7 +200,7 @@ function Test-HCSGate {
         if ($window) { return @{ Open = $true; Ids = $window.Ids } }
         return @{ Open = $false; Reason = 'G2 is not open' }
     }
-    $files = Get-HCSApprovalOf $Item $Gate
+    $files = @(Get-HCSApprovalOf $Item $Gate)
     if ($Gate -cin 'G3', 'G4') {
         # These last for the window: a file from an earlier window does not count.
         $window = Get-HCSOpenWindow $Run $Item

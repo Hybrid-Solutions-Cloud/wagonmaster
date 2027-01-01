@@ -1,7 +1,7 @@
 # Migration modules
 
 ::: info Proposed
-Part of the [Trailboss design](/trailboss/design). Nothing here is built or tested. Last updated 2026-12-31.
+Part of the [Trailboss design](/trailboss/design). Only the [copy check and the path script](/trailboss/file-servers) are built, tested on stand-ins and temporary folders. Last updated 2026-12-31.
 :::
 
 A module adds one kind of move to Trailboss. It is a feature of Trailboss, not a PowerShell module.

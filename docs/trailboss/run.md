@@ -13,7 +13,8 @@ Trailboss Run carries a migration out. It is the only part of Wagonmaster that c
 | Engine: one step at a time, approvals, journal, leases, stop switch, dry run | Built |
 | Server module `vmware-agentless` 0.1: start replication, set the address and network card, migrate, complete | Built |
 | Start script and its schedule rule | Built |
-| File module `files-windows-anf` (copy check, path script) | **Not built.** A plan file with a file server in it is refused |
+| [Copy check and path script](/trailboss/file-servers) (A8, A10), with their adapters | Built, not used by the start script |
+| File module `files-windows-anf`, which would use them | **Not built.** A plan file with a file server in it is refused |
 | `Invoke-WagonmasterTrailbossStep.ps1`, which starts one step in assist mode | **Not built.** In assist mode nothing can be started |
 
 ## Run it

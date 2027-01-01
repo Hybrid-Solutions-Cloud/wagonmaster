@@ -376,6 +376,15 @@ These belong to Trailboss Run, not to Manifest. It is built, not released, and h
 
 The start script and the approval script use `Connect-AzAccount`, `Disable-AzContextAutosave`, `Get-AzContext` and `Get-AzAccessToken`. Nothing in storage is deleted.
 
+The adapters of the [copy check and the path script](/trailboss/file-servers) use managed Run Command. No part of the start script calls them yet.
+
+| Call | Changes | Used for |
+| --- | --- | --- |
+| `Invoke-AzRestMethod`, GET `{vmId}?$expand=instanceView`, version `2026-04-01` | No | The VM's location and agent state |
+| `Get-AzVMRunCommand`, as a list and with `-Expand InstanceView` | No | The Run Commands on the VM, their state, exit code and output |
+| `Set-AzVMRunCommand` with `-ScriptLocalPath` and `-AsyncExecution` | Yes | Runs the copy check scripts on the copy worker and the path script on a file server |
+| `Remove-AzVMRunCommand` | Yes | Removes a finished Run Command, never a running one |
+
 The server module calls Azure Resource Manager through these Az cmdlets. The first table changes a migration; everything in the second reads.
 
 | Changes | Used for |

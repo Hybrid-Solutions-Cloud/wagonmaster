@@ -1,7 +1,7 @@
 # Trailboss security: storage and approvals
 
 ::: warning Not proven on Azure
-The storage layout and the approval script are built and not released. They are tested on stand-ins only. Nothing on this page has been tried against Azure. The Monitor's rights outside storage are on [its page](/trailboss/monitor#rights). The rights of the server module are [below](#rights-of-the-server-module).
+The storage layout and the approval script are built and not released. They are tested on stand-ins only. Nothing on this page has been tried against Azure. The Monitor's rights outside storage are on [its page](/trailboss/monitor#rights). The rights of the server module are [below](#rights-of-the-server-module). The rights and risks of Run Command for the copy check and the path script are on [their page](/trailboss/file-servers#rights). The rights of the other parts of the file module will be added when they are built.
 :::
 
 ## What is protected
