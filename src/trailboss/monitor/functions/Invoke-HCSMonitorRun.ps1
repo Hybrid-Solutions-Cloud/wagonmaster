@@ -10,6 +10,8 @@ function Read-HCSWave {
         [Parameter(Mandatory)][string]$Account,
         [Parameter(Mandatory)][hashtable]$Cache,
         $Previous,
+        # Filled in as soon as known, so a fault later in the reading keeps it.
+        [Parameter(Mandatory)][hashtable]$Context,
         [Parameter(Mandatory)][datetime]$Now
     )
     $alerts = [System.Collections.Generic.List[object]]::new()
@@ -47,6 +49,7 @@ function Read-HCSWave {
     }
     $window = Test-HCSWindowOpen -Approval $good.ToArray() -Now $Now
     $result.Window = $window
+    $Context.Window = $window
     $previousHash = [string](Get-HCSValue $Previous 'planHash')
     if ($previousHash -and $previousHash -ne $hash -and (Test-HCSWindowOpen -Approval $signed.ToArray() -Now $Now)) {
         $alerts.Add((New-HCSAlert "planwindow|$Wave|$($hash.Substring(0, 8))" "Wave $($Wave): the plan file changed while a window is open." once $true))
@@ -143,6 +146,7 @@ function Read-HCSWave {
         wave         = $Wave
         planAccepted = $true
         planHash     = $hash
+        windowOpen   = $window
         steps        = $steps
         done         = @($entries | Where-Object { $_.status -eq 'closed' }).Count
         moved        = @($entries | Where-Object { $_.moved }).Count
@@ -196,8 +200,10 @@ function Invoke-HCSMonitorRun {
     $anyWindow = $false
     foreach ($wave in $waves) {
         $old = @(Get-HCSList $previous 'waves' | Where-Object { (Get-HCSValue $_ 'wave') -eq $wave }) | Select-Object -First 1
+        # Until the approvals are read, the last reading says whether a window is open.
+        $context = @{ Window = [bool](Get-HCSValue $old 'windowOpen') }
         try {
-            $read = Read-HCSWave -Wave $wave -Account $account -Cache $cache -Previous $old -Now $Now
+            $read = Read-HCSWave -Wave $wave -Account $account -Cache $cache -Previous $old -Context $context -Now $Now
             $blocks.Add($read.Block)
             foreach ($alert in $read.Alert) { $alerts.Add($alert) }
             foreach ($person in $read.Approver) { $approvers.Add([string](Get-HCSValue $person 'name')) }
@@ -207,7 +213,8 @@ function Invoke-HCSMonitorRun {
         }
         catch {
             $healthy = $false
-            $alerts.Add((New-HCSAlert "read|$wave" "Wave $($wave): the monitor cannot read it. $(Protect-HCSText $_.Exception.Message)" windowDaily))
+            $alerts.Add((New-HCSAlert "read|$wave" "Wave $($wave): the monitor cannot read it. $(Protect-HCSText $_.Exception.Message)" windowDaily $context.Window))
+            $anyWindow = $anyWindow -or $context.Window
             # The last good reading is kept, marked as old.
             if ($old) {
                 $old | Add-Member -NotePropertyName stale -NotePropertyValue $true -Force

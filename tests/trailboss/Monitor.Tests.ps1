@@ -356,6 +356,16 @@ Describe 'Trailboss Monitor on recorded answers' {
         }
     }
 
+    Context 'A fault in a window' {
+        It 'repeats a wave that cannot be read every hour while its window is open' {
+            Add-Approval -Name '20300111T180000Z-approval-w' -Data @{ kind = 'approval'; gate = 'G2'; window = @{ start = '2030-01-11T19:00:00Z'; end = '2030-01-12T04:00:00Z' } }
+            $script:failProject = 'iic-migrate'
+            (Invoke-Run).Due -match 'cannot read it' | Should -Not -BeNullOrEmpty
+            (Invoke-Run -At '2030-01-11T20:30:00Z').Due -match 'cannot read it' | Should -BeNullOrEmpty
+            (Invoke-Run -At '2030-01-11T21:01:00Z').Due -match 'cannot read it' | Should -Not -BeNullOrEmpty
+        }
+    }
+
     Context 'Daily Manifest export' {
         BeforeEach {
             $script:manifest = Join-Path $TestDrive 'Export.ps1'
