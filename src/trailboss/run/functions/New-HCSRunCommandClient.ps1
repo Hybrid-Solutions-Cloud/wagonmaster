@@ -62,8 +62,8 @@ function New-HCSRunCommandClient {
     param()
     @{
         GetVm = {
-            param($Vm)
-            $answer = Invoke-AzRestMethod -Method GET -Path "$($Vm.Id)?`$expand=instanceView&api-version=$($script:HCSComputeApi)"
+            param([string] $VmId)
+            $answer = Invoke-AzRestMethod -Method GET -Path "$($VmId)?`$expand=instanceView&api-version=$($script:HCSComputeApi)"
             if ($answer.StatusCode -eq 404) { return $null }
             if ($answer.StatusCode -ne 200) { throw "Reading the VM answered $($answer.StatusCode): $($answer.Content)" }
             $machine = $answer.Content | ConvertFrom-Json -AsHashtable

@@ -22,7 +22,7 @@ BeforeAll {
         param([scriptblock] $Reply)
         $cloud = @{ Commands = [ordered]@{}; Sent = [System.Collections.Generic.List[object]]::new(); Removed = [System.Collections.Generic.List[string]]::new(); Reply = $Reply; Agent = $true; Fail = $null }
         $cloud.Client = @{
-            GetVm = { param($Vm) if ($cloud.Fail) { throw $cloud.Fail }; @{ Location = 'eastus'; AgentReady = $cloud.Agent } }.GetNewClosure()
+            GetVm = { param($VmId) if ($VmId -isnot [string] -or $VmId -notlike '/subscriptions/*') { throw "GetVm takes the resource ID" }; if ($cloud.Fail) { throw $cloud.Fail }; @{ Location = 'eastus'; AgentReady = $cloud.Agent } }.GetNewClosure()
             List = { param($Vm) @($cloud.Commands.Keys | Where-Object { $_.StartsWith("$($Vm.VmName)/") } | ForEach-Object { $_.Split('/')[1] }) }.GetNewClosure()
             Get = { param($Vm, $Name) if ($cloud.Fail) { throw $cloud.Fail }; $cloud.Commands["$($Vm.VmName)/$Name"] }.GetNewClosure()
             Set = {
@@ -269,14 +269,30 @@ Describe 'the Run Command client' {
 
     It 'reads the agent of the VM with a GET' {
         $script:seen.Answer = @{ StatusCode = 200; Content = '{"location":"eastus","properties":{"instanceView":{"vmAgent":{"statuses":[{"displayStatus":"Ready"}]}}}}' }
-        $machine = & $client.GetVm $vm
+        $machine = & $client.GetVm $vm.Id
         $script:seen.Method | Should -Be 'GET'
         $script:seen.Path | Should -Match 'virtualMachines/vm\?\$expand=instanceView&api-version='
         $machine.AgentReady | Should -BeTrue
         $script:seen.Answer = @{ StatusCode = 200; Content = '{"location":"eastus","properties":{}}' }
-        (& $client.GetVm $vm).AgentReady | Should -BeFalse
+        (& $client.GetVm $vm.Id).AgentReady | Should -BeFalse
         $script:seen.Answer = @{ StatusCode = 404; Content = '' }
-        & $client.GetVm $vm | Should -BeNullOrEmpty
+        & $client.GetVm $vm.Id | Should -BeNullOrEmpty
+    }
+
+    It 'takes what both adapters pass it' {
+        $script:seen.Answer = @{ StatusCode = 200; Content = '{"location":"eastus","properties":{"instanceView":{"vmAgent":{"statuses":[{"displayStatus":"Ready"}]}}}}' }
+        $copy = New-HCSCopyCheckAdapter -Client $script:client
+        (& $copy.TestReady $script:server $script:f7 $script:settings).Ready | Should -BeTrue
+        $script:seen.Path | Should -BeLike '/subscriptions/*/virtualMachines/vm-iic-worker?*'
+
+        $bytes = [System.Text.Encoding]::UTF8.GetBytes('{"vmResourceId":"/subscriptions/s/resourceGroups/rg/providers/Microsoft.Compute/virtualMachines/vm"}')
+        $planned = @{
+            name = 'vm'; target = @{ resourceGroupId = '/subscriptions/s/resourceGroups/rg'; vmName = 'vm' }
+            pathScript = @{ method = 'runCommand'; inputFile = 'vm.json'; inputSha256 = Get-HCSByteHash -Byte $bytes; scriptSha256 = Get-HCSByteHash -Byte ([System.IO.File]::ReadAllBytes($script:scriptPath)) }
+        }
+        $path = New-HCSPathScriptAdapter -Client $script:client -ReadInput { $bytes }.GetNewClosure()
+        (& $path.TestReady $planned $script:f7 $script:settings).Ready | Should -BeTrue
+        $script:seen.Path | Should -BeLike '/subscriptions/s/resourceGroups/rg/providers/Microsoft.Compute/virtualMachines/vm?*'
     }
 
     It 'reads both shapes of a Run Command and one that is gone' {
