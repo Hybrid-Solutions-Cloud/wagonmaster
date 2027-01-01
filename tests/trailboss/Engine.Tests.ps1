@@ -361,6 +361,34 @@ Describe '5 and 17: two runs at once' {
     }
 }
 
+Describe '17: a migrate job that may still be running keeps its place' {
+    BeforeEach {
+        $script:db = New-World { param($p) $p.settings.maxMigratingAtOnce = 1; $p.servers[1].dependsOn = @() }
+        [void](Step-FakeServer $db $script:file -Until 'F8')
+        $db.World["$app/A3/GetProgress"] = @{ State = 'running' }
+        [void](Step-FakeServer $db $script:app -Until 'O9')
+        [void](Add-FakeGate $db $file 'G2')
+        [void](Add-FakeGate $db $file 'G3')
+        $check = @(Get-FakeJournal $db $file | Where-Object { $_['check'] })[-1]['check']['runId']
+        [void](Add-FakeGate $db $file 'G4' $check)
+    }
+
+    It 'also when its server is stopped because the job cannot be read' {
+        $db.World["$app/A3/GetProgress"] = @{ State = 'unknown' }
+        $run = Invoke-FakeRun $db
+        (Get-FakeServer $run $app).status | Should -Be 'stopped'
+        (Get-FakeServer (Invoke-FakeRun $db) $file).reason | Should -Be 'maxMigratingAtOnce is reached'
+        @(Get-Calls $db 'A3').Count | Should -Be 1
+    }
+
+    It 'not once the job is known to have failed' {
+        $db.World["$app/A3/GetProgress"] = @{ State = 'failed' }
+        (Get-FakeServer (Invoke-FakeRun $db) $app).reason | Should -Be 'jobFailed'
+        [void](Invoke-FakeRun $db)
+        @(Get-Calls $db 'A3').Count | Should -Be 2
+    }
+}
+
 Describe '6: the stop switch' {
     BeforeAll {
         function Get-Ready { $db = New-World; [void](Step-FakeServer $db $script:app -Until 'O2'); [void](Add-FakeGate $db $app 'G1'); $db }
@@ -681,6 +709,13 @@ Describe 'The record' {
         $entries[0]['approvals'] | Should -Not -BeNullOrEmpty
         $entries[0]['planHash'] | Should -Be $db.Hash
         @(Get-FakeJournal $db $app).seq | Should -Be (1..@(Get-FakeJournal $db $app).Count)
+    }
+
+    It 'records the ID of each confirmation it accepted' {
+        $db = New-World
+        $prepared = Add-FakeConfirmation $db $app 'O1' 'prepared'
+        [void](Step-FakeServer $db $script:app -Until 'O2')
+        @(Get-FakeJournal $db $app | Where-Object { $_['event'] -ceq 'handDone' }).id | Should -Contain $prepared
     }
 
     It 'replaces a secret looking value and marks the entry' {

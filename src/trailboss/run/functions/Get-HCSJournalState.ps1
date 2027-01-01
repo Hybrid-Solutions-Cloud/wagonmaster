@@ -34,13 +34,13 @@ function Get-HCSServerState {
     $state = @{
         Step = if ($from -ge 0) { $all[$from]['step'] } else { $FirstStep }
         Entered = $from -ge 0; Closed = $false; Stopped = $null; Intent = $null; Started = $null
-        ActionDone = $false; Check = $null; Last = $null
+        ActionDone = $false; JobEnded = $false; Check = $null; Last = $null
     }
     for ($i = [Math]::Max($from, 0); $i -lt $all.Count; $i++) {
         $entry = $all[$i]
         $state.Last = $entry
         switch -CaseSensitive ($entry['event']) {
-            'intent' { $state.Intent = $entry; $state.Started = $null }
+            'intent' { $state.Intent = $entry; $state.Started = $null; $state.JobEnded = $false }
             { $_ -cin 'started', 'adopted' } { $state.Started = $entry }
             'done' {
                 if ($entry['action']) { $state.ActionDone = $true; $state.Intent = $null; $state.Started = $null }
@@ -50,7 +50,11 @@ function Get-HCSServerState {
                 if ($entry['result'] -cin 'notStarted', 'retry') { $state.Intent = $null; $state.Started = $null }
                 if ($entry['check']) { $state.Check = $entry['check'] }
             }
-            'stopped' { $state.Stopped = $entry }
+            'stopped' {
+                $state.Stopped = $entry
+                # The job is known to be over: it failed, was never taken, or there is none.
+                if ($entry['jobEnded']) { $state.JobEnded = $true }
+            }
             'cleared' { $state.Stopped = $null }
             'closed' { $state.Closed = $true }
         }

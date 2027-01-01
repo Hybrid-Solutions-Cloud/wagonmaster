@@ -242,7 +242,7 @@ function Find-HCSMissingConfirmation {
     foreach ($n in @($Name | Where-Object { $_ })) {
         $found = @(Get-HCSConfirmation $Item $Step.Ref $n (Get-HCSSince $Item $n)) | Select-Object -Last 1
         if (-not $found) { return $n }
-        if ($Used) { $Used.Add([string]$found.Data['id']) }
+        if ($null -ne $Used) { $Used.Add([string]$found.Data['id']) }
     }
     return $null
 }
@@ -406,7 +406,7 @@ function Resume-HCSAction {
             $test = Invoke-HCSAdapter $Run $Item $Step 'TestDone'
             if ((Get-HCSMember $test 'Done') -eq $true) { Complete-HCSAction $Run $Item $Step; return }
         }
-        if ($action -cin 'A3', 'A4') { Suspend-HCSServer $Run $Item 'intent with no job: a person has to look' @{ action = $action }; return }
+        if ($action -cin 'A3', 'A4') { Suspend-HCSServer $Run $Item 'intent with no job: a person has to look' @{ action = $action; jobEnded = $true }; return }
         [void](Add-HCSJournalEntry $Run $Item 'observed' @{ action = $action; result = 'notStarted' })
         Set-HCSResult $Item 'waiting' 'not started; the next run may start it'
         return
@@ -437,7 +437,7 @@ function Resume-HCSAction {
                 return
             }
             $test = Invoke-HCSAdapter $Run $Item $Step 'TestDone'
-            if (Get-HCSMember $test 'Stop') { Suspend-HCSServer $Run $Item ([string](Get-HCSMember $test 'Stop')) @{ observed = Get-HCSMember $test 'Observed' }; return }
+            if (Get-HCSMember $test 'Stop') { Suspend-HCSServer $Run $Item ([string](Get-HCSMember $test 'Stop')) @{ observed = Get-HCSMember $test 'Observed'; jobEnded = $true }; return }
             if ((Get-HCSMember $test 'Done') -ne $true) { Set-HCSResult $Item 'running' 'the job succeeded; waiting for the result to show'; return }
             Complete-HCSAction $Run $Item $Step @{ observed = Get-HCSMember $test 'Observed' }
         }
@@ -452,7 +452,7 @@ function Resume-HCSAction {
                     return
                 }
             }
-            Suspend-HCSServer $Run $Item 'jobFailed' @{ action = $action; error = $problem }
+            Suspend-HCSServer $Run $Item 'jobFailed' @{ action = $action; error = $problem; jobEnded = $true }
         }
         default { Suspend-HCSServer $Run $Item 'unknownState' @{ action = $action; state = $state; error = $problem } }
     }
@@ -475,7 +475,8 @@ function Test-HCSMonitorAlive {
 }
 
 function Get-HCSMigratingCount {
-    # Servers of all waves of this run whose migrate call is open.
+    # Servers of all waves of this run whose migrate job may still be running. A stopped server
+    # counts too: stopping the server here does not stop the job in Azure.
     param($Run, $Item)
     $count = 0
     foreach ($wave in $Run.Waves) {
@@ -483,7 +484,7 @@ function Get-HCSMigratingCount {
             if ($server['type'] -ceq 'watchOnly' -or ($wave.Name -eq $Item.Wave.Name -and $server['name'] -eq $Item.Name)) { continue }
             $journal = Read-HCSServerJournal -Store $Run.Store -Wave $wave.Name -Server $server['name']
             $state = Get-HCSServerState -Journal $journal -FirstStep 'O1'
-            if ($state.Intent -and $state.Intent['action'] -ceq 'A3' -and -not $state.Stopped) { $count++ }
+            if ($state.Intent -and $state.Intent['action'] -ceq 'A3' -and -not $state.JobEnded) { $count++ }
         }
     }
     return $count
@@ -594,7 +595,7 @@ function Start-HCSAction {
         if ((Get-HCSMember $start 'Started') -ne $true) {
             $problem = Get-HCSMember $start 'Error'
             $reason = if ((Get-HCSMember $problem 'Code') -ceq 'accessDenied') { 'accessDenied' } else { 'startFailed' }
-            Suspend-HCSServer $Run $Item $reason @{ action = $action; error = $problem }
+            Suspend-HCSServer $Run $Item $reason @{ action = $action; error = $problem; jobEnded = $true }
             return
         }
         $data = @{ action = $action; jobId = Get-HCSMember $start 'JobId' }
@@ -702,7 +703,7 @@ function Step-HCSServer {
             $test = Invoke-HCSAdapter $Run $Item $step 'TestDone'
             $done = (Get-HCSMember $test 'Done') -eq $true
             if ($byHand) {
-                if (Get-HCSMember $test 'Stop') { Suspend-HCSServer $Run $Item ([string](Get-HCSMember $test 'Stop')) @{ observed = Get-HCSMember $test 'Observed' }; return }
+                if (Get-HCSMember $test 'Stop') { Suspend-HCSServer $Run $Item ([string](Get-HCSMember $test 'Stop')) @{ observed = Get-HCSMember $test 'Observed'; jobEnded = $true }; return }
                 if (-not $done -and -not (Get-HCSMember $test 'Unreadable')) { Suspend-HCSServer $Run $Item 'doneByHand, and the reading says it is not done' @{ observed = Get-HCSMember $test 'Observed' }; return }
                 if (-not (Add-HCSJournalEntry $Run $Item 'handDone' @{ id = $byHand.Data['id'] })) { return }
                 Complete-HCSAction $Run $Item $step
