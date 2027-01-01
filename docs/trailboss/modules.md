@@ -30,7 +30,7 @@ A new module passes the engine's tests before it runs anywhere. **A module canno
 
 | # | Step | Gate |
 | --- | --- | --- |
-| 1 | Target volume, permissions and network path ready | |
+| 1 | Target volume, permissions and network path ready. **Every target volume exists before the first copy.** The plan maps each source disk or share to its volume. Trailboss checks that the volume is there and does not create it | |
 | 2 | First copy | G1 |
 | 3 | Repeat passes until two in a row are short and clean | |
 | 4 | Window opens | G2 |
