@@ -51,6 +51,10 @@ const trailbossSidebar = [
     text: 'Wagonmaster Trailboss',
     items: [
       { text: 'Overview (planned)', link: '/trailboss/' },
+      { text: 'Design (proposed)', link: '/trailboss/design' },
+      { text: 'Migration modules', link: '/trailboss/modules' },
+      { text: 'Specification', link: '/trailboss/specification' },
+      { text: 'Decision record', link: '/trailboss/decisions' },
     ],
   },
 ]

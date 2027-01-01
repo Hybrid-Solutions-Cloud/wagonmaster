@@ -257,6 +257,16 @@ Remove-AzADApplication -ApplicationId <client-id>           # service principal
 Remove-AzUserAssignedIdentity -ResourceGroupName <rg> -Name <identity-name>   # managed identity
 ```
 
+## Trailboss (planned) needs more than Reader
+
+Nothing on this page changes for Manifest. Trailboss is not built. Its accepted design adds a separate, optional part, Trailboss Run, that moves servers and so needs its own rights:
+
+- Azure Migrate Execute Expert on the project resource group and the target resource groups of one wave at a time. That role can delete virtual machines and disks
+- A custom role to join the target subnets
+- A custom role for managed Run Command, only where a module needs it. It lets its holder run code inside a virtual machine
+
+Trailboss Plan needs no rights in Azure, and Trailboss Monitor reads only. The full list is in [Trailboss design, identities and rights](/trailboss/design#identities-and-rights). Trailboss gets its own security page before its first release.
+
 ## Handling the exported data
 
 The export is customer confidential. It holds server names, IP addresses, operating system versions, installed software, SQL Server instance and database names, and cost estimates.

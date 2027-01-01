@@ -2,6 +2,12 @@
 
 All notable changes to this repository are recorded here. Each tool is versioned on its own.
 
+## Wagonmaster Trailboss
+
+### Unreleased
+
+- Design accepted, nothing built: Trailboss plans waves, monitors migrations and, with the separate Run part, carries them out, with one module for each kind of move. A console and an API are a later stage. Pages: design, migration modules, specification and decision record in `docs/trailboss/`.
+
 ## Wagonmaster Waypoint
 
 ### Unreleased
