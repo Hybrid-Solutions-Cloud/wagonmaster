@@ -29,8 +29,8 @@ This page answers issues #125 (Run target), #37 (readiness) and #38 (Surveyor im
 | Subject | What Microsoft says | Source |
 | --- | --- | --- |
 | VMware source | vCenter and ESXi 6.5, 6.7, 7 and 8.0 | [AL2] |
-| Hyper-V source (**preview**) | Windows Server 2012 R2 to 2025. Disks must be on Cluster Shared Volumes. DAS and SMB are not supported. Standalone VMs on clustered hosts are not discovered | [AL4] |
-| Target | Azure Local 2311.2 or later in the requirements table. The overview says the article applies to 2503 and later | [AL2], [AL1] |
+| Hyper-V source (**preview**) | Windows Server 2012 R2 to 2025. Disks must be on Cluster Shared Volumes. DAS and SMB are not supported. Standalone VMs on clustered hosts are not discovered. VMs on standalone hosts are supported by the same page, which does not say how that fits the Cluster Shared Volume rule: **NOT VERIFIED** | [AL4] |
+| Target | Azure Local 2311.2 or later in the requirements table. The overview says the article applies to 2503 and later. Until that is settled, preflight asks for 2503 or later (design choice) | [AL2], [AL1] |
 | Appliances | Windows Server 2022, 16 GB, 80 GB, 8 vCPU. One source and one target appliance for each project. The replication page also allows 2025 for the zip install, which differs | [AL2], [AL3] |
 | VDDK | 8.0.0, 8.0.1, 8.0.2. Azure Migrate does not provide it | [AL3] |
 | Project | Create it in the portal: "Projects created by other methods ... don't support replication to Azure Local yet". Same tenant as Azure Local | [AL2] |
@@ -88,7 +88,7 @@ PowerShell 7 and `Az.Migrate` 2.9.0 or later [AL12]. Azure CLI (preview) and a T
 
 - With SDN and static logical networks, the address is kept by itself [AL8].
 - Without SDN, a script package is run **inside the source VM before replication** (Windows `Prepare-MigratedVM.ps1 -StaticIPMigration`, Linux `prepare_migrated_vm.sh -o StaticIPMigration`). It needs a free address in a static logical network. It covers Windows Server 2012 R2 and later, Ubuntu, RHEL, CentOS and Debian [AL8].
-- The FAQ says "Linux VMs are not supported" [AL10], which contradicts [AL8]. Treat Linux as **NOT VERIFIED** until lab test AL-4.
+- On static addresses, the FAQ says Linux VMs are not supported [AL10], which contradicts [AL8]. The same FAQ says Linux VMs can be migrated. Treat keeping a static address on Linux as **NOT VERIFIED** until lab test AL-4.
 - Before 2607, an address set as the DNS server or gateway of the logical network makes the migration fail [AL24].
 
 ### Options
@@ -114,10 +114,10 @@ A new `Adapter.AzureLocal` keeps the five functions. The engine, gates, journal 
 
 | Step | Change from the Azure module |
 | --- | --- |
-| O1 | Also confirm logical network, storage path, custom location, static IP script, VMware Tools, Windows SAN policy `OnlineAll` [AL2], [AL9] |
+| O1 | Also confirm logical network, storage path, custom location, VMware Tools, Windows SAN policy `OnlineAll` [AL2], [AL9]. Without SDN, confirm here that the static address script has run in the source VM: it has to run before replication [AL8]. `Test-Ready` blocks the start while a VM is powered off, Tools are not running, or Windows Server 2008 R2 lacks SP1 and the update |
 | O2 (A1) | `New-AzMigrateLocalServerReplication` with the disk and card lists. Gate G1. An engineer initializes the infrastructure once beforehand |
 | O2w | Wait for `Protected` and `PlannedFailover`. Names of earlier states: **NOT VERIFIED** |
-| O3 (A2) | No address call. It becomes the confirmation that the script ran, or that SDN keeps the address |
+| O3 (A2) | No address call. Confirm the static logical network address chosen for the VM, whether the script or SDN keeps it |
 | O3v | Read back VM name, CPU, memory, disks, logical network, storage path |
 | O4, O5 | Same. `testMigration` note says none was found |
 | O6 | Address free in the logical network. The call to read this is **NOT VERIFIED**; start as a confirmation |
@@ -171,7 +171,7 @@ A new `Adapter.AzureLocal` keeps the five functions. The engine, gates, journal 
 
 A Trailboss Plan command reads the export folder, applies a rule table and writes one result per server. It calls nothing in Azure. Each rule carries its ID, level and Learn URL in the data, so the link is in every result.
 
-Levels match 0.x: `critical` (Not supported), `warning` (Ready with conditions), `unknown`, `good`. The worst level wins.
+Levels match 0.x: `critical` (Not supported), `warning` (Ready with conditions), `unknown`, `good`. The worst level wins. A `warning` is not permission to start: the Run preflight checks each condition again, and a target size over a Generation 1 limit is reduced before replication starts.
 
 ### Rules
 
@@ -196,7 +196,7 @@ Fields are in `Discovery_VMware_Machines.csv` (V) or `Discovery_HyperV_Machines.
 | AZL-R15 | Windows Server 2012 or 2012 R2 or older: no guest management | `osName` | warning | [AL7], [AL20] |
 | AZL-R16 | Windows 11 with BIOS firmware | `firmware` | critical | [AL11] |
 | AZL-R17 | BIOS VM over 64 vCPU or 1 TB, or a disk over 2040 GB if VHD is chosen | `numberOfProcessorCore`, `allocatedMemoryInMB`, `disks` | warning | [AL18] |
-| AZL-R18 | Hyper-V disk path not on a Cluster Shared Volume | H `disks.path` | critical | [AL4] |
+| AZL-R18 | Hyper-V disk path not on a Cluster Shared Volume | H `disks.path` | critical on a clustered host; unknown on a standalone host | [AL4] |
 
 ### Manual checks
 
@@ -357,7 +357,7 @@ All read 2027-01-01. "ALM" means `https://learn.microsoft.com/en-us/azure/azure-
 | AL7 | Migrate VMware VMs, Microsoft | ALM + `migrate-vmware-migrate?view=azloc-2611` | "You can enable guest management only on Windows Server 2016 or later, and on Linux guests with Linux Integration Services." |
 | AL8 | Maintain static IP addresses, Microsoft | ALM + `migrate-maintain-ip-addresses?view=azloc-2611` | "NICs configured with IPv6 addresses will not be migrated" |
 | AL9 | Troubleshoot migration, Microsoft | ALM + `migrate-troubleshoot?view=azloc-2611` | Disks offline after migration; SAN policy `OnlineAll`; address already in use (paraphrase) |
-| AL10 | Migration FAQ, Microsoft | ALM + `migrate-faq?view=azloc-2611` | "Windows VMs on VMware and Hyper-V. Linux VMs are not supported." "no tool usage charges for migration for 180 days" |
+| AL10 | Migration FAQ, Microsoft | ALM + `migrate-faq?view=azloc-2611` | On keeping static addresses: "Windows VMs on VMware and Hyper-V. Linux VMs are not supported." On charges: "no tool usage charges for migration for 180 days" |
 | AL11 | Supported Windows guest operating systems for Hyper-V, Microsoft | `https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/supported-windows-guest-operating-systems-for-hyper-v-on-windows` | Lists "Windows Server 2008 with Service Pack 2 (SP2)". Server 2003 is not listed. The Linux pages it points to were not read |
 | AL12 | Migrate with PowerShell, Microsoft | ALM + `migrate-via-powershell?view=azloc-2611` | "verify replication succeeded by checking `$ProtectedItem.Property.AllowedJob` and ensuring it contains `PlannedFailover`" |
 | AL13 | Azure built-in roles for Migration, Microsoft | `https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/migration` | Azure Local Migrate Execute Expert actions |

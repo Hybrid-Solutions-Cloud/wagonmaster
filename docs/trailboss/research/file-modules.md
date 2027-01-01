@@ -83,10 +83,10 @@ Steps and gates (IDs C1 to C8 are proposed, matching the eight steps of the modu
 | C4 | Window opens | G2 | |
 | C5 | Writes to the source stopped, schedule off | G3 | Confirmation, plus a list of open files where the source can show it |
 | C6 | Final pass, then the copy check | G4 | Copy check clean |
-| C7 | Users and applications pointed at the new share | | Confirmation with the old and new paths |
+| C7 | Share permissions set on the new share, then users and applications pointed at it | | Confirmation of the permissions and of the old and new paths |
 | C8 | Tested, then complete | G5, G6 | Test confirmation |
 
-The source stays in place without writes. Trailboss deletes nothing.
+The source stays in place without writes. Trailboss deletes nothing. Once users write to the new share the source is out of date and nothing copies those writes back, so test access with a few users at C7 before opening it to all.
 
 Engine and plan changes needed, from reading `src/trailboss/run` and `src/trailboss/plan`:
 
@@ -148,6 +148,7 @@ Finalize is left to the customer, after G5, because it removes the peering. **Co
 
 **Recommendation:** robocopy, as a source kind of `files-windows-anf`. Microsoft's command is `robocopy s:\ t:\ /MIR /COPYALL /MT:16 /R:2 /W:1 /B /IT /DCOPY:DAT` [FM5].
 
+- **Audit entries:** `/COPYALL` includes auditing information, which needs the right to manage auditing on both ends. Whether the copy account has it on these targets is **NOT VERIFIED** (test in FM-6). If audit entries are not wanted or cannot be read, the command uses `/COPY:DATSO` in its place.
 - **Access to the source:** identity authentication on the storage account and the role Storage File Data SMB Admin [FM7]. With that role "the existing ACLs still apply for normal file access", and the copy check does not use backup mode today. Whether it can read every folder is FM-6. The account key is the other way; Trailboss stores no key, so the customer would set up that mount.
 - **Network:** TCP 445 from the worker to the share. A private endpoint path is the customer's to design.
 - **Engine:** none beyond the share type, if the source is a UNC path.

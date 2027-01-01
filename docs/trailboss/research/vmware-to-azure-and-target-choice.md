@@ -93,20 +93,21 @@ Rules that never bend:
 
 ## Task C: choice rules as data (#39)
 
-Rules sit in one JSON file. The first match per workload wins. The settings name the preference (PaaS first, Azure VM first, AVS) and the allowed targets for the solution.
+Rules sit in one JSON file. The first match per workload wins. The settings name the preference (PaaS first, Azure VM first, AVS) and the allowed targets for the solution. A rule from 4 to 9 fires only when its result is an allowed target.
 
 | Order | Rule | When | Result |
 | --- | --- | --- | --- |
 | 1 | OVERRIDE | A human override exists | The override |
 | 2 | INTENT | Tagged Retire or Retain, or the record is deleted | Retire, Retain or Removed |
-| 3 | PATH | The whole scope is set to one path (Azure Local or AVS) | That path, with its readiness result |
-| 4 | SQL-PAAS | PaaS first, and the SQL assessment recommends MI or Database as Suitable or ConditionallySuitable | That Azure SQL target |
-| 5 | SQL-VM | The SQL assessment recommends SQL Server on Azure VM | SQL on Azure VM |
-| 6 | WEB-PAAS | PaaS first, and the app is ready for App Service | App Service |
-| 7 | VM | Azure VM assessment is Suitable or ConditionallySuitable | Azure VM with the assessed size |
-| 8 | AVS | AVS is allowed and preferred, or rule 7 failed and AVS is Suitable | AVS |
-| 9 | CONFLICT | Chosen sources disagree and no rule above settled it | Needs a decision |
-| 10 | NONE | Nothing above | Not assessed, or Not suitable with the reasons |
+| 3 | PATH | The whole scope is set to one path (Azure Local or AVS) | That path, with its readiness result. A workload that is not ready for it is reported so and does not go on to later rules |
+| 4 | AVS-PREFERRED | The preference is AVS, AVS is an allowed target, and the AVS assessment is Suitable or ConditionallySuitable | AVS |
+| 5 | SQL-PAAS | PaaS first, and the SQL assessment recommends MI or Database as Suitable or ConditionallySuitable | That Azure SQL target |
+| 6 | SQL-VM | The SQL assessment recommends SQL Server on Azure VM | SQL on Azure VM |
+| 7 | WEB-PAAS | PaaS first, and the app is ready for App Service | App Service |
+| 8 | VM | Azure VM assessment is Suitable or ConditionallySuitable | Azure VM with the assessed size |
+| 9 | AVS-FALLBACK | AVS is an allowed target, no rule above matched, and the AVS assessment is Suitable or ConditionallySuitable | AVS |
+| 10 | CONFLICT | No rule above settled it, and the chosen sources disagree or show a suitable target that the preference or settings do not allow | Needs a decision |
+| 11 | NONE | Nothing above | Not assessed, or Not suitable with the reasons |
 
 The business case target is shown beside the result as a second opinion. When it differs, the result is flagged, not changed. `ConditionallySuitable` results carry Microsoft's issues and count as "with conditions". AKS and Container Apps results are shown if present but are not chosen by rule in the first release.
 
@@ -164,7 +165,7 @@ How:
 
 1. The targets file is the source of truth. It is separate from the decision file, so schema 1 does not change.
 2. Wave and group: when `Project_MigrationEntities` is in the export, carry Microsoft's wave, shown as such. Otherwise the field stays empty for a person. Waves can filter on target and readiness in Azure Catalyst too [TC22].
-3. Optional draft decision file: Azure VM choices become `ordinary` entries with `size` copied from the assessment. PaaS, AVS, Azure Local and undecided become `watchOnly` or are listed as left out. A person reviews and completes it before New Plan runs.
+3. Optional draft decision file: Azure VM choices become `ordinary` entries with `size` copied from the assessment. PaaS, AVS, Azure Local and undecided become `watchOnly` or are listed as left out. A person reviews and completes it before New Plan runs. A draft entry is one server: the choices of the workloads on it are brought together first, and a server whose workloads disagree is listed as needing a decision. A choice with no assessed size, such as an override for a server in no assessment, does not become an `ordinary` entry.
 
 | Option | Why | Why not |
 | --- | --- | --- |
@@ -243,7 +244,7 @@ All read 2027-01-01. Publisher is Microsoft Learn. "Passage" means the text was 
 | TC2 | [Assessment overview](https://learn.microsoft.com/azure/migrate/concepts-assessment-overview) | page | "gather relevant workloads to assess into a group" |
 | TC3 | [Azure VM assessment calculation](https://learn.microsoft.com/azure/migrate/concepts-assessment-calculation) | passage | "Readiness unknown ... insufficient metadata" |
 | TC4 | [Create an assessment](https://learn.microsoft.com/azure/migrate/how-to-create-assessment) | passage | "We recommend creating an application assessment rather than a VM-only assessment"; "You can't change an existing assessment's scope." |
-| TC5 | [Azure SQL assessment calculation](https://learn.microsoft.com/azure/migrate/concepts-azure-sql-assessment-calculation) | passage | "recommending PaaS (Azure SQL MI or DB) over IaaS ... wherever the SQL Server instance is ready" |
+| TC5 | [Azure SQL assessment calculation](https://learn.microsoft.com/azure/migrate/concepts-azure-sql-assessment-calculation) | passage | "recommending PaaS(Azure SQL MI or DB) deployment types over IaaS ... wherever the SQL Server instance is ready" |
 | TC6 | [App Service assessment calculation](https://learn.microsoft.com/azure/migrate/concepts-azure-webapps-assessment-calculation) | passage | Readiness "Ready / Ready with conditions / Not ready / Unknown" |
 | TC7 | [AVS assessment calculation](https://learn.microsoft.com/azure/migrate/concepts-azure-vmware-solution-assessment-calculation) | passage | "Ready for AVS, Ready with conditions, Not ready for AVS, Readiness unknown" |
 | TC8 | [Prerequisites for assessments](https://learn.microsoft.com/azure/migrate/assessment-prerequisites) | passage | "set `AzM_MigrationIntent` to `Retain` or `Retire`" |

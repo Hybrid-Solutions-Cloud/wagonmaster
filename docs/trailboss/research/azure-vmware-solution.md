@@ -83,6 +83,7 @@ Passwords go in Key Vault. A managed identity cannot be assumed to sign in to vC
 | Source vCenter network | AVS management network | TCP 8000 (vMotion) | [AV7] |
 | Trailboss VM (proposed) | Both vCenters, HCX manager, storage, Key Vault | TCP 443 | Design choice |
 
+- **Not a full firewall rule set:** the table holds rows from Microsoft's checklist [AV7]. Broadcom's own HCX port list was not read, so whether replication needs more flows is **NOT VERIFIED**. Check that list and prove one replication in the lab before a wave.
 - **Connectivity:** ExpressRoute with Global Reach in the setup guide [AV8]. VPN is possible, with uplink MTU 1350 [AV8].
 - **AVS Gen 2** sits in a virtual network, needs no ExpressRoute to reach Azure, and needs two extra /24 ranges for HCX [AV6] [AV25]. RAV and Bulk "can run slower on Generation 2 today" [AV6].
 - **Addresses:** HCX Network Extension stretches a network so servers keep their address. Remove each extension when its workloads have moved [AV6].
@@ -122,11 +123,13 @@ Changes the shared engine would need:
 | V8 | Completion proof | C reads | Every check below passes |
 | V9 | Addresses, DNS, application, monitoring, backup | H | Confirmations |
 | V10 | Test | Gate | **G5** |
-| V11 | After the last server of a segment: remove the network extension. Decide later what happens to the renamed source VM | H | Confirmations `extensionRemoved`, `closed` |
+| V11 | After the last server of a segment, and only when nothing at the source still uses that network: remove the network extension and test the application again. Decide later what happens to the renamed source VM | H | Confirmations `extensionRemoved`, `closed` |
 
 - **G3 must come before V7,** because a scheduled switchover runs without the controller. Changing a scheduled time by API has had a reported fault in 4.11 [AV37], so AV-5 decides the method.
+- **A scheduled switchover stays armed until someone cancels it.** On a no go at V5, a failed watch at V4, a stopped wave or an abandoned wave, the migration is cancelled in HCX (by a person in the first release, by the cancel call later [AV19]) and the cancel is read back before the server is closed out. A stop in Trailboss alone does not stop HCX.
 - **G4 and G6 are not used.** There is no file copy, and HCX has no separate complete step that this module ends. Trailboss deletes nothing.
 - If the target VM cannot power on in a Bulk switchover, the original is powered back on [AV14]. Trailboss still stops the server and alerts. It automates no way back.
+- A failed check at V8, V9 or V10 also stops the server. The source is then off and renamed, and going back is a person's decision: never run both copies at once, and anything written on the moved VM after switchover is not on the source.
 
 ### Completion proof, independent of HCX
 

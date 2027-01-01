@@ -136,6 +136,8 @@ The mover's "succeeded" is not proof. Microsoft advises validation queries run a
 
 For PostgreSQL and MySQL: object and row counts and samples; there is no equivalent to `DBCC CHECKDB` in what was read. The choice of checks is our design, not a Microsoft list.
 
+D7 runs while the source takes no writes, so its run time is part of the downtime. Time it on a copy first (DB-5), and let the plan say which checks must finish before users return.
+
 ## Rights, network and tools
 
 | Item | SQL by DMS | Other |
@@ -143,7 +145,7 @@ For PostgreSQL and MySQL: object and row counts and samples; there is no equival
 | Source account for the mover | sysadmin or `CONTROL SERVER` (MI and VM); `db_datareader` plus `VIEW ANY DEFINITION` (SQL Database) [DB3], [DB15] | MI link: sysadmin [DB13]. MySQL: replication privileges [DB20] |
 | Azure rights to start and cut over | `Microsoft.DataMigration/databaseMigrations` read, write and `cutover/action`, plus read on the target [DB4] | MI link: SQL Managed Instance Contributor or a listed custom role [DB13]. PostgreSQL: **NOT VERIFIED** |
 | Azure rights to set up | Microsoft lists Contributor or Owner on the subscription to create the service; storage read for backups [DB4]. The customer does this, not Trailboss | |
-| Check account | Read data and definitions on both sides. The right needed for `DBCC CHECKDB` was not read: **NOT VERIFIED** | Read only user |
+| Check account | Read data and definitions on both sides | `DBCC CHECKDB` needs `sysadmin` or `db_owner` [DB25], so a read only user is not enough: a database administrator runs it, or the check account gets `db_owner` on the target |
 | Network | Source to backup storage; target reads storage; integration runtime outbound 443, and 445 to a share [DB3]. Check machine to source and target on the database port | MI link 5022 and 11000 to 11999 [DB13]. PostgreSQL: the target reaches the source; details **NOT VERIFIED** |
 | Tools | PowerShell 7, `Az.DataMigration`, `Az.Sql`; a SQL client on the check machine | Azure CLI for PostgreSQL |
 
@@ -213,3 +215,4 @@ All read on 2027-01-01. "Passage" means only a search result passage was read.
 | DB22 | [Migrate Oracle workloads to Azure VMs](https://learn.microsoft.com/azure/virtual-machines/workloads/oracle/oracle-migration) | Microsoft | Passage | Tool list |
 | DB23 | [Migration guide: SQL Server to Managed Instance](https://learn.microsoft.com/data-migration/sql-server/managed-instance/guide) | Microsoft | Passage | "Migrating user databases doesn't transfer server-level objects." |
 | DB24 | [Validate a restored database](https://learn.microsoft.com/azure/azure-sql/database/ransomware-recovery-validate) | Microsoft | Passage | "to confirm physical and logical database integrity" |
+| DB25 | [DBCC CHECKDB](https://learn.microsoft.com/sql/t-sql/database-console-commands/dbcc-checkdb-transact-sql) | Microsoft | Full | "Requires membership in the sysadmin fixed server role or the db_owner fixed database role." |

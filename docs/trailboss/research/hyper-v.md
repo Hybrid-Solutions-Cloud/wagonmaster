@@ -28,7 +28,7 @@ Nothing here is built or tested. This is desk research from public pages, last u
 
 | Point | VMM | Veeam | WAC extension |
 | --- | --- | --- | --- |
-| Source state | Powered off, no snapshots [HV6] | Restore point from a backup [HV19]. Changes after it are lost unless a last backup is taken with the source stopped (design point) | Running for sync. Powered off at cutover [HV1] |
+| Source state | Powered off, no snapshots [HV6] | Restore point from a backup [HV19]. Changes after it are lost unless a last backup is taken with the source stopped, and the recovery that goes live is started from that backup, not from an earlier test recovery (design point) | Running for sync. Powered off at cutover [HV1] |
 | VM generation | Operator picks 2 for UEFI, 1 for BIOS [HV6] | Detected from the boot partitions [HV15] | BIOS gives 1, UEFI gives 2 [HV3] |
 | Disk format | VHD or VHDX, fixed or dynamic [HV6] | Dynamically expanding VHDX [HV19] | Dynamic VHDX per the FAQ [HV3]. The release notes add thick and thin support [HV4] |
 | VMware Tools | Must be removed before [HV6] | **NOT VERIFIED** | Pages disagree, see below |
@@ -53,7 +53,7 @@ On VMware Tools, the WAC overview says it "Removes VMware Tools from Windows VMs
 | Tools | VMM 2025 on Windows Server 2025, domain joined, with SQL Server [HV7] | Backup server, Hyper-V host added to it [HV19]. Editions: Standard, Enterprise, Enterprise Plus, Universal License [HV17] | WAC 2410 build 2.4.12.10 or later, PowerCLI, VDDK 8.0.3, Visual C++ 2013 and 2015 [HV2] |
 | Licences | System Center (terms **NOT VERIFIED**) | Veeam | None stated for the extension [HV1] |
 
-Trailboss itself would run on a management server inside the network, not in Azure Automation. Guest commands can use PowerShell Direct, with no network: Hyper-V host and guest must be Windows 10 or Windows Server 2016 or later, the caller a Hyper-V administrator, with guest credentials [HV12]. Older Windows and Linux guests need a network path or a person.
+Trailboss itself would run on a management server inside the network, not in Azure Automation. Guest commands can use PowerShell Direct, with no network: Hyper-V host and guest must be Windows 10 or Windows Server 2016 or later, the caller a Hyper-V administrator, with guest credentials [HV12]. Older Windows and Linux guests need a network path or a person at the console. Where neither is there, `Test-Ready` fails for that server instead of starting a move whose address cannot be set.
 
 ## Guest preparation
 
@@ -84,7 +84,7 @@ The five adapter functions of the specification, per converter:
 | G2, O6, G3 | Approve cutover, then approve that the source is stopped |
 | O8 | Convert or finalize. Never retried automatically |
 | O9, O10 | VM running, integration services answer, IP, disks, domain sign in, application |
-| G4 | No independent copy check for VM disks. The untouched, powered off source is the safety. Keep it until G6 |
+| G4 | No independent copy check for VM disks. The untouched, powered off source is the safety. Keep it until G6. It holds nothing written on the new VM after cutover |
 | G5, O12, G6, O14 | Test, move backup and monitoring, close, then clean up sync snapshots and temporary items |
 
 **Completion proof:** the VM exists on the named host with the planned generation; disk count and virtual size match the source; adapters are on the planned switch and VLAN; it boots and reports integration services; the source VM is powered off; an in guest check returns the planned IP and online disks. The exact Hyper-V read cmdlets are to be confirmed in the lab.
@@ -120,9 +120,12 @@ Results: `Blocked` (cannot move as it is), `Action` (known work), `Check` (a per
 | HVR-15 | BSD | `osName` | Blocked for Veeam, Check otherwise | [HV19] |
 | HVR-16 | Has an IP address | `ipAddressList` | Check: record static settings | [HV5] |
 | HVR-17 | Snapshot present | `maxSnapshot` or not given | Action, else Check | [HV2] [HV6] |
-| HVR-18 | IDE bus, vSAN, shared or raw disk | not reliably given | Check per estate | [HV3] [HV6] |
+| HVR-18 | IDE bus, vSAN, shared or raw disk | not reliably given | Check per estate; VMM cannot convert IDE bus or vSAN disks | [HV3] [HV6] |
 | HVR-19 | vCenter version outside the tool's range | vCenter `version` | Blocked for that tool | [HV1] [HV7] |
 | HVR-20 | Powered off, or marked deleted | `powerStatus`, `isDeleted` | Check | Design |
+| HVR-21 | Windows 11, or BitLocker with a virtual TPM | `osName`; BitLocker is not in discovery | Check: a person confirms the TPM setup and holds the recovery keys. Whether any converter carries a virtual TPM is **NOT VERIFIED** | Design |
+
+The limits in HVR-07, 09, 10 and 12 are those of a Windows Server 2025 host. Microsoft lists older host versions separately and some are lower [HV28], so the rule data is keyed on the host version in the capacity file.
 
 For the support matrix, use Microsoft's Windows guest page, which covers Windows Server 2025 hosts [HV21], and the Linux and FreeBSD page with its per distribution tables [HV26]. Keep it as a dated data file in the tool. Per distribution pages were not read.
 
