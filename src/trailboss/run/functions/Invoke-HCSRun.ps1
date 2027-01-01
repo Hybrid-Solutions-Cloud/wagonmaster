@@ -201,6 +201,9 @@ function Test-HCSGate {
         $window = Get-HCSOpenWindow $Run $Item
         if (-not $window) { return @{ Open = $false; Reason = "$Gate needs an open window" } }
         $files = @($files | Where-Object { (ConvertTo-HCSTime $_.Data['at']) -ge $window.Start -and (ConvertTo-HCSTime $_.Data['expires']) -le $window.End })
+        # Nor one from before a cutover that was moved back: the users were let on again.
+        $back = Get-HCSMovedBack $Item
+        if ($back) { $files = @($files | Where-Object { (ConvertTo-HCSTime $_.Data['at']) -ge $back }) }
     }
     if ($Gate -ceq 'G4') {
         $check = Test-HCSCheck $Item
@@ -209,6 +212,11 @@ function Test-HCSGate {
     }
     if ($files.Count) { return @{ Open = $true; Ids = @($files[0].Data['id']) } }
     return @{ Open = $false; Reason = "$Gate is not given" }
+}
+
+function Test-HCSPlanReviewed {
+    param($Wave)
+    return @($Wave.Files | Where-Object { $_.Data['kind'] -ceq 'approval' -and $_.Data['gate'] -ceq 'planReview' }).Count -gt 0
 }
 
 function Update-HCSFile {
@@ -225,27 +233,41 @@ function Update-HCSFile {
     return $true
 }
 
-function Get-HCSSince {
-    # From when a confirmation counts: some belong to the window that is open now, and some say
-    # something about the server after a step, so an earlier one does not count.
-    param($Item, $Step, [string] $Name)
-    # After O7: the replicas, with the application stopped.
-    if ($Name -ceq 'AG4') {
-        $stopped = @($Item.Journal.Entries | Where-Object { $_['event'] -ceq 'done' -and $_['step'] -ceq 'O7' }) | Select-Object -Last 1
-        if ($stopped) { return ConvertTo-HCSTime $stopped['at'] }
-    }
-    # A step after the migrate call is about the Azure VM.
-    $migrate = [array]::IndexOf([string[]]@($Item.Steps.Action), 'A3')
-    if ($migrate -ge 0 -and [array]::IndexOf([string[]]@($Item.Steps.Id), $Step.Id) -gt $migrate) {
-        $moved = @($Item.Journal.Entries | Where-Object { $_['event'] -ceq 'done' -and $_['action'] -ceq 'A3' }) | Select-Object -Last 1
-        if ($moved) { return ConvertTo-HCSTime $moved['at'] }
-    }
-    if ($Name -cin 'noOpenFiles') { return (Get-HCSRecordedWindow $Item).Start }
-    if ($Name -ceq 'scheduleOff') {
-        $final = @(Get-HCSPass $Item 'finalPassDone') | Select-Object -Last 1
-        if ($final) { return $final.End }
-    }
+function Get-HCSMovedBack {
+    # When the cutover was last moved back to keep replicating, or $null.
+    param($Item)
+    $back = @($Item.Journal.Entries | Where-Object { $_['event'] -ceq 'cleared' -and $_['resumeAt'] -cin 'O4', 'F3' -and $_['resumeAt'] -cne $_['step'] }) | Select-Object -Last 1
+    if ($back) { return ConvertTo-HCSTime $back['at'] }
     return $null
+}
+
+function Get-HCSSince {
+    # From when a confirmation counts. Some say something about the server after an event, so one
+    # given earlier does not count. The latest of the events that apply decides.
+    param($Item, $Step, [string] $Name)
+    $bounds = @(
+        # The window, and an attempt that was given up.
+        if ($Name -ceq 'noOpenFiles') { (Get-HCSRecordedWindow $Item).Start }
+        if ($Step.Window) { Get-HCSMovedBack $Item }
+        if ($Name -ceq 'scheduleOff') { @(Get-HCSPass $Item 'finalPassDone').End | Select-Object -Last 1 }
+        # After O7: the replicas, with the application stopped.
+        if ($Name -ceq 'AG4') {
+            $stopped = @($Item.Journal.Entries | Where-Object { $_['event'] -ceq 'done' -and $_['step'] -ceq 'O7' }) | Select-Object -Last 1
+            if ($stopped) { ConvertTo-HCSTime $stopped['at'] }
+        }
+        # A step after the migrate call is about the Azure VM.
+        $migrate = [array]::IndexOf([string[]]@($Item.Steps.Action), 'A3')
+        if ($migrate -ge 0 -and [array]::IndexOf([string[]]@($Item.Steps.Id), $Step.Id) -gt $migrate) {
+            $moved = @($Item.Journal.Entries | Where-Object { $_['event'] -ceq 'done' -and $_['action'] -ceq 'A3' }) | Select-Object -Last 1
+            if ($moved) { ConvertTo-HCSTime $moved['at'] }
+        }
+        # After the DNS change: the replicas reconnect through the new names.
+        if ($Name -ceq 'AG5') {
+            $dns = @(Get-HCSConfirmation $Item $Step.Ref 'dnsRecords') | Select-Object -Last 1
+            if ($dns) { ConvertTo-HCSTime $dns.Data['at'] }
+        }
+    )
+    return $bounds | Where-Object { $_ } | Sort-Object | Select-Object -Last 1
 }
 
 function Find-HCSMissingConfirmation {
@@ -357,26 +379,28 @@ function Update-HCSOperatorAction {
     param($Run, $Item, $Step)
 
     $window = Get-HCSRecordedWindow $Item
+    # What the operator confirms answers the request that is open now, not an earlier one.
+    $asked = ConvertTo-HCSTime $Item.State.Intent['at']
     switch ($Step.Action) {
         # The first copy runs for days beside the server's own steps, so F2c does not wait for it.
         # No done is written: the request stays open until firstCopyDone is accepted at F2d.
         'A5' { Enter-HCSNextStep $Run $Item $Step; return }
         'A6' {
-            if (-not @(Get-HCSConfirmation $Item 'F5' 'scheduleOff' $window.Start).Count) { Wait-HCSServer $Run $Item 'operator: confirmation scheduleOff'; return }
+            if (-not @(Get-HCSConfirmation $Item 'F5' 'scheduleOff' $asked).Count) { Wait-HCSServer $Run $Item 'operator: confirmation scheduleOff'; return }
         }
         'A7' {
-            $final = @(Get-HCSPass $Item 'finalPassDone' | Where-Object { $_.Start -ge $window.Start }) | Select-Object -Last 1
+            $final = @(Get-HCSPass $Item 'finalPassDone' | Where-Object { $_.Start -ge $window.Start -and $_.At -ge $asked }) | Select-Object -Last 1
             $g3 = @(Get-HCSApprovalOf $Item 'G3' | ForEach-Object { ConvertTo-HCSTime $_.Data['at'] } | Where-Object { $_ -ge $window.Start } | Sort-Object) | Select-Object -First 1
             if (-not $final -or -not $g3 -or $final.Start -lt $g3) { Wait-HCSServer $Run $Item 'operator: confirmation finalPassDone for a pass that started after G3'; return }
             if ($final.Errors -ne 0) { Suspend-HCSServer $Run $Item 'finalPassError'; return }
             if ($Item.Server['copy']['securityPass']) {
-                $security = @(Get-HCSPass $Item 'securityPassDone' | Where-Object { $_.Start -ge $window.Start }) | Select-Object -Last 1
+                $security = @(Get-HCSPass $Item 'securityPassDone' | Where-Object { $_.Start -ge $window.Start -and $_.At -ge $asked }) | Select-Object -Last 1
                 if (-not $security) { Wait-HCSServer $Run $Item 'operator: confirmation securityPassDone'; return }
                 if ($security.Errors -ne 0) { Suspend-HCSServer $Run $Item 'finalPassError'; return }
             }
         }
         'A9' {
-            if (-not @(Get-HCSConfirmation $Item 'F7' 'copyJobApproved' $window.Start).Count) { Wait-HCSServer $Run $Item 'operator: confirmation copyJobApproved'; return }
+            if (-not @(Get-HCSConfirmation $Item 'F7' 'copyJobApproved' $asked).Count) { Wait-HCSServer $Run $Item 'operator: confirmation copyJobApproved'; return }
         }
     }
     Complete-HCSAction $Run $Item $Step
@@ -581,6 +605,9 @@ function Start-HCSAction {
         if ($Run.Switch -cne 'run') { Wait-HCSServer $Run $Item "the stop switch is $($Run.Switch)"; return }
         if ((& $Run.Store.ETag 'plan' "$($Item.Wave.Name)/plan.json") -cne $Item.Wave.ETag) { Set-HCSResult $Item 'waiting' 'the plan file changed during this run'; return }
         if (-not (Update-HCSFile $Run $Item.Wave)) { Set-HCSResult $Item 'waiting' 'the approvals cannot be read'; return }
+
+        # The review of the plan may have been withdrawn since the run began.
+        if (-not (Test-HCSPlanReviewed $Item.Wave)) { Wait-HCSServer $Run $Item 'the plan file has no planReview approval'; return }
 
         $approvalIds = [System.Collections.Generic.List[string]]::new()
         if (Find-HCSMissingConfirmation $Item $Step @($Step.Before) $approvalIds) { Wait-HCSServer $Run $Item 'a confirmation was withdrawn or expired'; return }
@@ -807,7 +834,7 @@ function Invoke-HCSRun {
         if ($Only -and $Only.Wave -cne $open.Name) { continue }
         if (-not (Update-HCSFile $run $open)) { continue }
         # Until someone other than the exporter has approved this file, the controller only reads.
-        if (-not @($open.Files | Where-Object { $_.Data['kind'] -ceq 'approval' -and $_.Data['gate'] -ceq 'planReview' }).Count) {
+        if (-not (Test-HCSPlanReviewed $open)) {
             Add-HCSNote $run 'errors' "$($open.Name): the plan file has no planReview approval."
             continue
         }

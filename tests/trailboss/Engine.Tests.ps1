@@ -66,6 +66,33 @@ Describe '1: every step, good' {
         (Get-FakeServer (Invoke-FakeRun $db) $app).reason | Should -Be 'confirmation sourceOff'
     }
 
+    It 'does not take an AG5 given before the DNS records were confirmed' {
+        $db = New-World {
+            param($p)
+            $p.servers[0].type = 'agMember'
+            $p.servers[0].ag = [ordered]@{ group = 'iic-ag'; cluster = 'none'; movesInThisWave = @() }
+            $p.servers[1].dependsOn = @()
+        }
+        [void](Step-FakeServer $db $script:app -Until 'O10')
+        [void](Add-FakeConfirmation $db $app 'AG5' 'AG5')
+        $db.Now = $db.Now.AddMinutes(1)
+        foreach ($item in 'windowsAddress', 'dnsClient', 'domainSignIn', 'activation', 'firewall', 'appStarted', 'dnsRecords') {
+            [void](Add-FakeConfirmation $db $app 'O10' $item)
+        }
+        (Get-FakeServer (Invoke-FakeRun $db) $app).reason | Should -Be 'confirmation AG5'
+    }
+
+    It 'asks the operator again after a cutover is moved back, whatever was confirmed before' {
+        $db = New-World
+        [void](Step-FakeServer $db $script:file -Until 'F7a')
+        # The approval of a copy job from an earlier attempt, before this request is written.
+        [void](Add-FakeConfirmation $db $file 'F7' 'copyJobApproved')
+        $db.Now = $db.Now.AddMinutes(1)
+        [void](Invoke-FakeRun $db)
+        [void](Invoke-FakeRun $db)
+        (Get-FakeServer (Invoke-FakeRun $db) $file).reason | Should -Be 'operator: confirmation copyJobApproved'
+    }
+
     It 'moves a server by at most one action in a run' {
         $db = New-World
         [void](Step-FakeServer $db $script:app -Until 'O2')
@@ -571,6 +598,18 @@ Describe '10: the window ends' {
         @(Get-Calls $db 'A1').Count | Should -Be 1
     }
 
+    It 'does not count a G3 from before the cutover was moved back' {
+        $db = New-World
+        [void](Step-FakeServer $db $script:app -Until 'O8')
+        $db.World["$app/O6/TestDone"] = @{ Stop = 'addressTaken' }
+        (Get-FakeServer (Invoke-FakeRun $db) $app).status | Should -Be 'stopped'
+        $db.World.Remove("$app/O6/TestDone")
+        [void](Add-FakeFile $db @{ kind = 'clear'; step = 'O8'; resumeAt = 'O4'; reason = 'moved'; servers = @($app); by = $people.delivery })
+        [void](Step-FakeServer $db $script:app -Until 'O7')
+        (Get-FakeServer (Invoke-FakeRun $db) $app).reason | Should -Be 'G3 is not given'
+        @(Get-Calls $db 'A3').Count | Should -Be 0
+    }
+
     It 'needs writesRestored to take a file server back to F3' {
         $db = New-World
         [void](Step-FakeServer $db $script:file -Until 'F6')
@@ -676,18 +715,29 @@ Describe '15: in the middle of a run' {
         $run.errors -join ' ' | Should -BeLike '*No record, no action*'
     }
 
-    It 'starts nothing when <Name> arrives during the run' -ForEach @( @{ Name = 'a stop file' }, @{ Name = 'a new plan file' } ) {
+    It 'starts nothing when <Name> arrives during the run' -ForEach @( @{ Name = 'a stop file' }, @{ Name = 'a new plan file' }, @{ Name = 'a withdrawal of the plan review' } ) {
         $db = New-World
         [void](Step-FakeServer $db $script:app -Until 'O2')
         [void](Add-FakeGate $db $app 'G1')
         $normal = $db.Module['vmware-agentless'].TestReady
+        # Kept on the fake: inside the engine, $Name would be the caller's own variable.
+        $db.Case = $Name
         $db.Module['vmware-agentless'].TestReady = {
             param($server, $step, $settings)
-            if ($Name -eq 'a stop file') { [void](Add-FakeFile $db @{ kind = 'stop'; reason = 'x'; by = 'engineer.one@iic.example' }) }
+            if ($db.Case -eq 'a stop file') { [void](Add-FakeFile $db @{ kind = 'stop'; reason = 'x'; by = 'engineer.one@iic.example' }) }
+            elseif ($db.Case -like 'a withdrawal*') {
+                $review = @(& $db.Store.List 'approvals' 'wave-02/' | ForEach-Object { ConvertFrom-HCSJsonByte -Byte (& $db.Store.Get 'approvals' $_.Name).Bytes } | Where-Object { $_['gate'] -eq 'planReview' })[0]
+                [void](Add-FakeFile $db @{ kind = 'withdrawal'; withdraws = $review['id']; by = 'engineer.two@iic.example' })
+            }
             else { $db.Plan.exportedAt = '2030-01-03T09:00:00Z'; Set-FakePlan $db $db.Plan }
             @{ Ready = $true }
         }
-        [void](Invoke-FakeRun $db)
+        $reason = @{
+            'a stop file'                    = 'the stop switch is stopped'
+            'a new plan file'                = 'the plan file changed during this run'
+            'a withdrawal of the plan review' = 'the plan file has no planReview approval'
+        }[$Name]
+        (Get-FakeServer (Invoke-FakeRun $db) $app).reason | Should -Be $reason
         @($db.Calls).Count | Should -Be 0
     }
 
