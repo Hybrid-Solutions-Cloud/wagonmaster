@@ -172,7 +172,7 @@ function Invoke-HCSMonitorRun {
     if ($account -notmatch '^[a-z0-9]{3,24}$') { throw 'storage_account is missing or is not a storage account name.' }
     $waves = @(Get-HCSList $Config 'waves')
     foreach ($wave in $waves) {
-        if ([string]$wave -notmatch '^[\w\-]{1,64}$') { throw "The wave name '$wave' is not valid." }
+        if (-not (Test-HCSPlanName -Name ([string]$wave))) { throw "The wave name '$wave' is not valid." }
     }
     if ($waves.Count -eq 0) { throw 'The config names no waves.' }
 

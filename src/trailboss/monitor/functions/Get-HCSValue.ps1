@@ -51,9 +51,9 @@ function ConvertTo-HCSTimeText {
 
 function Get-HCSShortHash {
     # Eight hex characters of SHA-256. Used so that alert keys carry no ID or file name.
+    # Get-HCSByteHash comes from Trailboss Plan and works on PowerShell 7.0.
     param([Parameter(Mandatory)][string]$Text)
-    $bytes = [System.Security.Cryptography.SHA256]::HashData([System.Text.Encoding]::UTF8.GetBytes($Text))
-    return [System.Convert]::ToHexString($bytes).Substring(0, 8).ToLowerInvariant()
+    return (Get-HCSByteHash -Byte ([System.Text.Encoding]::UTF8.GetBytes($Text))).Substring(0, 8)
 }
 
 function Protect-HCSText {

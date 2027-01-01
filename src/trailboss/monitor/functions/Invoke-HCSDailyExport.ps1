@@ -11,8 +11,22 @@ function Start-HCSManifestProcess {
     return $LASTEXITCODE
 }
 
+function Test-HCSExportComplete {
+    # Manifest exits 0 even when a call fails, and records that in _Summary.csv. An export
+    # with no summary, or with a dataset that failed in part or whole, is not complete.
+    param([Parameter(Mandatory)][string]$Folder)
+    $summaries = @(Get-ChildItem -LiteralPath $Folder -Recurse -File -Filter '_Summary.csv')
+    if ($summaries.Count -eq 0) { return $false }
+    foreach ($summary in $summaries) {
+        $bad = @(Import-Csv -LiteralPath $summary.FullName | Where-Object { $_.Status -in 'Error', 'AccessDenied', 'Partial' })
+        if ($bad.Count) { return $false }
+    }
+    return $true
+}
+
 function Invoke-HCSDailyExport {
-    # Exports one project and uploads every file. Returns $true only when all of it arrived.
+    # Exports one project and uploads every file. Returns $true only when all of it arrived
+    # and Manifest recorded no failed dataset.
     [CmdletBinding()]
     param([Parameter(Mandatory)]$Config, [Parameter(Mandatory)]$Setting, [Parameter(Mandatory)][datetime]$Now)
     $script = [string](Get-HCSValue $Config 'manifest_script')
@@ -32,11 +46,13 @@ function Invoke-HCSDailyExport {
     $code = Start-HCSManifestProcess -Script $script -Argument $argument
     $files = @(Get-ChildItem -LiteralPath $folder -Recurse -File)
     if ($code -ne 0 -or $files.Count -eq 0) { return $false }
+    # What was read is still uploaded when a dataset failed, so it can be seen.
+    $complete = Test-HCSExportComplete -Folder $folder
     $root = (Resolve-Path -LiteralPath $folder).ProviderPath
     foreach ($file in $files) {
         $relative = [System.IO.Path]::GetRelativePath($root, $file.FullName).Replace('\', '/')
         Write-HCSStatusBlob -Account ([string](Get-HCSValue $Config 'storage_account')) -Name "export/$date/$project/$relative" -Byte ([System.IO.File]::ReadAllBytes($file.FullName))
     }
     Remove-Item -LiteralPath $folder -Recurse -Force
-    return $true
+    return $complete
 }

@@ -1,6 +1,6 @@
 # API reference
 
-Script version 1.4.0. Last updated 2026-12-02. [Download this page as a Word document](/downloads/wagonmaster-manifest-api-reference.docx){target="_self"}.
+Script version 1.4.0. Last updated 2027-01-01. [Download this page as a Word document](/downloads/wagonmaster-manifest-api-reference.docx){target="_self"}.
 
 Azure Catalyst was called Azure Migrate until November 2026. The rename did not change the APIs: projects, sites and assessments keep their `Microsoft.Migrate`, `Microsoft.OffAzure` and `Microsoft.DataReplication` resource types, and the Resource Graph table is still `migrateresources`. See [Microsoft's announcement](https://learn.microsoft.com/azure/migrate/whats-new?view=migrate).
 
@@ -341,6 +341,24 @@ $response = Invoke-AzRestMethod -Path $path -Method GET
 $response.StatusCode
 $response.Content | ConvertFrom-Json | ConvertTo-Json -Depth 20
 ```
+
+## Trailboss Monitor calls
+
+These are made by [Trailboss Monitor](/trailboss/monitor), not by Manifest. It is built, not released, and has never been run against Azure.
+
+| Method | Call | Version |
+| --- | --- | --- |
+| GET | `{project}/solutions` | `2020-05-01` |
+| GET | `{vault}/replicationMigrationItems` | `2026-05-01` |
+| GET | `{vault}/replicationJobs` | `2026-05-01` |
+| GET | `{rg}/providers/Microsoft.Compute/virtualMachines/{vmName}/instanceView` | `2026-04-01` |
+| GET | `.../virtualMachines/{vmName}/runCommands`, then each with `$expand=instanceView` | `2026-04-01` |
+| GET | Blob read and list, `https://{account}.blob.core.windows.net` | `x-ms-version` `2023-11-03` |
+| PUT | Block blobs in the `status` container only | `x-ms-version` `2023-11-03` |
+| GET | The alert secret, with `Get-AzKeyVaultSecret` | Set by the module |
+| POST | The Teams Workflows webhook | None |
+
+Towards Azure Resource Manager it sends GET only. Its Az cmdlets are `Connect-AzAccount`, `Get-AzContext`, `Get-AzAccessToken`, `Get-AzKeyVaultSecret` and `Invoke-AzRestMethod`. Its daily export runs Manifest with `-Include Migration`. What was and was not confirmed on Microsoft Learn is on the [Monitor page](/trailboss/monitor#confirmed-and-not-verified).
 
 ## Sources
 

@@ -88,7 +88,7 @@ All due alerts of a run go in one Adaptive Card, 25 to a card and at most three 
 | Copy pass with errors, or longer than `maxFinalPassMinutes` | On the report | No |
 | Plan refused or missing, approval ignored, plan changed in a window, stop switch | Once | No |
 | The monitor cannot read something | At once | As a stopped server, or daily |
-| The daily export failed | Next run | Daily. The export is tried again hourly |
+| The daily export failed, or Manifest recorded a dataset as Error, AccessDenied or Partial | Next run | Daily. The export is tried again hourly |
 
 A message that cannot be posted is kept in `status.json` and sent on a later run. The monitor stops renewing its time stamp when an alert has waited 15 minutes, or when a reading failed, so the controller starts no migrate step while nobody can be told or nothing can be seen.
 

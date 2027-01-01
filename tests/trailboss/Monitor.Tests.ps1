@@ -308,6 +308,17 @@ Describe 'Trailboss Monitor on recorded answers' {
         }
     }
 
+    Context 'Names and versions' {
+        It 'takes a wave name that Trailboss Plan takes' {
+            { Invoke-Run -DryRun -Change @{ waves = @('wave.01 a') } } | Should -Not -Throw
+            { Invoke-Run -DryRun -Change @{ waves = @('../x') } } | Should -Throw '*not valid*'
+        }
+
+        It 'uses no hashing call that PowerShell 7.0 lacks' {
+            Get-ChildItem -LiteralPath $script:monitor -Filter *.ps1 -Recurse | Select-String -Pattern '::HashData\(|::ToHexString\(' | Should -BeNullOrEmpty
+        }
+    }
+
     Context 'The script' {
         It 'runs a dry run from a config file, posting and writing nothing' {
             function Get-AzContext { 'signed in' }
@@ -331,11 +342,12 @@ Describe 'Trailboss Monitor on recorded answers' {
             Set-Content -LiteralPath $script:manifest -Value '# made up'
             $script:with = @{ manifest_script = $script:manifest; work_path = (Join-Path $TestDrive 'work') }
             $script:exportCode = 0
+            $script:datasetStatus = 'OK'
             Mock Start-HCSManifestProcess {
                 $script:arguments = $Argument
                 $folder = $Argument[[array]::IndexOf($Argument, '-OutputPath') + 1]
                 $null = New-Item -ItemType Directory -Path (Join-Path $folder 'run') -Force
-                Set-Content -LiteralPath (Join-Path $folder 'run/_Summary.csv') -Value 'a'
+                Set-Content -LiteralPath (Join-Path $folder 'run/_Summary.csv') -Value @('Dataset,Status', ('Migration_Jobs,' + $script:datasetStatus), 'Discovery_Machines,Skipped')
                 $script:exportCode
             }
         }
@@ -349,6 +361,15 @@ Describe 'Trailboss Monitor on recorded answers' {
             $script:writes | Should -Contain 'status/export/2030-01-11/iic-migrate/run/_Summary.csv'
             $null = Invoke-Run -At '2030-01-12T00:10:00Z' -Change $script:with
             Should -Invoke Start-HCSManifestProcess -Times 2 -Exactly
+        }
+
+        It 'does not count an export with a refused dataset, although Manifest ended well' {
+            $script:datasetStatus = 'AccessDenied'
+            $null = Invoke-Run -Change $script:with
+            $script:writes | Should -Contain 'status/export/2030-01-11/iic-migrate/run/_Summary.csv'
+            $status = Get-Blob 'status/status.json'
+            $status.exportFailed | Should -BeTrue
+            $status.lastExport | Should -BeNullOrEmpty
         }
 
         It 'says when an export failed, and tries again after an hour' {

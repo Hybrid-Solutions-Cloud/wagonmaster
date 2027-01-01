@@ -257,15 +257,28 @@ Remove-AzADApplication -ApplicationId <client-id>           # service principal
 Remove-AzUserAssignedIdentity -ResourceGroupName <rg> -Name <identity-name>   # managed identity
 ```
 
-## Trailboss (planned) needs more than Reader
+## Trailboss needs more than Reader
 
-Nothing on this page changes for Manifest. Trailboss is not built. Its accepted design adds a separate, optional part, Trailboss Run, that moves servers and so needs its own rights:
+Nothing on this page changes for Manifest.
+
+[Trailboss Monitor](/trailboss/monitor) is built and not released. It reads Azure only, and needs:
+
+| Role | On | Why |
+| --- | --- | --- |
+| Reader | The project's resource group, each target resource group and the copy worker's resource group | Replication, jobs, new VMs and script results |
+| Storage Blob Data Reader | The Trailboss storage account's containers | Plan, approvals, journal and the controller's time stamp |
+| Storage Blob Data Contributor | Its `status` container only | The status file, time stamp and daily export |
+| Key Vault Secrets User | The one secret that holds the Teams webhook address | Alerts |
+
+That these are enough is **NOT VERIFIED** on a real project. The webhook address is a secret: anyone who has it can post to the channel.
+
+Trailboss Run is not built. The accepted design adds a separate, optional part, Trailboss Run, that moves servers and so needs its own rights:
 
 - Azure Migrate Execute Expert on the project resource group and the target resource groups of one wave at a time. That role can delete virtual machines and disks
 - A custom role to join the target subnets
 - A custom role for managed Run Command, only where a module needs it. It lets its holder run code inside a virtual machine
 
-Trailboss Plan needs no rights in Azure, and Trailboss Monitor reads only. The full list is in [Trailboss design, identities and rights](/trailboss/design#identities-and-rights). Trailboss gets its own security page before its first release.
+Trailboss Plan needs no rights in Azure. The full list is in [Trailboss design, identities and rights](/trailboss/design#identities-and-rights). Trailboss gets its own security page before its first release.
 
 ## Handling the exported data
 
