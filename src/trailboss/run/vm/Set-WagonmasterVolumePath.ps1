@@ -187,8 +187,27 @@ function Test-HCSOpen {
     return $good
 }
 
+function Test-HCSSplitArgument {
+    <#
+        True when a new path that holds a space sits outside double quotes in a command line, where
+        the program would read it as two arguments. The script adds no quotes: how a command line
+        is read is the program's own business.
+    #>
+    param([string] $Text, [object[]] $Path)
+    foreach ($entry in $Path) {
+        $new = ([string]$entry.new).TrimEnd('\')
+        if ($new -notmatch '\s') { continue }
+        $at = $Text.IndexOf($new, [System.StringComparison]::OrdinalIgnoreCase)
+        while ($at -ge 0) {
+            if (($Text.Substring(0, $at).Split('"').Count - 1) % 2 -eq 0) { return $true }
+            $at = $Text.IndexOf($new, $at + $new.Length, [System.StringComparison]::OrdinalIgnoreCase)
+        }
+    }
+    return $false
+}
+
 function Find-HCSLeftover {
-    <# Every service and task that names an old data drive once the planned paths are changed. #>
+    <# Every service and task that the planned changes would leave on an old drive, or break. #>
     param([hashtable] $Run, [object[]] $Service, [object[]] $Task)
     $data = $Run.Data
     $drives = @($data.oldDrives)
@@ -197,12 +216,21 @@ function Find-HCSLeftover {
     $paths = @(Get-HCSField $data 'paths' @())
     foreach ($one in $Service) {
         $text = [string]$one.PathName
-        if ($named -contains $one.Name) { $text = ConvertTo-HCSNewText $text $paths }
+        if ($named -contains $one.Name) {
+            $text = ConvertTo-HCSNewText $text $paths
+            if (Test-HCSSplitArgument $text $paths) { "service $($one.Name) would get a path with a space outside quotes" }
+        }
         if (Test-HCSOldDrive @($text) $drives) { "service $($one.Name) names an old data drive" }
     }
     foreach ($one in $Task) {
         $change = $null
-        if ($planned -contains "$($one.Path)$($one.Name)") { $change = $paths }
+        if ($planned -contains "$($one.Path)$($one.Name)") {
+            $change = $paths
+            # The program and the start folder are fields of their own. Only the arguments are a command line.
+            foreach ($action in @($one.Actions)) {
+                if (Test-HCSSplitArgument (ConvertTo-HCSNewText ([string]$action.Arguments) $paths) $paths) { "task $($one.Path)$($one.Name) would get a path with a space outside quotes" }
+            }
+        }
         if (Test-HCSOldDrive @(Get-HCSTaskText $one $change) $drives) { "task $($one.Path)$($one.Name) names an old data drive" }
     }
 }

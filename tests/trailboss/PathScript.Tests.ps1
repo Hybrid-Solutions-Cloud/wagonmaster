@@ -109,6 +109,27 @@ Describe 'the path script on a stand-in' {
         @($state.Calls).Count | Should -Be 0
     }
 
+    It 'changes nothing when a new path with a space would split <Name>' -ForEach @(
+        @{ Name = "a service's arguments"; Break = { param($s) }; Problem = 'service Index would get a path with a space outside quotes' }
+        @{ Name = "a task's arguments"; Break = { param($s) $s.Services.Index.PathName = 'C:\Tools\index.exe -root "F:\Share"'; $s.Tasks.Archive.Arguments = '-from F:\Share' }; Problem = 'task \Archive would get a path with a space outside quotes' }
+    ) {
+        $state = New-FakeServer
+        & $Break $state
+        $result = Invoke-Mode $state 'apply' (New-Data { param($d) $d.paths[2].new = '\\iic.example\dfs\shared files' })
+        $result.passed | Should -BeFalse
+        $result.problems | Should -Contain $Problem
+        @($state.Calls).Count | Should -Be 0
+    }
+
+    It 'takes a new path with a space where it stays one argument' {
+        $state = New-FakeServer
+        $state.Services.Index.PathName = 'C:\Tools\index.exe -root "F:\Share"'
+        $result = Invoke-Mode $state 'apply' (New-Data { param($d) $d.paths[2].new = '\\iic.example\dfs\shared files' })
+        $result.passed | Should -BeTrue -Because ($result.problems -join '; ')
+        $state.Services.Index.PathName | Should -Be 'C:\Tools\index.exe -root "\\iic.example\dfs\shared files"'
+        $state.Tasks.Archive.Execute | Should -Be '\\iic.example\dfs\shared files\archive.cmd'
+    }
+
     It 'stops at a change that fails and records it' {
         $state = New-FakeServer
         $computer = New-FakeComputer $state

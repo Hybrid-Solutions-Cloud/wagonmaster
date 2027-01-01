@@ -51,7 +51,7 @@ The plan file's `scriptSha256` is the SHA-256 of the script file as the reposito
 | `checkDfs` | F10 | Opens the DFS paths, then starts the services and enables the tasks that use them |
 | `checkAfterRestart` | F11 | Changes nothing. Checks the same again |
 
-It does nothing on a VM other than the one in its input. If a service or a task would still name an old drive, or a volume cannot be opened, `apply` changes nothing. It deletes no file and no folder. Exit code 0 means everything passed, 2 means a check did not pass and 1 means the script did not run.
+It does nothing on a VM other than the one in its input. It adds no quotes: a new path with a space has to land inside double quotes in a service command line or in task arguments. If it would not, or a service or a task would still name an old drive, or a volume cannot be opened, `apply` changes nothing. It deletes no file and no folder. Exit code 0 means everything passed, 2 means a check did not pass and 1 means the script did not run.
 
 Each change is written with the value before and after to a record file in `C:\ProgramData\Wagonmaster\Trailboss\pathscript` on the server, readable by administrators and the system. Nothing puts the old values back for you. The output holds names only.
 

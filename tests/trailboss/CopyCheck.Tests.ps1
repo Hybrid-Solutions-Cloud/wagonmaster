@@ -173,6 +173,7 @@ Describe 'copy check' -Skip:(-not $IsWindows) {
             $start = Invoke-Sent 'Start-WagonmasterCopyCheck.ps1' "-InputBase64 '$encoded' -WorkFolder '$folder'"
             $start.Code | Should -Be 0 -Because ($start.Output -join "`n")
             $start.Started | Should -BeTrue
+            @(Get-ChildItem -LiteralPath (Join-Path $folder 'requests')).Name | Should -Be 'chk-test-0002.json'
 
             $pending = Invoke-Sent 'Read-WagonmasterCopyCheck.ps1' "-RunId 'chk-test-0002' -WorkFolder '$folder'"
             ($pending.Output[-1] | ConvertFrom-Json).pending | Should -BeTrue

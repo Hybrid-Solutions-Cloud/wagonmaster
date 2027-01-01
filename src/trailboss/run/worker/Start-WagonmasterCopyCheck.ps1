@@ -25,7 +25,10 @@ try {
     if ($runId -notmatch '^[A-Za-z0-9-]{1,64}$') { throw "The run ID '$runId' is not valid." }
     $requests = Join-Path $WorkFolder 'requests'
     $null = New-Item -ItemType Directory -Path $requests -Force
-    [System.IO.File]::WriteAllText((Join-Path $requests "$runId.json"), $text)
+    # Written under another name and then renamed: a task that is already running must not read half of it.
+    $temporary = Join-Path $requests "$runId.tmp"
+    [System.IO.File]::WriteAllText($temporary, $text)
+    Move-Item -LiteralPath $temporary -Destination (Join-Path $requests "$runId.json") -Force
     # A task that is already running takes this request after the one it has.
     Start-ScheduledTask -TaskName $TaskName
     Write-Output "Request $runId written and the task started."
