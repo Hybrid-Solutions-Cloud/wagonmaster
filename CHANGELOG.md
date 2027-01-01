@@ -6,6 +6,7 @@ All notable changes to this repository are recorded here. Each tool is versioned
 
 ### Unreleased
 
+- Wording: the repository, website and contributor pages now say that Trailboss plans, runs and monitors migrations, and that only the separate Trailboss Run changes anything in Azure (#105).
 - Design accepted, nothing built: Trailboss plans waves, monitors migrations and, with the separate Run part, carries them out, with one module for each kind of move. A console and an API are a later stage. Pages: design, migration modules, specification and decision record in `docs/trailboss/`.
 - Design: the controller and monitor run on Linux by default, with Windows Server supported and both tested (test L16). One view and one API cover the server move and its data copy, including start, pause and retry through the controller. A file module needs its target volumes to exist before the first copy.
 

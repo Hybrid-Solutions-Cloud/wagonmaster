@@ -2,7 +2,7 @@
 layout: home
 title: Wagonmaster
 titleTemplate: false
-description: Free, open source tools for migrations to Azure and Azure Local. Get the data out of Azure Catalyst, report on it, and plan the move.
+description: Free, open source tools for migrations to Azure and Azure Local. Get the data out of Azure Catalyst, report on it, and plan the move. Running and monitoring it is planned.
 hero:
   name: Wagonmaster
   text: Tools for the trail to Azure
@@ -37,7 +37,7 @@ features:
     link: /waypoint/
     linkText: Explore Waypoint
   - title: Trailboss (planned)
-    details: "Plans the move. One solution per migration path, VMware to Azure, to Azure VMware Solution, to Azure Local and to Hyper-V, with move groups, waves and target choice."
+    details: "Plans, runs and monitors the move. One solution per migration path, VMware to Azure, to Azure VMware Solution, to Azure Local and to Hyper-V, with move groups, waves and target choice."
     link: /trailboss/
     linkText: What is planned
 ---

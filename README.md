@@ -16,7 +16,7 @@ It is for anyone in IT planning a migration: project managers, architects, admin
 | --- | --- | --- |
 | [Manifest](src/manifest/) | Gets the data out: exports everything in an Azure Catalyst project to CSV and JSON | Available, early release |
 | [Waypoint](src/waypoint/) | Shows the data: the inventory report, opened in your browser, with CSV, Excel, JSON, PDF and Word output | Released, 1.0.0 |
-| [Trailboss](docs/trailboss/index.md) | Plans the move: one solution per migration path (VMware to Azure, to AVS, to Azure Local, to Hyper-V) | Planned |
+| [Trailboss](docs/trailboss/index.md) | Plans, runs and monitors the move: one solution per migration path (VMware to Azure, to AVS, to Azure Local, to Hyper-V), one module per kind of source | Planned |
 
 Every tool works for migrations to Azure, Azure Local and Hyper-V. Azure Local cluster sizing is done by [Azure Local Surveyor](https://azurelocal.cloud/azurelocal-surveyor/), which Trailboss will feed.
 

@@ -51,7 +51,7 @@ const trailbossSidebar = [
     text: 'Wagonmaster Trailboss',
     items: [
       { text: 'Overview (planned)', link: '/trailboss/' },
-      { text: 'Design (proposed)', link: '/trailboss/design' },
+      { text: 'Design (accepted)', link: '/trailboss/design' },
       { text: 'Migration modules', link: '/trailboss/modules' },
       { text: 'Specification', link: '/trailboss/specification' },
       { text: 'Decision record', link: '/trailboss/decisions' },
@@ -74,7 +74,7 @@ const projectSidebar = [
 export default defineConfig({
   base,
   title: 'Wagonmaster',
-  description: 'Free, open source tools for migrations to Azure and Azure Local: get the data out of Azure Catalyst, report on it, and plan the move.',
+  description: 'Free, open source tools for migrations to Azure and Azure Local: get the data out of Azure Catalyst, report on it, and plan the move. Running and monitoring it is planned.',
   lang: 'en-US',
   cleanUrls: true,
   lastUpdated: true,
@@ -108,7 +108,7 @@ export default defineConfig({
         items: [
           { text: 'Manifest: project data export', link: '/manifest/' },
           { text: 'Waypoint: report', link: '/waypoint/' },
-          { text: 'Trailboss: migration planning (planned)', link: '/trailboss/' },
+          { text: 'Trailboss: plan, run and monitor (planned)', link: '/trailboss/' },
           { text: 'Waypoint 1.0 live demo', link: '/waypoint-1-demo/index.html', target: '_blank' },
           { text: 'Roadmap', link: '/project/roadmap' },
         ],
