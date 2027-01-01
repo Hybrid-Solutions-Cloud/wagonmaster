@@ -188,7 +188,11 @@ Plan, Monitor and Run work without these. Until they exist, people use Teams, th
 | Sign in with Microsoft Entra ID | An approval then records a signed in person, not a typed name | Roles to read, to approve and to stop |
 | Hosted in the customer's network, apart from the controller | Code on a VM can use every identity on it [M12] | The hosting service is still to be researched |
 
-**What the API offers first.** Read: waves, servers, steps, status, alerts and journal. Write: an approval, and the stop switch. It has no call that starts a migration step. Only the controller does that.
+**One place for the server and its data.** For each server, one view and one API answer show the server move and the data copy side by side: state, progress, errors and what is waited for. This holds for any copy tool, so a file module has to report its status and take start and stop through the engine.
+
+**What the API offers first.** Read: waves, servers, steps, status, alerts and journal. Write: an approval, and the stop switch.
+
+**Control, after that.** The API also takes requests to start, pause and retry, for the server move and the data copy alike. It does not act itself. It records the request, and the controller carries it out under the same gates and approvals as any other step. Cutover still needs its approvals.
 
 **What it costs.** The console and API accept incoming connections, which nothing else in Trailboss does. The API's identity can write approvals, so whoever controls the API could write one. It needs its own security review before release, and approvers must be able to see what was approved in their name.
 
@@ -232,6 +236,7 @@ No customer name or data belongs in code, tests, samples or examples. Tests use 
 | R17 | Accept any step done by hand |
 | R18 | Work fully without the console and API |
 | R19 | Let the API record approvals and the stop switch only for a signed in person with the role for it |
+| R20 | Show the server move and the data copy of one server together, and let one API control both |
 
 **Network.** Both VMs: outbound TCP 443 to Azure Resource Manager and Microsoft Entra ID, and private endpoints for storage and Key Vault. The monitor also needs Teams. The controller also needs the copy tool's console or API. Nothing connects in except the customer's own way to administer a VM. The later [console and API](#console-and-api-later-stage) are the exception.
 
@@ -283,6 +288,7 @@ A lab needs a source of each kind. **Nested Hyper-V cannot prove the VMware comm
 | 17 | API: read calls | API | 15, 16 | Gives the same answers as the files, on recorded data |
 | 18 | Console: wave board and server state, read only | Console | 17 | Works on the sample data |
 | 19 | API and console: approvals and stop switch | API, Console | 7, 17, 18 | The controller accepts the approval. A person without the role is refused |
+| 20 | API and console: start, pause and retry for the server move and the data copy | API, Console, Run | 8, 10, 19 | A request is carried out by the controller under the same gates. Both kinds of move can be controlled |
 
 Tasks 1 to 5 give planning and monitoring with read only rights.
 
