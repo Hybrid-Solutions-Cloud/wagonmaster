@@ -1,7 +1,7 @@
 # Trailboss specification
 
 ::: info Proposed
-Part of the [Trailboss design](/trailboss/design). Only the [plan file builder and check](/trailboss/plan) are built; nothing else here is built or tested. It specifies Trailboss Run in full for Azure Catalyst (formerly Azure Migrate), and what Trailboss Monitor and Trailboss Plan share with it. Last updated 2026-12-31.
+Part of the [Trailboss design](/trailboss/design). Only the [plan file builder and check](/trailboss/plan) and the [monitor](/trailboss/monitor) are built, the monitor tested on recorded answers only; nothing else here is built or tested. It specifies Trailboss Run in full for Azure Catalyst (formerly Azure Migrate), and what Trailboss Monitor and Trailboss Plan share with it. Last updated 2026-12-31.
 :::
 
 **How to read it.** "The controller" is Trailboss Run. "The monitor" is Trailboss Monitor. "The plan file" is the wave's data file, made by Trailboss Plan. Marks such as **[A1]** point to the Microsoft pages in [Sources](#_16-sources). **NOT VERIFIED** means no page read confirms it, and a lab test (L1 to L15 of the [design](/trailboss/design#lab-tests)) has to. Every name, address and ID in an example is made up. Numbers called a *setting* are starting values, not findings. The lab and the first wave replace them.

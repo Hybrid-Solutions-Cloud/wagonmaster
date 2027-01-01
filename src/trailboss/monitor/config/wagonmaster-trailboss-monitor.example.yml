@@ -1,0 +1,29 @@
+# Wagonmaster Trailboss Monitor: example config
+# Copy this file to wagonmaster-trailboss-monitor.yml (same folder) and fill in your values.
+# wagonmaster-trailboss-monitor.yml is gitignored. Never commit it.
+# Nothing here is a secret. The alert address stays in Key Vault.
+
+# The storage account that holds the plan, approvals, journal, control and status containers
+storage_account: ""
+
+# Client ID of the monitor's managed identity. Leave empty for a system assigned identity.
+identity_client_id: ""
+
+# The waves to watch, as their folder names in the plan container
+waves:
+  - wave-01
+
+# true once Trailboss Run is installed. The controller's time stamp is then watched.
+run_installed: false
+
+# The Key Vault and the secret that holds the Teams Workflows webhook address
+key_vault_name: ""
+alert_secret_name: ""
+
+# A file on this VM that is written each time the monitor is well. Your server monitoring
+# should alert when it is older than 15 minutes.
+heartbeat_file: ""
+
+# Daily Manifest export. Leave manifest_script empty to turn it off.
+manifest_script: ""
+work_path: ""

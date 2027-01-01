@@ -1,0 +1,16 @@
+{ "value": [
+{ "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.RecoveryServices/vaults/iic-migrate-MigrateVault-1234/replicationFabrics/f1/replicationProtectionContainers/c1/replicationMigrationItems/iic-app-024", "name": "iic-app-024",
+  "properties": { "machineName": "iic-app-024", "migrationState": "Replicating", "migrationStateDescription": "Ready to migrate", "health": "Normal", "healthErrors": [],
+    "lastMigrationTime": null,
+    "providerSpecificDetails": { "instanceType": "VMwareCbt", "vmwareMachineId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-app-024-d33e58", "lastRecoveryPointReceived": "2030-01-11T19:00:00Z", "resyncRequired": "false", "resyncState": "None" } } }
+,
+{ "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.RecoveryServices/vaults/iic-migrate-MigrateVault-1234/replicationFabrics/f1/replicationProtectionContainers/c1/replicationMigrationItems/iic-file-001", "name": "iic-file-001",
+  "properties": { "machineName": "iic-file-001", "migrationState": "Replicating", "migrationStateDescription": "Ready to migrate", "health": "Normal", "healthErrors": [],
+    "lastMigrationTime": null,
+    "providerSpecificDetails": { "instanceType": "VMwareCbt", "vmwareMachineId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-001-976c73", "lastRecoveryPointReceived": "2030-01-11T19:00:00Z", "resyncRequired": "false", "resyncState": "None" } } }
+,
+{ "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.RecoveryServices/vaults/iic-migrate-MigrateVault-1234/replicationFabrics/f1/replicationProtectionContainers/c1/replicationMigrationItems/iic-sql-003", "name": "iic-sql-003",
+  "properties": { "machineName": "iic-sql-003", "migrationState": "Replicating", "migrationStateDescription": "Ready to migrate", "health": "Normal", "healthErrors": [],
+    "lastMigrationTime": null,
+    "providerSpecificDetails": { "instanceType": "VMwareCbt", "vmwareMachineId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-sql-003-7746f0", "lastRecoveryPointReceived": "2030-01-11T19:00:00Z", "resyncRequired": "false", "resyncState": "None" } } }
+] }
