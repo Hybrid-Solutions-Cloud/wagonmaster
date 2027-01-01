@@ -77,7 +77,7 @@ Everything else it does in Azure is a read. A refusal for missing rights stops t
 | A migration that ended with information or partly stops the server | A person reads it |
 | A read that fails, on the proof of an earlier step or just before migrate, makes the server wait instead of stopping it | A failed read is not a state that disagrees with the journal |
 | The engine hands the module the time of the open intent and the time the migrate call was seen to end | The crash recovery of section 9.3 and the O12 reading need them, and a module cannot read the journal |
-| After a crash, a job counts when its scenario and target fit and it started no more than five minutes before the intent | The two clocks may differ, as for approval files |
+| After a crash, a job counts when its scenario fits, it started no more than five minutes before the intent, and it names the server's replicating item. With no item it is matched on the source name, and two targets of that name stop the server | The two clocks may differ, as for approval files. A target VM name can repeat |
 | O3v compares every tag of the plan file and ignores others | Azure may add tags |
 | O3v also compares the target network and resource group | A subnet name means nothing without them |
 | The backup vault and the VM are in the VM's target subscription | The plan file gives no subscription for the vault |

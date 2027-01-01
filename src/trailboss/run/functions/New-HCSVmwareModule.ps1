@@ -622,16 +622,23 @@ function Get-HCSVmwareProgress {
     # The clock of the controller and of Azure may differ by what approval files are allowed.
     $after = $after.AddMinutes(-5)
     $item = Find-HCSReplication $Server $Settings
-    $names = @($Server['name'], $Server['target']['vmName'], [string](Get-HCSMember $item 'MachineName')) | Where-Object { $_ }
+    $itemId = [string](Get-HCSMember $item 'Id')
     $current = [string](Get-HCSMember $item 'CurrentJobId')
     $scope = Get-HCSProjectScope $Settings
     $jobs = @(Get-AzMigrateJob @scope | Where-Object {
             $start = ConvertTo-HCSUtc (Get-HCSMember $_ 'StartTime')
             $start -and $start -ge $after -and
             $script:HCSJobScenarios[[string]$Step.Action] -contains [string](Get-HCSMember $_ 'ScenarioName') -and
-            ($names -contains [string](Get-HCSMember $_ 'TargetObjectName') -or ($current -and [string](Get-HCSMember $_ 'Id') -ieq $current))
+            # A replicating server is matched on the identity of its item, never on a name.
+            # Without an item only the source name is left; a target VM name can repeat.
+            $(if ($itemId) {
+                    [string](Get-HCSMember $_ 'TargetObjectId') -ieq $itemId -or ($current -and [string](Get-HCSMember $_ 'Id') -ieq $current)
+                }
+                else { [string](Get-HCSMember $_ 'TargetObjectName') -ieq $Server['name'] })
         } | Sort-Object { ConvertTo-HCSUtc (Get-HCSMember $_ 'StartTime') })
     if (-not $jobs.Count) { return @{ State = 'none' } }
+    # Two servers of one name: which job is whose cannot be told, and a person looks.
+    if (@($jobs | ForEach-Object { [string](Get-HCSMember $_ 'TargetObjectId') } | Sort-Object -Unique).Count -gt 1) { return @{ State = 'unknown' } }
     return @{ State = 'running'; JobId = [string](Get-HCSMember $jobs[-1] 'Id') }
 }
 

@@ -25,7 +25,7 @@ function Get-FakeCall {
 function New-FakeJob {
     param([string] $Scenario, [string] $Target, [string] $State = 'Succeeded')
     $id = "/jobs/job-$($script:az.Jobs.Count + 1)"
-    $script:az.Jobs[$id] = [pscustomobject]@{ Id = $id; State = $State; ScenarioName = $Scenario; TargetObjectName = $Target; StartTime = (& $script:az.Now).UtcDateTime; Error = @() }
+    $script:az.Jobs[$id] = [pscustomobject]@{ Id = $id; State = $State; ScenarioName = $Scenario; TargetObjectName = $Target; TargetObjectId = "/items/$Target"; StartTime = (& $script:az.Now).UtcDateTime; Error = @() }
     $script:az.Jobs[$id]
 }
 

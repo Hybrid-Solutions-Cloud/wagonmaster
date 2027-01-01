@@ -233,6 +233,19 @@ Describe 'vmware-agentless' {
             $mine = New-FakeJob 'Enable' $script:app
             (& $script:module.GetProgress $script:server $step $script:settings $null).JobId | Should -Be $mine.Id
         }
+
+        It 'never adopts the job of another server with the same name' {
+            $step = Get-Step 'O3'
+            $step.IntentAt = '2030-01-11T10:00:00Z'
+            [void](Add-Item)
+            $other = New-FakeJob 'UpdateVmProperties' $script:app
+            $other.TargetObjectId = '/items/another'
+            (& $script:module.GetProgress $script:server $step $script:settings $null).State | Should -Be 'none'
+            $mine = New-FakeJob 'UpdateVmProperties' $script:app
+            (& $script:module.GetProgress $script:server $step $script:settings $null).JobId | Should -Be $mine.Id
+            $script:az.Items.Clear()
+            (& $script:module.GetProgress $script:server $step $script:settings $null).State | Should -Be 'unknown'
+        }
     }
 
     Context 'readings' {
