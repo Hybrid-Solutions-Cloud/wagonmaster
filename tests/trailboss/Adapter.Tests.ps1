@@ -119,6 +119,21 @@ Describe 'the copy check adapter' {
         $cloud.Commands.Count | Should -Be 0
     }
 
+    It 'does not read a result of too many parts, and calls it not clean' {
+        $cloud = New-Cloud {
+            param($call)
+            if ($call.Script -like 'Start-*') { return New-Done '' }
+            New-Done (@{ runId = $call.Parameter.RunId; clean = $true; startedAt = '2030-01-11T10:00:00Z'; part = 1; parts = 30; jobs = @() } | ConvertTo-Json -Compress)
+        }
+        $a = New-HCSCopyCheckAdapter -Client $cloud.Client
+        $jobId = (& $a.StartAction $server $f7 $settings).JobId
+        $null = & $a.GetProgress $server $f7 $settings $jobId
+        (& $a.GetProgress $server $f7 $settings $jobId).State | Should -Be 'succeeded'
+        (& $a.TestDone $server $f7 $settings).Done | Should -BeFalse
+        (& $a.GetEvidence $server $f7 $settings).error | Should -Match '30 parts'
+        @($cloud.Sent | Where-Object { $_.Script -like 'Read-*' }).Count | Should -Be 1
+    }
+
     It 'takes a result that is not valid JSON as not clean' {
         $cloud = New-Cloud { param($call) if ($call.Script -like 'Start-*') { New-Done '' } else { New-Done '{"runId": cut off' } }
         $a = New-HCSCopyCheckAdapter -Client $cloud.Client

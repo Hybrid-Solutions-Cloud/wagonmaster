@@ -9,6 +9,9 @@
     New-HCSRunCommandClient.ps1.
 #>
 
+# Each part of a long result is one more Run Command, and a VM holds 25 for all its servers.
+$script:HCSCheckPartLimit = 5
+
 function Get-HCSCheckKey {
     # Part of the Run Command names, one for each server. A server name may hold spaces.
     param([string] $Server)
@@ -118,7 +121,11 @@ function New-HCSCopyCheckAdapter {
                 $first = Read-HCSCheckPart $script:HCSCheckAdapter $server $vm $jobId 1
                 if ($first.State -cne 'succeeded') { return @{ State = $first.State; Error = @{ Code = 'readFailed'; Message = $first['Message'] } } }
                 $result = $first.Data
-                if ($result -and $result.Contains('parts')) {
+                if ($result -and $result.Contains('parts') -and $result['parts'] -gt $script:HCSCheckPartLimit) {
+                    # Never clean: the controller has not seen it all. The full result is on the worker.
+                    $result = [ordered]@{ runId = $jobId; clean = $false; startedAt = $result['startedAt']; error = "the result needs $($result['parts']) parts and $($script:HCSCheckPartLimit) is the most that is read: give the server fewer copy jobs" }
+                }
+                elseif ($result -and $result.Contains('parts')) {
                     $jobs = @($result['jobs'])
                     $waiting = $false
                     for ($part = 2; $part -le $result['parts']; $part++) {

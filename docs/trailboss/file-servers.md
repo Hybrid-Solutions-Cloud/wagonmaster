@@ -36,7 +36,7 @@ For each job of the server in the plan file:
 
 Clean means robocopy exit code 0, equal counts, no difference and nothing unreadable. A symbolic link or a junction is not followed and counts as unreadable, until the plan file leaves it out. `/XJ` keeps robocopy from walking into a junction [L1].
 
-The result is kept under 3500 bytes by dropping entries of `firstDiffs`. A result that is still longer, from a server with many jobs, is read in parts of whole jobs. The specification says such a server is checked in several runs; reading one result in parts does the same with one check. The result file and the full log stay on the worker. The Run Commands are removed once the result has been read.
+The result is kept under 3500 bytes by dropping entries of `firstDiffs`. A result that is still longer, from a server with many jobs, is read in parts of whole jobs, five at most, because each part is one more Run Command and a VM holds 25 [L2]. A result that needs more counts as not clean, and the server needs fewer copy jobs. The specification says such a server is checked in several runs; reading one result in parts does the same with one check. The result file and the full log stay on the worker. The Run Commands are removed once the result has been read.
 
 ## Path script
 
