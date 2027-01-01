@@ -2,10 +2,14 @@
 
 The part of Trailboss that will carry migrations out. It is the only folder in this repository whose code may change anything in Azure.
 
-**Built, not released, and it cannot run a migration yet.** There is no module that acts on a server, and no script that starts the controller. It has been tested on stand-ins only, never against Azure.
+**Built, not released, and never run against Azure.** It has been tested on stand-ins only. It has the server module for VMware, not the file module, so a plan with a file server is refused. How to run it and what is not verified: [docs/trailboss/run.md](../../../docs/trailboss/run.md).
 
 | Here | What it is |
 | --- | --- |
+| `Start-WagonmasterTrailbossRun.ps1` | One run of the controller, started every minute by a scheduler |
+| `config/wagonmaster-trailboss-run.example.yml` | Its config; with no mode it does a dry run |
+| `functions/New-HCSVmwareModule.ps1` | The server module `vmware-agentless`: the only code that changes a migration in Azure |
+| `functions/Test-HCSRunDue.ps1` | The schedule rule |
 | `functions/Invoke-HCSRun.ps1` | The engine: one run moves each server by at most one step, with a lease, a journal, the stop switch and dry run. It is given a store and modules |
 | `functions/Get-HCSStepTable.ps1` | The steps of a server (specification section 7) |
 | `functions/Get-HCSJournalState.ps1` | Where a server is, read from its journal |

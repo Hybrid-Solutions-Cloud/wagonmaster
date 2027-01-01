@@ -362,7 +362,7 @@ Towards Azure Resource Manager it sends GET only. Its Az cmdlets are `Connect-Az
 
 ## Trailboss Run calls
 
-These belong to Trailboss Run, not to Manifest. Its engine, approval script and storage layout are built, not released, and have never been run against Azure. No part of it calls Azure Resource Manager yet. All calls are to `https://{account}.blob.core.windows.net` with `x-ms-version` `2023-11-03` and a Microsoft Entra token.
+These belong to Trailboss Run, not to Manifest. It is built, not released, and has never been run against Azure. Its storage calls are to `https://{account}.blob.core.windows.net` with `x-ms-version` `2023-11-03` and a Microsoft Entra token.
 
 | Method | Blob operation | Used for |
 | --- | --- | --- |
@@ -374,7 +374,24 @@ These belong to Trailboss Run, not to Manifest. Its engine, approval script and 
 | PUT | Append Block (`comp=appendblock`) | Journal and run log entries |
 | PUT | Lease Blob (`comp=lease`: acquire, renew, release) | One run at a time for each server |
 
-Its Az cmdlets are `Get-AzContext` and `Get-AzAccessToken`, in the approval script. Nothing is deleted.
+The start script and the approval script use `Connect-AzAccount`, `Disable-AzContextAutosave`, `Get-AzContext` and `Get-AzAccessToken`. Nothing in storage is deleted.
+
+The server module calls Azure Resource Manager through these Az cmdlets. The first table changes a migration; everything in the second reads.
+
+| Changes | Used for |
+| --- | --- |
+| `New-AzMigrateDiskMapping`, `New-AzMigrateNicMapping` | Build the input of the next two; they send nothing |
+| `New-AzMigrateServerReplication` | Start replication |
+| `Set-AzMigrateServerReplication` | Set the address and network card |
+| `Start-AzMigrateServerMigration` | Migrate, turning off the source |
+| `Remove-AzMigrateServerReplication` | Complete, after the server is migrated. Never forced |
+
+| Reads | Used for |
+| --- | --- |
+| `Get-AzMigrateServerReplication`, `Get-AzMigrateServerMigrationStatus`, `Get-AzMigrateDiscoveredServer`, `Get-AzMigrateJob` | State, conditions and jobs |
+| `Get-AzVM`, `Get-AzNetworkInterface`, `Test-AzPrivateIPAddressAvailability` | The target VM and addresses |
+| `Get-AzRecoveryServicesVault`, `Get-AzRecoveryServicesBackupContainer`, `Get-AzRecoveryServicesBackupItem`, `Get-AzRecoveryServicesBackupRecoveryPoint` | The recovery point after the move |
+| `Set-AzContext` | Selects the target subscription for this process only |
 
 ## Sources
 

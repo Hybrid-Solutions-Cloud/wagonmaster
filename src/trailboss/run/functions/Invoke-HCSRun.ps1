@@ -94,6 +94,11 @@ function Invoke-HCSAdapter {
     $name = 'vmware-agentless'
     if ($Step.Action -cin 'A5', 'A6', 'A7', 'A8', 'A9', 'A10') { $name = 'files-windows-anf' }
     $block = $Run.Module[$name][$Function]
+    # Two times from the journal that a module cannot read itself: when the open call was about
+    # to be sent, and when the migrate call was seen to have ended.
+    $Step.IntentAt = if ($Item['State'] -and $Item.State.Intent) { $Item.State.Intent['at'] }
+    $moved = @(if ($Item['Journal']) { $Item.Journal.Entries | Where-Object { $_['event'] -ceq 'done' -and $_['action'] -ceq 'A3' } }) | Select-Object -Last 1
+    $Step.MovedAt = if ($moved) { $moved['at'] }
     try {
         if ($Function -ceq 'GetProgress') { return & $block $Item.Server $Step $Item.Wave.Plan['settings'] $JobId }
         return & $block $Item.Server $Step $Item.Wave.Plan['settings']
@@ -553,6 +558,7 @@ function Test-HCSBeforeMigrate {
     foreach ($id in 'O3v', 'O6') {
         $again = $Item.Steps | Where-Object Id -CEQ $id
         $reading = Invoke-HCSAdapter $Run $Item $again 'TestDone'
+        if (Get-HCSMember $reading 'Failed') { Wait-HCSServer $Run $Item "$id cannot be read"; return $false }
         $unreadable = (Get-HCSMember $reading 'Unreadable') -and -not (Get-HCSByHand $Item $again)
         if ((Get-HCSMember $reading 'Stop') -or $unreadable -or ((Get-HCSMember $reading 'Done') -ne $true -and -not (Get-HCSMember $reading 'Unreadable'))) {
             Suspend-HCSServer $Run $Item "$id no longer passes" @{ observed = Get-HCSMember $reading 'Observed' }
@@ -726,6 +732,8 @@ function Step-HCSServer {
     if ($index -gt $replicate -and $index -lt $complete) {
         $proof = $Item.Steps[$(if ($index -gt $migrate) { $migrate } else { $replicate })]
         $test = Invoke-HCSAdapter $Run $Item $proof 'TestDone'
+        # A read that failed is not a state that disagrees: the next run reads again.
+        if (Get-HCSMember $test 'Failed') { Set-HCSResult $Item 'waiting' 'the real state cannot be read'; return }
         if ((Get-HCSMember $test 'Done') -ne $true) { Suspend-HCSServer $Run $Item 'the real state is behind the journal' @{ observed = Get-HCSMember $test 'Observed' }; return }
     }
 
@@ -827,10 +835,11 @@ function Invoke-HCSRun {
     }
     foreach ($list in 'errors', 'wouldStart', 'actionsStarted', 'servers') { $run.Log[$list] = [System.Collections.Generic.List[object]]::new() }
     $start = Format-HCSTime (Get-HCSNow $run)
+    # started: when this run began, which the schedule rule of the start script reads.
     $heartbeat = {
         param($What)
         if ($run.DryRun) { return }
-        try { & $run.Store.Put 'control' 'heartbeat.json' (ConvertTo-HCSRecord -Record ([ordered]@{ at = Format-HCSTime (Get-HCSNow $run); runId = $run.Id; what = $What })) | Out-Null }
+        try { & $run.Store.Put 'control' 'heartbeat.json' (ConvertTo-HCSRecord -Record ([ordered]@{ at = Format-HCSTime (Get-HCSNow $run); started = $start; runId = $run.Id; what = $What })) | Out-Null }
         catch { Add-HCSNote $run 'errors' "heartbeat: $($_.Exception.Message)" }
     }
     & $heartbeat 'start'

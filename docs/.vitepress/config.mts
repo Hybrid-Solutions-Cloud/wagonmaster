@@ -54,6 +54,7 @@ const trailbossSidebar = [
       { text: 'Design (accepted)', link: '/trailboss/design' },
       { text: 'Plan builder and check', link: '/trailboss/plan' },
       { text: 'Monitor', link: '/trailboss/monitor' },
+      { text: 'Run', link: '/trailboss/run' },
       { text: 'Migration modules', link: '/trailboss/modules' },
       { text: 'Specification', link: '/trailboss/specification' },
       { text: 'Security', link: '/trailboss/security' },
