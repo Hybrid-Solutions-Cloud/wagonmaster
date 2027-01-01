@@ -6,6 +6,7 @@ All notable changes to this repository are recorded here. Each tool is versioned
 
 ### Unreleased
 
+- Trailboss Monitor 0.1.0, not released: `Watch-WagonmasterTrailboss.ps1` reads replication, jobs, new VMs, Run Command results, approvals and journals (#108), posts alerts to Teams, writes the status file and its time stamp, and runs the daily Manifest export (#109). GET requests only to Azure management. Tested on recorded, made up answers only; never run against Azure.
 - Trailboss Plan 0.1.0, not released: `New-WagonmasterTrailbossPlan.ps1` writes one plan file for each wave from a Manifest export and a decision file, with `-DryRun` (#107). `Test-WagonmasterTrailbossPlan.ps1` checks a plan against schema 1, gives its SHA-256 hash and shows what changed (#106). Sample decision file and good and bad plans in `samples/trailboss/`. Files only: nothing calls Azure. Tested on fictional data only.
 - Wording: the repository, website and contributor pages now say that Trailboss plans, runs and monitors migrations, and that only the separate Trailboss Run changes anything in Azure (#105).
 - Design accepted, nothing built: Trailboss plans waves, monitors migrations and, with the separate Run part, carries them out, with one module for each kind of move. A console and an API are a later stage. Pages: design, migration modules, specification and decision record in `docs/trailboss/`.

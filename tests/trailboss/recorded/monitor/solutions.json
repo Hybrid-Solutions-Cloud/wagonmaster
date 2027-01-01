@@ -1,0 +1,3 @@
+{ "value": [ { "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.Migrate/migrateProjects/iic-migrate/solutions/Servers-Migration-ServerMigration",
+  "name": "Servers-Migration-ServerMigration",
+  "properties": { "tool": "ServerMigration", "purpose": "Migration", "details": { "extendedDetails": { "vaultId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.RecoveryServices/vaults/iic-migrate-MigrateVault-1234" } } } } ] }

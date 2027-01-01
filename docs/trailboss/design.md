@@ -1,7 +1,7 @@
 # Trailboss design
 
 ::: info Accepted design, mostly not built
-Only [Trailboss Plan](/trailboss/plan) is built; nothing else on this page is built or tested. The owner accepted it on 2027-01-01, with a console and an API as a later stage. The older wording elsewhere [has been changed](#wording-changed-when-this-was-accepted) to match. Last updated 2027-01-01.
+Only [Trailboss Plan](/trailboss/plan) and [Trailboss Monitor](/trailboss/monitor) are built, the monitor tested on recorded answers only; nothing else on this page is built or tested. The owner accepted it on 2027-01-01, with a console and an API as a later stage. The older wording elsewhere [has been changed](#wording-changed-when-this-was-accepted) to match. Last updated 2027-01-01.
 :::
 
 Related pages: [Migration modules](/trailboss/modules), [Specification](/trailboss/specification), [Decision record](/trailboss/decisions).

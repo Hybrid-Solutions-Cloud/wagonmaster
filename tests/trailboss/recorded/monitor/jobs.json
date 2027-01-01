@@ -1,0 +1,1 @@
+{ "value": [ { "name": "11111111-2222-3333-4444-555555555555", "properties": { "scenarioName": "IncrementalReplication", "state": "Succeeded", "stateDescription": "Completed", "targetObjectName": "iic-app-024", "startTime": "2030-01-11T18:00:00Z", "endTime": "2030-01-11T18:05:00Z" } } ] }

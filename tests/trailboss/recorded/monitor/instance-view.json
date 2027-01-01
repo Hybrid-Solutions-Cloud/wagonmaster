@@ -1,0 +1,2 @@
+{ "statuses": [ { "code": "ProvisioningState/succeeded" }, { "code": "PowerState/running", "displayStatus": "VM running" } ],
+  "vmAgent": { "statuses": [ { "code": "ProvisioningState/succeeded", "displayStatus": "Ready" } ] } }
