@@ -25,10 +25,13 @@ function Update-HCSAlertRecord {
         $lastSent = ConvertTo-HCSUtc (Get-HCSValue $old 'lastSent')
         $pending = ConvertTo-HCSUtc (Get-HCSValue $old 'pendingSince')
         $age = if ($lastSent) { ($Now - $lastSent).TotalHours } else { $null }
+        # Kept only while the window stays open, so a window that opens alerts again at once,
+        # even when the daily message has already carried this one.
+        $sentInWindow = $item.Window -and [bool](Get-HCSValue $old 'sentInWindow')
         $isDue = [bool]$pending
         if (-not $isDue) {
             $isDue = switch ($item.Repeat) {
-                'digest' { if ($item.Window) { $null -eq $age } else { $digestDue } }
+                'digest' { if ($item.Window) { -not $sentInWindow } else { $digestDue } }
                 'once' { $null -eq $age }
                 'hourly' { $null -eq $age -or $age -ge 1 }
                 'daily' { $null -eq $age -or $age -ge 24 }
@@ -39,6 +42,8 @@ function Update-HCSAlertRecord {
         $new[$item.Key] = [ordered]@{
             text         = $item.Text
             digest       = $item.Repeat -eq 'digest' -and -not $item.Window
+            window       = [bool]$item.Window
+            sentInWindow = $sentInWindow
             lastSent     = ConvertTo-HCSTimeText $lastSent
             pendingSince = ConvertTo-HCSTimeText $pending
         }
@@ -54,6 +59,8 @@ function Update-HCSAlertRecord {
             $new[$key] = [ordered]@{
                 text         = [string](Get-HCSValue $old 'text')
                 digest       = [bool](Get-HCSValue $old 'digest')
+                window       = [bool](Get-HCSValue $old 'window')
+                sentInWindow = [bool](Get-HCSValue $old 'sentInWindow')
                 lastSent     = ConvertTo-HCSTimeText (Get-HCSValue $old 'lastSent')
                 pendingSince = ConvertTo-HCSTimeText $pending
             }
@@ -122,6 +129,7 @@ function Send-HCSDueAlert {
             if ($delivered) {
                 $entry.lastSent = ConvertTo-HCSTimeText $Now
                 $entry.pendingSince = $null
+                $entry.sentInWindow = $entry.window
                 if ($entry.digest) { $digestSent = $true }
                 $sent++
             }

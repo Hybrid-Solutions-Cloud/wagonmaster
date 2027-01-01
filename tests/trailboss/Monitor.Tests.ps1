@@ -239,6 +239,15 @@ Describe 'Trailboss Monitor on recorded answers' {
             (Invoke-Run -At '2030-01-12T20:01:00Z').Due -match 'waiting' | Should -Not -BeNullOrEmpty
         }
 
+        It 'a waiting server already in the daily message is alerted again when its window opens, once' {
+            Add-Journal -Server 'iic-app-024' -Entry @(@{ seq = 1; step = 'O7'; event = 'waiting'; reason = 'no G3 approval' })
+            Add-Approval -Name '20300111T180000Z-approval-w' -Data @{ kind = 'approval'; gate = 'G2'; window = @{ start = '2030-01-11T21:00:00Z'; end = '2030-01-11T23:00:00Z' } }
+            (Invoke-Run).Due -match 'waiting' | Should -Not -BeNullOrEmpty
+            (Invoke-Run -At '2030-01-11T20:30:00Z').Due -match 'waiting' | Should -BeNullOrEmpty
+            (Invoke-Run -At '2030-01-11T21:05:00Z').Due -match 'waiting' | Should -Not -BeNullOrEmpty
+            (Invoke-Run -At '2030-01-11T22:30:00Z').Due -match 'waiting' | Should -BeNullOrEmpty
+        }
+
         It 'a stopped server is alerted with its reason' {
             Add-Journal -Server 'iic-app-024' -Entry @(@{ seq = 1; step = 'O8'; event = 'stopped'; reason = 'the migrate job failed' })
             (Invoke-Run).Due -match 'STOPPED at step O8: the migrate job failed' | Should -Not -BeNullOrEmpty
