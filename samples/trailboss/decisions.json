@@ -1,0 +1,227 @@
+{
+  "schema": 1,
+  "settings": {
+    "maxReplicatingPerAppliance": 270,
+    "maxMigratingAtOnce": 2,
+    "maxSyncAgeHours": 13,
+    "intentGraceMinutes": 15,
+    "temporaryErrorCodes": []
+  },
+  "approvers": [
+    {
+      "name": "engineer.one@iic.example",
+      "side": "delivery",
+      "gates": [
+        "planReview",
+        "G1",
+        "G2",
+        "G4",
+        "G6",
+        "clear",
+        "stop"
+      ]
+    },
+    {
+      "name": "engineer.two@iic.example",
+      "side": "delivery",
+      "gates": [
+        "planReview",
+        "G1",
+        "G2",
+        "G4",
+        "G6",
+        "clear",
+        "stop"
+      ]
+    },
+    {
+      "name": "owner.one@iic.example",
+      "side": "customer",
+      "gates": [
+        "G2",
+        "G3",
+        "G5",
+        "confirm",
+        "stop"
+      ]
+    }
+  ],
+  "waves": [
+    {
+      "wave": "wave-01",
+      "servers": [
+        {
+          "name": "iic-app-004",
+          "type": "ordinary",
+          "order": 20,
+          "target": {
+            "resourceGroupId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-app",
+            "networkId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-net/providers/Microsoft.Network/virtualNetworks/vnet-iic-01",
+            "subnet": "snet-iic-app",
+            "size": "Standard_D4s_v5",
+            "zone": "1",
+            "licenseType": "WindowsServer",
+            "vmTags": {
+              "Environment": "Example"
+            }
+          },
+          "osDisk": "Hard disk 1",
+          "diskType": "Premium_LRS",
+          "nics": [
+            {
+              "selection": "Primary",
+              "ip": "192.0.2.11"
+            }
+          ],
+          "backup": {
+            "vault": "rsv-iic-001",
+            "vaultResourceGroup": "rg-iic-backup"
+          },
+          "dependsOn": [
+            "iic-app-022"
+          ]
+        },
+        {
+          "name": "iic-app-022",
+          "type": "ordinary",
+          "order": 10,
+          "target": {
+            "resourceGroupId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-app",
+            "networkId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-net/providers/Microsoft.Network/virtualNetworks/vnet-iic-01",
+            "subnet": "snet-iic-app",
+            "size": "Standard_D4s_v5",
+            "zone": "1",
+            "licenseType": "WindowsServer",
+            "vmTags": {
+              "Environment": "Example"
+            }
+          },
+          "osDisk": "Hard disk 1",
+          "diskType": "Premium_LRS",
+          "nics": [
+            {
+              "selection": "Primary",
+              "ip": "192.0.2.10"
+            }
+          ],
+          "backup": {
+            "vault": "rsv-iic-001",
+            "vaultResourceGroup": "rg-iic-backup"
+          }
+        }
+      ]
+    },
+    {
+      "wave": "wave-02",
+      "servers": [
+        {
+          "name": "iic-file-001",
+          "type": "fileServer",
+          "order": 20,
+          "target": {
+            "resourceGroupId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-app",
+            "networkId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-net/providers/Microsoft.Network/virtualNetworks/vnet-iic-01",
+            "subnet": "snet-iic-app",
+            "size": "Standard_D4s_v5",
+            "zone": "1",
+            "licenseType": "WindowsServer",
+            "vmTags": {
+              "Environment": "Example"
+            }
+          },
+          "osDisk": "Hard disk 1",
+          "diskType": "Premium_LRS",
+          "nics": [
+            {
+              "selection": "Primary",
+              "ip": "192.0.2.20"
+            }
+          ],
+          "backup": {
+            "vault": "rsv-iic-001",
+            "vaultResourceGroup": "rg-iic-backup"
+          },
+          "machineId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-001-976c73",
+          "dependsOn": [
+            "iic-app-004",
+            "iic-app-024"
+          ],
+          "leftOut": [
+            {
+              "disk": "Hard disk 2",
+              "copiedTo": "share-iic-2"
+            },
+            {
+              "disk": "Hard disk 3",
+              "copiedTo": "share-iic-3"
+            },
+            {
+              "disk": "Hard disk 4",
+              "copiedTo": "share-iic-4"
+            }
+          ],
+          "copy": {
+            "mode": "operator",
+            "worker": {
+              "resourceGroup": "rg-iic-copy",
+              "vmName": "vm-iic-worker"
+            },
+            "jobs": [
+              {
+                "job": "iic-file-001-e",
+                "source": "\\\\iic-file-001.iic.example\\E$",
+                "target": "\\\\vol-iic.iic.example\\share-iic-2",
+                "excludeDirs": [
+                  "System Volume Information",
+                  "$RECYCLE.BIN"
+                ]
+              }
+            ],
+            "securityPass": false,
+            "maxFinalPassMinutes": 60
+          },
+          "pathScript": {
+            "method": "runCommand",
+            "inputFile": "iic-file-001-paths.json",
+            "inputSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scriptSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          }
+        },
+        {
+          "name": "iic-app-024",
+          "type": "ordinary",
+          "order": 10,
+          "target": {
+            "resourceGroupId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-app",
+            "networkId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-net/providers/Microsoft.Network/virtualNetworks/vnet-iic-01",
+            "subnet": "snet-iic-app",
+            "size": "Standard_D4s_v5",
+            "zone": "1",
+            "licenseType": "WindowsServer",
+            "vmTags": {
+              "Environment": "Example"
+            }
+          },
+          "osDisk": "Hard disk 1",
+          "diskType": "Premium_LRS",
+          "nics": [
+            {
+              "selection": "Primary",
+              "ip": "192.0.2.21"
+            }
+          ],
+          "backup": {
+            "vault": "rsv-iic-001",
+            "vaultResourceGroup": "rg-iic-backup"
+          }
+        },
+        {
+          "name": "iic-sql-003",
+          "machineId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-sql-003-7746f0",
+          "type": "watchOnly",
+          "order": 30
+        }
+      ]
+    }
+  ]
+}

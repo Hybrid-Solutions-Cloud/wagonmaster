@@ -1,0 +1,218 @@
+{
+  "schema": 1,
+  "wave": "wave-02",
+  "modules": {
+    "vmware-agentless": "0.1",
+    "files-windows-anf": "0.1"
+  },
+  "source": {
+    "manifestVersion": "1.2.1",
+    "manifestExportedAt": "2026-11-10T14:05:00.0000000Z",
+    "decisionFileSha256": "8ebf5ffe5556710e5e76bc39b53fe3fbba4f0f6830de735a14ff1b9bb7193f9b"
+  },
+  "exportedBy": "engineer.one@iic.example",
+  "exportedAt": "2030-01-01T09:00:00Z",
+  "settings": {
+    "migrateProject": "iic-migrate",
+    "migrateResourceGroup": "rg-iic-migrate-01",
+    "subscriptionId": "00000000-0000-0000-0000-000000000000",
+    "maxReplicatingPerAppliance": 270,
+    "maxMigratingAtOnce": 2,
+    "maxSyncAgeHours": 13,
+    "intentGraceMinutes": 15,
+    "temporaryErrorCodes": []
+  },
+  "approvers": [
+    {
+      "name": "engineer.one@iic.example",
+      "side": "delivery",
+      "gates": [
+        "planReview",
+        "G1",
+        "G2",
+        "G4",
+        "G6",
+        "clear",
+        "stop"
+      ]
+    },
+    {
+      "name": "engineer.two@iic.example",
+      "side": "delivery",
+      "gates": [
+        "planReview",
+        "G1",
+        "G2",
+        "G4",
+        "G6",
+        "clear",
+        "stop"
+      ]
+    },
+    {
+      "name": "owner.one@iic.example",
+      "side": "customer",
+      "gates": [
+        "G2",
+        "G3",
+        "G5",
+        "confirm",
+        "stop"
+      ]
+    }
+  ],
+  "servers": [
+    {
+      "name": "iic-app-024",
+      "type": "ordinary",
+      "order": 10,
+      "dependsOn": [],
+      "machineId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-app-024-d33e58",
+      "appliance": "iic-appliance-vmware",
+      "target": {
+        "vmName": "iic-app-024",
+        "resourceGroupId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-app",
+        "networkId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-net/providers/Microsoft.Network/virtualNetworks/vnet-iic-01",
+        "subnet": "snet-iic-app",
+        "size": "Standard_D4s_v5",
+        "zone": "1",
+        "licenseType": "WindowsServer",
+        "vmTags": {
+          "Environment": "Example"
+        }
+      },
+      "disks": [
+        {
+          "uuid": "6000C29aa785dd4",
+          "isOs": true,
+          "replicate": true,
+          "diskType": "Premium_LRS"
+        },
+        {
+          "uuid": "6000C29146e1744",
+          "isOs": false,
+          "replicate": true,
+          "diskType": "Premium_LRS"
+        },
+        {
+          "uuid": "6000C29b2ad5e0b",
+          "isOs": false,
+          "replicate": true,
+          "diskType": "Premium_LRS"
+        },
+        {
+          "uuid": "6000C2933c9aa6a",
+          "isOs": false,
+          "replicate": true,
+          "diskType": "Premium_LRS"
+        }
+      ],
+      "nics": [
+        {
+          "nicId": "4000",
+          "selection": "Primary",
+          "subnet": "snet-iic-app",
+          "ip": "192.0.2.21"
+        }
+      ],
+      "backup": {
+        "vault": "rsv-iic-001",
+        "vaultResourceGroup": "rg-iic-backup"
+      }
+    },
+    {
+      "name": "iic-file-001",
+      "type": "fileServer",
+      "order": 20,
+      "dependsOn": [
+        "iic-app-024"
+      ],
+      "machineId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-file-001-976c73",
+      "appliance": "iic-appliance-vmware",
+      "target": {
+        "vmName": "iic-file-001",
+        "resourceGroupId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-app",
+        "networkId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-net/providers/Microsoft.Network/virtualNetworks/vnet-iic-01",
+        "subnet": "snet-iic-app",
+        "size": "Standard_D4s_v5",
+        "zone": "1",
+        "licenseType": "WindowsServer",
+        "vmTags": {
+          "Environment": "Example"
+        }
+      },
+      "disks": [
+        {
+          "uuid": "6000C29fa4f0322",
+          "isOs": true,
+          "replicate": true,
+          "diskType": "Premium_LRS"
+        },
+        {
+          "uuid": "6000C295aa77273",
+          "isOs": false,
+          "replicate": true,
+          "diskType": "Premium_LRS"
+        },
+        {
+          "uuid": "6000C29f71f2f1d",
+          "isOs": false,
+          "replicate": false,
+          "copiedTo": "share-iic-3"
+        },
+        {
+          "uuid": "6000C296ffb2a5f",
+          "isOs": false,
+          "replicate": false,
+          "copiedTo": "share-iic-4"
+        }
+      ],
+      "nics": [
+        {
+          "nicId": "4000",
+          "selection": "Primary",
+          "subnet": "snet-iic-app",
+          "ip": "192.0.2.20"
+        }
+      ],
+      "copy": {
+        "mode": "operator",
+        "worker": {
+          "resourceGroup": "rg-iic-copy",
+          "vmName": "vm-iic-worker"
+        },
+        "jobs": [
+          {
+            "job": "iic-file-001-e",
+            "source": "\\\\iic-file-001.iic.example\\E$",
+            "target": "\\\\vol-iic.iic.example\\share-iic-2",
+            "excludeDirs": [
+              "System Volume Information",
+              "$RECYCLE.BIN"
+            ]
+          }
+        ],
+        "securityPass": false,
+        "maxFinalPassMinutes": 60
+      },
+      "pathScript": {
+        "method": "runCommand",
+        "inputFile": "iic-file-001-paths.json",
+        "inputSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "scriptSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "backup": {
+        "vault": "rsv-iic-001",
+        "vaultResourceGroup": "rg-iic-backup"
+      }
+    },
+    {
+      "name": "iic-sql-003",
+      "type": "watchOnly",
+      "order": 30,
+      "dependsOn": [],
+      "machineId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-iic-migrate-01/providers/Microsoft.OffAzure/VMwareSites/iic-vmware-site/machines/iic-sql-003-7746f0",
+      "appliance": "iic-appliance-vmware"
+    }
+  ]
+}
