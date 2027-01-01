@@ -262,9 +262,15 @@ function Invoke-HCSMonitorRun {
         waves      = $blocks.ToArray()
         lastDigest = $lastDigest
         lastExport = Get-HCSDateText (Get-HCSValue $previous 'lastExport')
+        exports    = [ordered]@{}
         exportTried  = ConvertTo-HCSTimeText $exportTried
         exportFailed = $exportFailed
         alerts     = $update.Record
+    }
+    # The day each project was last exported, keyed by a hash so the file holds no ID.
+    $done = Get-HCSValue $previous 'exports'
+    if ($done) {
+        foreach ($property in $done.PSObject.Properties) { $status.exports[$property.Name] = Get-HCSDateText $property.Value }
     }
     if ($DryRun) {
         return [pscustomobject]@{ Status = $status; Due = @($update.Due | ForEach-Object { $update.Record[$_].text }); Sent = 0; HeartbeatRenewed = $false }
@@ -287,16 +293,19 @@ function Invoke-HCSMonitorRun {
 
     # Last, because an export can take longer than the time stamp is good for.
     $today = $Now.ToString('yyyy-MM-dd', [cultureinfo]::InvariantCulture)
-    if ((Get-HCSValue $Config 'manifest_script') -and $settings.Count -and $status.lastExport -ne $today -and (-not $exportTried -or ($Now - $exportTried).TotalHours -ge 1)) {
+    $todo = @($settings.Keys | Where-Object { $status.exports[(Get-HCSShortHash $_)] -ne $today })
+    if ((Get-HCSValue $Config 'manifest_script') -and $todo.Count -and (-not $exportTried -or ($Now - $exportTried).TotalHours -ge 1)) {
         $complete = $true
-        foreach ($setting in $settings.Values) {
-            try { $complete = (Invoke-HCSDailyExport -Config $Config -Setting $setting -Now $Now) -and $complete }
-            catch {
-                $complete = $false
-                Write-Warning "The daily export failed: $(Protect-HCSText $_.Exception.Message)"
-            }
+        foreach ($projectId in $todo) {
+            $exported = $false
+            try { $exported = Invoke-HCSDailyExport -Config $Config -Setting $settings[$projectId] -Now $Now }
+            catch { Write-Warning "The daily export failed: $(Protect-HCSText $_.Exception.Message)" }
+            if ($exported) { $status.exports[(Get-HCSShortHash $projectId)] = $today }
+            else { $complete = $false }
         }
-        if ($complete) { $status.lastExport = $today }
+        # The day is complete only when every configured wave was read, so that its project is known.
+        $unread = @($blocks | Where-Object { Get-HCSValue $_ 'stale' }).Count
+        if ($complete -and $unread -eq 0) { $status.lastExport = $today }
         $status.exportTried = ConvertTo-HCSTimeText $Now
         $status.exportFailed = -not $complete
         Write-HCSMonitorStatus -Account $account -Status $status

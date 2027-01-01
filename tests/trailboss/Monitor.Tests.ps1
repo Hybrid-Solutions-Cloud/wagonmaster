@@ -66,6 +66,7 @@ Describe 'Trailboss Monitor on recorded answers' {
         $script:writes = [System.Collections.Generic.List[string]]::new()
         $script:posts = [System.Collections.Generic.List[string]]::new()
         $script:teamsStatus = 202
+        $script:failProject = $null
         $script:items = Get-Recorded 'migration-items'
         $script:jobs = Get-Recorded 'jobs'
         $script:view = Get-Recorded 'instance-view'
@@ -77,6 +78,7 @@ Describe 'Trailboss Monitor on recorded answers' {
         Mock Invoke-AzRestMethod {
             $target = if ($Path) { $Path } else { $Uri }
             $script:calls.Add("$Method $target")
+            if ($script:failProject -and $target -match "/migrateProjects/$($script:failProject)/") { return [pscustomobject]@{ StatusCode = 403; Content = '{"error":{"code":"AuthorizationFailed"}}' } }
             $body = switch -Regex ($target) {
                 '/solutions\?' { Get-Recorded 'solutions'; break }
                 '/replicationMigrationItems\?' { $script:items; break }
@@ -226,6 +228,7 @@ Describe 'Trailboss Monitor on recorded answers' {
             $null = Invoke-Run
             $script:items.value[0].properties.health = 'Normal'
             $script:teamsStatus = 202
+        $script:failProject = $null
             $result = Invoke-Run -At '2030-01-11T20:05:00Z'
             $result.Sent | Should -Be 1
             (Invoke-Run -At '2030-01-11T20:10:00Z').Due | Should -BeNullOrEmpty
@@ -279,11 +282,19 @@ Describe 'Trailboss Monitor on recorded answers' {
         }
 
         It 'a copy pass with errors and longer than allowed, once' {
-            Add-Approval -Name '20300111T180000Z-confirmation-a' -Data @{ kind = 'confirmation'; step = 'passDone'; servers = @('iic-file-001'); start = '2030-01-11T16:00:00Z'; end = '2030-01-11T17:30:00Z'; filesCopied = 10; errors = 2 }
+            Add-Approval -Name '20300111T180000Z-confirmation-a' -Data @{ kind = 'confirmation'; step = 'F3'; item = 'passDone'; servers = @('iic-file-001'); start = '2030-01-11T16:00:00Z'; end = '2030-01-11T17:30:00Z'; filesCopied = 10; errors = 2 }
             $due = (Invoke-Run).Due
             $due -match 'had 2 errors' | Should -Not -BeNullOrEmpty
             $due -match 'took 90 minutes, over 60' | Should -Not -BeNullOrEmpty
             (Invoke-Run -At '2030-01-13T20:00:00Z').Due -match 'copy pass' | Should -BeNullOrEmpty
+        }
+
+        It 'a withdrawn copy report does not count, and the one before it does' {
+            Add-Approval -Name '20300111T170000Z-confirmation-a' -Data @{ id = 'first'; kind = 'confirmation'; step = 'F2'; item = 'firstCopyDone'; servers = @('iic-file-001'); start = '2030-01-11T14:00:00Z'; end = '2030-01-11T14:30:00Z'; errors = 0 }
+            Add-Approval -Name '20300111T180000Z-confirmation-b' -Data @{ id = 'wrong'; kind = 'confirmation'; step = 'F3'; item = 'passDone'; servers = @('iic-file-001'); start = '2030-01-11T16:00:00Z'; end = '2030-01-11T18:00:00Z'; errors = 5 }
+            Add-Approval -Name '20300111T181000Z-withdrawal-c' -Data @{ kind = 'withdrawal'; withdraws = 'wrong' }
+            (Invoke-Run).Due -match 'copy pass' | Should -BeNullOrEmpty
+            (Get-Blob 'status/status.json').waves[0].servers[1].lastPass.minutes | Should -Be 30
         }
 
         It 'an operator request, until it is confirmed' {
@@ -379,6 +390,19 @@ Describe 'Trailboss Monitor on recorded answers' {
             $status = Get-Blob 'status/status.json'
             $status.exportFailed | Should -BeTrue
             $status.lastExport | Should -BeNullOrEmpty
+        }
+
+        It 'exports a project that could not be read earlier in the day' {
+            Set-Blob -Container 'plan' -Name 'wave-03/plan.json' -Value $script:planText.Replace('"iic-migrate"', '"iic-migrate-two"')
+            $with = $script:with + @{ waves = @('wave-02', 'wave-03') }
+            $script:failProject = 'iic-migrate-two'
+            $null = Invoke-Run -Change $with
+            (Get-Blob 'status/status.json').lastExport | Should -BeNullOrEmpty
+            $script:failProject = $null
+            $null = Invoke-Run -At '2030-01-11T21:05:00Z' -Change $with
+            Should -Invoke Start-HCSManifestProcess -Times 2 -Exactly
+            $script:arguments | Should -Contain 'iic-migrate-two'
+            (Get-Blob 'status/status.json').lastExport | Should -Not -BeNullOrEmpty
         }
 
         It 'says when an export failed, and tries again after an hour' {

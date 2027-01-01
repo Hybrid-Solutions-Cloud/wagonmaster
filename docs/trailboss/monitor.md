@@ -124,7 +124,7 @@ Read on Microsoft Learn:
 - A window is open when a G2 approval of the current plan, not withdrawn and signed by an approver in the plan, holds the present time. Which side may sign which gate is left to the controller
 - An approval is reported as ignored when it cannot be read, has an unknown kind, is signed by nobody in the plan or is for another plan hash. The controller's run log is not read
 - The controller's time stamp is judged by the blob's last write time
-- Copy passes are read from confirmation files with the fields `start`, `end`, `filesCopied` and `errors`. The specification names the four values, not the fields
+- Copy passes are read from confirmation files that were not withdrawn, named by `item`, with the fields `start`, `end`, `filesCopied` and `errors`. The specification names the four values, not the fields
 - A journal `started` entry for A5, A6, A7 or A9 stays an open operator request until a `done`, `handDone` or `cleared` entry for that step
 - The appliance limit is counted for each VMware site the plan names, including servers outside the plan
 - A new VM seen running with its agent ready is not read again

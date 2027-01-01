@@ -70,10 +70,16 @@ function Get-HCSApprovalFault {
     return ''
 }
 
+function Get-HCSWithdrawnId {
+    # The IDs that withdrawal files cancel.
+    param([object[]]$Approval = @())
+    $Approval | Where-Object { (Get-HCSValue $_.Data 'kind') -eq 'withdrawal' } | ForEach-Object { [string](Get-HCSValue $_.Data 'withdraws') }
+}
+
 function Test-HCSWindowOpen {
     # True when a G2 approval, not withdrawn, has a window that holds the time given.
     param([object[]]$Approval = @(), [Parameter(Mandatory)][datetime]$Now)
-    $withdrawn = @($Approval | Where-Object { (Get-HCSValue $_.Data 'kind') -eq 'withdrawal' } | ForEach-Object { [string](Get-HCSValue $_.Data 'withdraws') })
+    $withdrawn = Get-HCSWithdrawnId -Approval $Approval
     foreach ($file in $Approval) {
         if ((Get-HCSValue $file.Data 'kind') -ne 'approval' -or (Get-HCSValue $file.Data 'gate') -ne 'G2') { continue }
         if ($withdrawn -contains [string](Get-HCSValue $file.Data 'id')) { continue }
@@ -87,9 +93,12 @@ function Test-HCSWindowOpen {
 function Get-HCSLastPass {
     # The newest copy pass a person confirmed for a server, or $null.
     param([object[]]$Approval = @(), [Parameter(Mandatory)][string]$Server)
+    $withdrawn = Get-HCSWithdrawnId -Approval $Approval
     $passes = foreach ($file in $Approval) {
         if ((Get-HCSValue $file.Data 'kind') -ne 'confirmation') { continue }
-        if ((Get-HCSValue $file.Data 'step') -notin 'firstCopyDone', 'passDone', 'finalPassDone', 'securityPassDone') { continue }
+        if ($withdrawn -contains [string](Get-HCSValue $file.Data 'id')) { continue }
+        # step is the migration step; item is the work confirmed.
+        if ((Get-HCSValue $file.Data 'item') -notin 'firstCopyDone', 'passDone', 'finalPassDone', 'securityPassDone') { continue }
         if (@(Get-HCSList $file.Data 'servers') -notcontains $Server) { continue }
         $start = ConvertTo-HCSUtc (Get-HCSValue $file.Data 'start')
         $end = ConvertTo-HCSUtc (Get-HCSValue $file.Data 'end')
