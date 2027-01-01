@@ -266,7 +266,7 @@ function Get-HCSSettingReading {
     if (-not (Test-HCSProperty $detail 'TargetVMTag')) { $missing += 'the tags are not there' }
     else {
         $tags = Get-HCSTagList (Get-HCSMember $detail 'TargetVMTag')
-        foreach ($name in @($target['vmTags'].Keys)) {
+        foreach ($name in @($target['vmTags'].Keys | Where-Object { $_ })) {
             if ([string]$tags[$name] -cne [string]$target['vmTags'][$name]) { $differs += "tag $name is '$($tags[$name])'" }
         }
     }

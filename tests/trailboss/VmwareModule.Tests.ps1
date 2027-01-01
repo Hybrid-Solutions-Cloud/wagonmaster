@@ -141,6 +141,12 @@ Describe 'vmware-agentless' {
             (Invoke-Done 'O3v').Done | Should -BeFalse
         }
 
+        It 'O3v passes a plan that has no tags' {
+            $item = Add-PlannedItem
+            $script:server['target'].Remove('vmTags')
+            (Invoke-Done 'O3v').Done | Should -BeTrue
+        }
+
         It 'O3v never passes on a value that is not there' {
             $item = Add-PlannedItem
             $item.ProviderSpecificDetail.PSObject.Properties.Remove('TargetVMSize')
