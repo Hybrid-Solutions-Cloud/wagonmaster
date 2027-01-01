@@ -60,6 +60,19 @@ const trailbossSidebar = [
       { text: 'Copy check and path script', link: '/trailboss/file-servers' },
       { text: 'Security', link: '/trailboss/security' },
       { text: 'Decision record', link: '/trailboss/decisions' },
+      {
+        text: 'Research: later work',
+        collapsed: true,
+        items: [
+          { text: 'Overview', link: '/trailboss/research/' },
+          { text: 'Azure and target choice', link: '/trailboss/research/vmware-to-azure-and-target-choice' },
+          { text: 'Azure VMware Solution', link: '/trailboss/research/azure-vmware-solution' },
+          { text: 'Azure Local', link: '/trailboss/research/azure-local' },
+          { text: 'Hyper-V', link: '/trailboss/research/hyper-v' },
+          { text: 'Databases', link: '/trailboss/research/databases' },
+          { text: 'More file modules', link: '/trailboss/research/file-modules' },
+        ],
+      },
     ],
   },
 ]

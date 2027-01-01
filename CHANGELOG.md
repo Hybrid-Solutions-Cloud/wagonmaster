@@ -6,6 +6,7 @@ All notable changes to this repository are recorded here. Each tool is versioned
 
 ### Unreleased
 
+- Research, nothing built or tested: how Trailboss would do VMware to Azure and target choice (#81, #39), Azure VMware Solution (#124, #82), Azure Local with readiness and the Surveyor file (#125, #37, #38), Hyper-V (#126, #83), databases (#127) and more file modules (#118, #135, #128). Options, proposals, lab tests and build tasks in `docs/trailboss/research/`.
 - Trailboss Run copy check (A8) and path script (A10), not released: a check of a file copy that reads both ends with robocopy `/L`, counts, permissions and hashes (#113), and a script that points services, tasks and shares of a migrated file server at its volumes, with a check mode, a record of each change and a second run that changes nothing (#115). Both have adapters for the engine. New page `docs/trailboss/file-servers.md`. Tested on temporary folders and stand-ins only; never sent to a VM. The file module that calls them is not built.
 - Trailboss Run engine: a gate with no approval file no longer throws when the caller runs under strict mode.
 - Trailboss Monitor 0.1.0, not released: `Watch-WagonmasterTrailboss.ps1` reads replication, jobs, new VMs, Run Command results, approvals and journals (#108), posts alerts to Teams, writes the status file and its time stamp, and runs the daily Manifest export (#109). GET requests only to Azure management. Tested on recorded, made up answers only; never run against Azure.

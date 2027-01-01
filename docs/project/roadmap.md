@@ -58,7 +58,7 @@ The [Trailboss design](/trailboss/design) goes further: Trailboss also monitors 
 
 ## Later: more for Trailboss
 
-Not started and not researched. Each is designed before any code.
+Not built. The targets and modules are [researched](/trailboss/research/), with proposals the owner has not accepted yet. The other items are not researched. Each is designed before any code.
 
 - **More targets for Trailboss Run:** Azure VMware Solution, Azure Local and Hyper-V
 - **More modules:** databases, more kinds of file share, and application checks after cutover
