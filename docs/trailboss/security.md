@@ -1,7 +1,7 @@
 # Trailboss security: storage and approvals
 
 ::: warning Not proven on Azure
-The storage layout and the approval script are built and not released. They are tested on stand-ins only. Nothing on this page has been tried against Azure. The Monitor's rights outside storage are on [its page](/trailboss/monitor#rights). The rights of the parts that change migrations will be added when those parts are built.
+The storage layout and the approval script are built and not released. They are tested on stand-ins only. Nothing on this page has been tried against Azure. The Monitor's rights outside storage are on [its page](/trailboss/monitor#rights). The rights of the server module are [below](#rights-of-the-server-module).
 :::
 
 ## What is protected
@@ -34,6 +34,19 @@ The matrix is [`storage/rights.json`](https://github.com/Hybrid-Solutions-Cloud/
 | Read and add | Custom role | `blobs/read`, `blobs/add/action` |
 
 Delivery approvers are also members of the Approvers group. The controller needs write on `control` because a lease needs `blobs/write` [S1].
+
+## Rights of the server module
+
+The controller's identity needs these for `vmware-agentless`, as the [specification](/trailboss/specification#_6-identities) lists them. None has been tried; that each is enough is **NOT VERIFIED** (tests L2 and L15).
+
+| Right | Where | For |
+| --- | --- | --- |
+| Azure Migrate Execute Expert | The project's resource group and the target resource groups of the wave | Start replication, change settings, migrate, complete, read jobs |
+| Custom role: subnet join and the free address check | The target subnets and virtual networks | A1, A2, O6 |
+| `Microsoft.Compute/virtualMachines/instanceView/read` | The target resource groups | O9 |
+| Reader | The backup vaults | O12 |
+
+The module also reads the VM and its network interfaces, and selects the target subscription for the process. Give the roles for a wave and remove them after it.
 
 ## Storage calls
 

@@ -8,13 +8,14 @@
 # (confirmations needed before the action); Confirm (confirmations
 # needed before the step is done); Reading (the module's Test-Done has to pass); Window (the step
 # lies in the cutover window); Mode (A10 mode); Ref (the step of the specification, where a row of
-# its table is run as more than one step: F2c and F2d are F2, F7a is F7, F8h is F8).
+# its table is run as more than one step: F2c and F2d are F2, F7a is F7, F8h is F8). IntentAt and
+# MovedAt are empty here: the engine sets them before a module is asked.
 
 function New-HCSStep {
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Builds an object in memory.')]
     param([string] $Id, [string] $Action, [string[]] $Gate = @(), [string[]] $DoneGate = @(), [string[]] $Before = @(), [string[]] $Needs = @(), [switch] $Reading, [switch] $Window, [string] $Mode, [string] $Ref)
     if (-not $Ref) { $Ref = $Id }
-    [pscustomobject]@{ Id = $Id; Ref = $Ref; Action = $Action; Gate = $Gate; DoneGate = $DoneGate; Before = $Before; Confirm = $Needs; Reading = [bool]$Reading; Window = [bool]$Window; Mode = $Mode }
+    [pscustomobject]@{ Id = $Id; Ref = $Ref; Action = $Action; Gate = $Gate; DoneGate = $DoneGate; Before = $Before; Confirm = $Needs; Reading = [bool]$Reading; Window = [bool]$Window; Mode = $Mode; IntentAt = $null; MovedAt = $null }
 }
 
 # Confirmation items that stand for a step of their own, with no item name in the specification:

@@ -272,7 +272,7 @@ Nothing on this page changes for Manifest.
 
 That these are enough is **NOT VERIFIED** on a real project. The webhook address is a secret: anyone who has it can post to the channel.
 
-Trailboss Run is a separate, optional part that will move servers. Only its engine, approval script and storage layout are built, not released, and nothing of it has run against Azure. The storage layout gives these rights on the containers of the Trailboss storage account:
+Trailboss Run is a separate, optional part that will move servers. Its engine, approval script, storage layout, VMware server module and start script are built, not released, and nothing of it has run against Azure. The file module is not built. The storage layout gives these rights on the containers of the Trailboss storage account:
 
 | Who | Rights |
 | --- | --- |
@@ -282,10 +282,12 @@ Trailboss Run is a separate, optional part that will move servers. Only its engi
 | Plan uploaders (group) | Write on `plan` |
 | Operators (group) | Add on `evidence`; read on `control`, `status` and `journal` |
 
-The roles, the calls and what only a live test can prove are on [Trailboss security](/trailboss/security). Outside storage, moving servers will also need:
+The roles, the calls and what only a live test can prove are on [Trailboss security](/trailboss/security). Outside storage, moving servers needs these. None has been tried, and that they are enough is **NOT VERIFIED**:
 
 - Azure Migrate Execute Expert on the project resource group and the target resource groups of one wave at a time. That role can delete virtual machines and disks
-- A custom role to join the target subnets
+- A custom role to join the target subnets and to check that an address is free
+- `Microsoft.Compute/virtualMachines/instanceView/read` on the target resource groups, to read the power state and agent of a moved VM
+- Reader on the backup vaults, to find the recovery point of a moved VM
 - A custom role for managed Run Command, only where a module needs it. It lets its holder run code inside a virtual machine
 
 Trailboss Plan needs no rights in Azure. The full list is in [Trailboss design, identities and rights](/trailboss/design#identities-and-rights).
