@@ -133,6 +133,14 @@ Describe 'vmware-agentless' {
             $reading.Stop | Should -Not -BeNullOrEmpty
         }
 
+        It 'O3v reads tags that come as a dictionary' {
+            $item = Add-PlannedItem
+            $item.ProviderSpecificDetail.TargetVMTag = @{ Environment = 'Example' }
+            (Invoke-Done 'O3v').Done | Should -BeTrue
+            $item.ProviderSpecificDetail.TargetVMTag = @{ Environment = 'Other' }
+            (Invoke-Done 'O3v').Done | Should -BeFalse
+        }
+
         It 'O3v never passes on a value that is not there' {
             $item = Add-PlannedItem
             $item.ProviderSpecificDetail.PSObject.Properties.Remove('TargetVMSize')

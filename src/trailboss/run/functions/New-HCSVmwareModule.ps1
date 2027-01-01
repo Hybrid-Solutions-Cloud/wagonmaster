@@ -187,7 +187,8 @@ function Get-HCSTagList {
     param($Tag)
     $list = @{}
     if ($null -eq $Tag) { return $list }
-    if (Get-HCSMember $Tag 'Keys') { foreach ($key in @($Tag.Keys)) { $list[$key] = [string]$Tag[$key] } }
+    # A dictionary first: its Keys is a property, not an entry that Get-HCSMember would find.
+    if ($Tag -is [System.Collections.IDictionary] -or (Get-HCSMember $Tag 'Keys')) { foreach ($key in @($Tag.Keys)) { $list[$key] = [string]$Tag[$key] } }
     else { foreach ($property in $Tag.PSObject.Properties) { $list[$property.Name] = [string]$property.Value } }
     return $list
 }
