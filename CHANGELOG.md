@@ -7,6 +7,7 @@ All notable changes to this repository are recorded here. Each tool is versioned
 ### Unreleased
 
 - Design accepted, nothing built: Trailboss plans waves, monitors migrations and, with the separate Run part, carries them out, with one module for each kind of move. A console and an API are a later stage. Pages: design, migration modules, specification and decision record in `docs/trailboss/`.
+- Design: the controller and monitor run on Linux by default, with Windows Server supported and both tested (test L16). A file module needs its target volumes to exist before the first copy.
 
 ## Wagonmaster Waypoint
 

@@ -10,7 +10,7 @@ The two sides of an approval are **delivery**, the team that runs the migration,
 
 ## 1. What the controller is
 
-A PowerShell 7 script with function files, run by a scheduled task on one small VM. Each run looks at every server of the open waves, moves each one **by at most one action**, writes what it did, and ends. It remembers nothing between runs.
+A PowerShell 7 script with function files, run on a schedule on one small VM, Linux by default or Windows Server. Each run looks at every server of the open waves, moves each one **by at most one action**, writes what it did, and ends. It remembers nothing between runs.
 
 | Rule | Meaning for the code |
 | --- | --- |
@@ -587,7 +587,7 @@ end
 
 One server's error is caught and written to the journal; the loop goes on with the next server.
 
-**Schedule.** One scheduled task, every minute, with `-MultipleInstances IgnoreNew` and a 30 minute `-ExecutionTimeLimit` [A27]. The script ends at once unless a G2 window is open or five minutes have passed since the last run began.
+**Schedule.** On Linux, a systemd timer starts a one shot service every minute, which systemd does not start again while it is still running, with a 30 minute start time limit (NOT VERIFIED, test L16). On Windows, one scheduled task, every minute, with `-MultipleInstances IgnoreNew` and a 30 minute `-ExecutionTimeLimit` [A27]. The script ends at once unless a G2 window is open or five minutes have passed since the last run began.
 
 **Modes**, in the config file on the VM:
 
