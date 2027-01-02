@@ -15,6 +15,7 @@ Each page says how the work would be done, the options with a recommendation, wh
 | [Azure Local](./azure-local) | #125, #37, #38 | Readiness and the Surveyor files first; the Run module later on the `Az.Migrate` local commands | AL |
 | [Hyper-V](./hyper-v) | #126, #83 | Planning from discovery data; Run with Veeam and VMM adapters | HV |
 | [Databases](./databases) | #127 | SQL Server first through Database Migration Service, after a lab test | DB |
+| [What can control Azure Catalyst](./azure-catalyst-control) | None yet | Drive the replication items directly, read the wave runs, poll, and treat going back as starting the old server again | CC |
 | [More file modules](./file-modules) | #118, #135, #128 | Azure Files and managed disk as sources of the Windows module; SMB to Azure Files next | FM |
 
 ## Suggested order

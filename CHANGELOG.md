@@ -6,6 +6,7 @@ All notable changes to this repository are recorded here. Each tool is versioned
 
 ### Unreleased
 
+- Design, not built: a file server and its file data moved as one pair under one control. A copy agent that runs robocopy through the RoboSharp library, a worked out ready state with a percentage, interlocks in the window, a rehearsal, and going back in four kinds behind a gate of its own. Page `docs/trailboss/full-design/coupled-copy.md`, with research on everything that can control Azure Catalyst in `docs/trailboss/research/azure-catalyst-control.md`. Manifest and Waypoint gain read only data sets and a table of pairs. Nothing was run in a lab or against Azure.
 - API design made simpler to install, not built: one script for a Linux or Windows Azure VM, the API shipped as a ready built single file, and the VM's managed identity as its proof. The proof helper, the extra user accounts and the metadata block are gone; the page says what that costs.
 - Full design of everything Trailboss is meant to become, recommended and not built: core, data modules, API and console, checks, report, tickets, MCP, planning, Azure VMware Solution, Azure Local, Hyper-V and databases, with diagrams, the lab tests, a build plan and a page that covers every open Trailboss issue. Pages in `docs/trailboss/full-design/`. Nothing was run in a lab or against Azure.
 - The docs site now draws Mermaid diagrams.

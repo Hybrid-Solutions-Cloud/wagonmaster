@@ -129,6 +129,7 @@ The same source for each tool: many small files, some large ones, long paths, a 
 | `vmware-hyperv-vmm`, `vmware-hyperv-veeam` | HV-1 to HV-6, HV-8, HV-9 | F |
 | `db-*` | DB-1 to DB-8 | E |
 | Planning | TC-1 to TC-9, AL-9, AL-11 to AL-13, AV-11, AV-12, HV-7 | Real exports, no lab |
+| Server and file data, one control | CC-1 to CC-20, on [its page](/trailboss/full-design/coupled-copy#lab-tests) | B, D |
 | API and console | AP-1 to AP-10 | B, C |
 | Checks, events, MCP | CK-1, EV-1, MC-1 to MC-3 | A, B |
 

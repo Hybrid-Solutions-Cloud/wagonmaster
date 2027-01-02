@@ -41,6 +41,8 @@ Stages 1 to 3 come first. After them, each stage stands alone and is taken when 
 | 11 More file modules | D6 to D8 | Lab D | #118, #128, #135 |
 | 12 Checks, events, MCP | X3 to X7 | Labs A and B | #129, #131, #101 |
 
+**Server and file data, one control.** The tasks P1 to P14 are on [their page](/trailboss/full-design/coupled-copy#build-order). P1 to P7 belong to stages 2 and 3, because they are the robocopy adapter and the binding of the two sides. P8 to P11, rehearsal and going back, follow stage 3 and need labs B and D. P12 and P13 are work in Manifest and Waypoint and need no lab. No issue exists for them yet.
+
 ## Tasks with no page of their own
 
 | # | Task | Done when |
