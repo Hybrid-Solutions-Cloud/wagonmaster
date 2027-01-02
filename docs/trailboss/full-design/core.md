@@ -267,7 +267,7 @@ flowchart TB
 | --- | --- | --- |
 | Controller | Add on `work-<worker>`, read on `results-<worker>`. For managed disks as a data target: attach and detach of data disks, on the copy worker and the new VM only | It orders work and never holds a tool's password |
 | Monitor | Read on `results-<worker>` | It still sends GET only to Azure, and never calls a tool |
-| API | None. A user assigned identity with no role is its proof to Entra ID | [API page](/trailboss/full-design/api-and-console#identity-of-the-api) |
+| API | No storage or Azure right of its own for its calls. It uses the monitor VM's identity as its proof to Entra ID | [API page](/trailboss/full-design/api-and-console#identity-of-the-api) |
 | Worker | Read on `plan`, `approvals` and its own `work`. Write on its own `results`. One secret in Key Vault | It can act only on what is planned, and cannot approve |
 | Viewers (new group) | Read on `plan`, `approvals`, `journal`, `status`, `control` | For people who watch |
 | Approvers | Read on `approvals`, beside today's add | So that a person sees what was approved in their name |

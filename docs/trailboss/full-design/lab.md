@@ -15,8 +15,8 @@ Part of the [full design](/trailboss/full-design/). This page is the full list o
 | 5 | Which copy tool fits | File modules | Robocopy, the last resort | CT-1 to CT-8 |
 | 6 | Owner and permissions survive the copy | G4 | That tool is out | CT-2, FM-2 |
 | 7 | A disk keeps its ID and letter when it changes VM | `targetKind: disk` | Use a share | DK-1 to DK-4 |
-| 8 | The proof without a secret works for the API | The API holds no right and no secret | A certificate in Key Vault | AP-3 |
-| 9 | The web user cannot get another identity's token | API on the monitor VM | A third VM | AP-1, AP-2 |
+| 8 | The VM's identity works as the API's proof | The API holds no storage right and no secret | A certificate in Key Vault | AP-3 |
+| 9 | One script installs the monitor and the API on a new VM | Easy to deploy, on Linux and on Windows | Fix the script | AP-1 |
 | 10 | The tool worker's identity and path from outside Azure | AVS and Hyper-V automation | A certificate, or a controller beside the tool | TW-1 to TW-5 |
 | 11 | An armed HCX switchover can be held and moved | Cutover on time | Start the migration in the window | AV-5 |
 | 12 | The HCX module's operating system | The worker | Windows worker | AV-2 |
@@ -96,9 +96,8 @@ The same source for each tool: many small files, some large ones, long paths, a 
 
 | ID | Test | Passes when |
 | --- | --- | --- |
-| AP-1 | Linux: the web user asks the metadata address for a token, by address, by redirect and by a child process | All refused |
-| AP-2 | Windows: the same | All refused |
-| AP-3 | The exchange with the proof file, reading and writing storage as the person | It works. With no proof it fails |
+| AP-1 | A new Linux VM and a new Windows VM, one run of the install script each | Monitor and API run, also after a restart |
+| AP-3 | The exchange with the VM's identity, reading and writing storage as the person | It works. With no identity it fails |
 | AP-4 | A person with the app role and no storage role, and the other way round | Both refused |
 | AP-5 | An approval for a gate that is not theirs, an old plan hash, a repeat | Refused, refused, one file |
 | AP-6 | The controller accepts a console approval with `byId` | The gate opens |

@@ -82,5 +82,5 @@ No issue was created or changed for this page.
 | XCP's permissions and licence | NetApp's pages, which could not be opened | NetApp |
 | Broadcom's port list for HCX | The ports site returned an empty page | Broadcom, AV-1 |
 | Jira's REST calls in detail | Atlassian's reference, read only in part | When a tool is named |
-| The proof file outside Kubernetes | Microsoft's library reference | AP-3 |
+| The VM's identity as the API's proof | Microsoft's library documentation | AP-3 |
 | VMM and Veeam modules in PowerShell 7 | Microsoft's and Veeam's pages | HV-1, HV-3 |
