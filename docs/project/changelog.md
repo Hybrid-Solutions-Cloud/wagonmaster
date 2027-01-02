@@ -12,7 +12,7 @@ The full history is in [CHANGELOG.md](https://github.com/Hybrid-Solutions-Cloud/
 
 | Version | Date | Changes |
 | --- | --- | --- |
-| Unreleased | 2027-01-01 | Planning only: [backlog plans](/project/backlog-plans) for the open Waypoint issues. No code changed. |
+| Unreleased | 2027-01-01 | [Design for every open item](/waypoint/design), not built. Two wrong values corrected in the Azure Local sample (#8). [Backlog plans](/project/backlog-plans). No tool code changed. |
 | 1.0.0 | 2026-12-02 | Waypoint 1.0, the inventory report. One HTML file that opens an export folder or zip in the browser: summary, estate, servers, operating systems, compute and storage, databases, web apps, software, file shares, applications and export health; search and a detail page for every item, linked both ways; CSV, Excel and JSON downloads; PDF and Word reports. Checked against a real export of about 800 servers. |
 | 0.3.0 | 2026-12-02 | Last 0.x preview release: field mapping fixes from the first real export, project level server assessments, a size warning that names the largest datasets, and `-TemplatePath` to embed an export in a 1.0 build. |
 | 0.2.0 | 2026-11-12 | Azure Local support: readiness rules, adjustable cluster sizing estimate, replication tracking for Azure Local targets, and a second live demo. |
@@ -22,7 +22,7 @@ The full history is in [CHANGELOG.md](https://github.com/Hybrid-Solutions-Cloud/
 
 | Version | Date | Changes |
 | --- | --- | --- |
-| Unreleased | 2027-01-01 | Planning only: [backlog plans](/project/backlog-plans) for the open Manifest issues. No code changed. |
+| Unreleased | 2027-01-01 | [Design for every open item](/manifest/design), not built, and a known gap in the optional custom role added to the [security page](/manifest/security). [Backlog plans](/project/backlog-plans). No tool code changed. |
 | 1.4.0 | 2026-12-02 | Optional dependency export (`-IncludeDependencies`): starts Microsoft's dependency map export and saves the file unchanged. The only POST in Manifest, off by default, needs one extra permission, and has not yet been run against a real project. PowerShell Gallery script metadata. |
 | 1.3.1 | 2026-12-02 | Fix: project level server assessments were saved as one record because that API returns a bare list, so their assessed machines and summaries were never exported. Each assessment is now its own record. Checked live: 8 assessments, each with its assessed machines. |
 | 1.3.0 | 2026-12-01 | First release checked against a real Azure Catalyst project. Adds project level assessments, business case summaries, and waves, tasks and migration entities. New `-Include` and `-Exclude` to choose areas, a project search across subscriptions with `-ListProjects`, and a clearer dry run. Writes `export.log` and `_CallLog.csv` live and saves records to disk as they arrive, so memory stays flat on large projects. Reports access denied separately with the missing permission. Moves to stable API versions where Azure offers them, and fixes the retired Data Replication version and Resource Graph paging on large projects. |

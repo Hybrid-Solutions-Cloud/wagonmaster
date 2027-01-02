@@ -24,6 +24,8 @@ All notable changes to this repository are recorded here. Each tool is versioned
 
 ### Unreleased
 
+- Design for every open Waypoint item, not built: assessments and business cases, web app targets (#31), waves (#20), MySQL and code insights (#30), dependency views (#16), compare (#17), a read only MCP server (#101), and removing the Azure Local tab left in 0.x. Page `docs/waypoint/design.md`, with diagrams. New pages for both tools: `docs/project/coverage.md` and `docs/project/azure-catalyst-facts.md`.
+- Sample data: the Azure Local sample used a migration state that Azure does not have (`PlannedFailoverInProgress`, now `PlannedFailoverInitiated`) and a disk property that Azure does not return (`diskFileFormat`, removed) (#8).
 - Planning only: a [backlog plans](docs/project/backlog-plans.md) page for the open Manifest, Waypoint and documentation issues. No code changed.
 - Tests: the app tests allow 30 seconds each. The test that opens every item in the larger sample took about five seconds on a busy machine, past the 5 second default. No change to the app.
 
@@ -73,6 +75,8 @@ The last release of the 0.x preview, which stays available while 1.0 settles in.
 
 ### Unreleased
 
+- Design for every open Manifest item, not built: dependency export changes and live check (#15), custom role (#6), PowerShell Gallery (#14), runbooks of waves (#20), and PowerShell 7.6 as the minimum version. Page `docs/manifest/design.md`, with diagrams.
+- Security page: a known gap in the optional custom role. Data from Azure Resource Graph is left out without an error (#6).
 - Planning only: [backlog plans](docs/project/backlog-plans.md) for the open Manifest issues, including a gap found in the untested custom role. No code changed.
 
 ### 1.4.0 (2026-12-02)

@@ -64,6 +64,8 @@ New-AzRoleDefinition -InputFile .\wagonmaster-manifest-reader.json
 
 Validate a custom role with `-DryRun` and then one full run. Any dataset that the role blocks shows as AccessDenied in `_Summary.csv`, with the permission it lacks in the `MissingPermissions` column. With the custom role, the project search lists only projects the role can read. If it lists nothing, pass `-ResourceGroupName` and `-ProjectName` explicitly.
 
+**Known gap in this role.** Data that comes from Azure Resource Graph (applications, file shares, Oracle, PostgreSQL, MongoDB, MySQL and code scans) is left out without an error when the identity cannot read it, so `_Summary.csv` does not show it as AccessDenied. The role above does not grant those reads. Use Reader until the [corrected role](/manifest/design#least-privilege-role-6) has been tested.
+
 ### When access is denied
 
 When Azure refuses a call with HTTP 403, Manifest:

@@ -2,7 +2,7 @@
 
 Waypoint was rebuilt. The 0.x preview mixed three things in one menu: an inventory viewer, a viewer for Azure Catalyst's assessments, and a single migration scenario (Azure Local). Waypoint 1.0 does one thing well first: it reports on the data Manifest pulled, for any project and any target.
 
-Status: released. Built: the app shell (#71), opening an export folder or zip (#72), the data layer (#73), tables, search and detail pages (#74), the summary, estate, servers, operating systems and compute and storage sections (#75), the databases, web apps, software, file shares and applications sections (#76), export health (#77), downloads to CSV, Excel and JSON (#78), the PDF and Word report builder (#79), and the samples, docs page and live demo (#80). Phase I is complete and released as Waypoint 1.0.0. Last updated 2026-12-02.
+Status: released. Built: the app shell (#71), opening an export folder or zip (#72), the data layer (#73), tables, search and detail pages (#74), the summary, estate, servers, operating systems and compute and storage sections (#75), the databases, web apps, software, file shares and applications sections (#76), export health (#77), downloads to CSV, Excel and JSON (#78), the PDF and Word report builder (#79), and the samples, docs page and live demo (#80). Phase I is complete and released as Waypoint 1.0.0. Phase II is designed and not built. Last updated 2027-01-01.
 
 ## Three tiers of reporting
 
@@ -63,14 +63,28 @@ A report builder chooses the sections and scope (all servers, one site, or the c
 
 - Azure Catalyst assessments, business cases and waves (Phase II)
 - Readiness, sizing or target choice of any kind (Trailboss)
-- Comparing two exports over time (later)
+- Comparing two exports over time (Phase II)
 
 ## Phase II: Azure Catalyst results
 
 Shown as Azure reported them, without recalculation: server, SQL, web app, AVS, AKS and Container Apps assessments, group based and project level; business cases; Microsoft's waves and migration entities; replication and migration progress.
 
+Also in Phase II, each with its full design in [Waypoint design for the open items](/waypoint/design):
+
+| Item | Issue | Planned release |
+| --- | --- | --- |
+| [Assessments and business cases](/waypoint/design#assessments-and-business-cases) | #7 in part | 1.1 |
+| [Web app targets side by side](/waypoint/design#web-app-targets-side-by-side-31) | #31 | 1.1 |
+| [Waves, runbooks and migration progress](/waypoint/design#waves-20) | #20 | 1.1 |
+| [MySQL, then code insights](/waypoint/design#applications-code-insights-and-mysql-30) | #30 | MySQL in 1.1. Code insights after an export that has them |
+| [Dependency views](/waypoint/design#dependency-views-16) | #16 | 1.2 |
+| [Compare two exports](/waypoint/design#compare-two-exports-17) | #17 | 1.3 |
+| [Your own intelligence: a read only MCP server](/waypoint/design#your-own-intelligence-101) | #101 | A separate package, after 1.1 |
+
 ## What happens to 0.x
 
 The 0.x report stays available until 1.0 replaces it. Its Azure Local readiness check and sizing estimate are not carried into 1.0: readiness moves to Trailboss, and cluster sizing belongs to [Azure Local Surveyor](https://azurelocal.cloud/azurelocal-surveyor/).
+
+The tab is still in the 0.x template, although #40 is closed. The [design to remove it](/waypoint/design#remove-the-azure-local-tab-from-0-x) keeps the replication tracking. 0.x itself can go once 1.1 shows assessments.
 
 Progress is tracked in the [Waypoint 1.0 milestone](https://github.com/Hybrid-Solutions-Cloud/wagonmaster/milestones).
