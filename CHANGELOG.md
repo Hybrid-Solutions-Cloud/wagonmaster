@@ -20,6 +20,7 @@ All notable changes to this repository are recorded here. Each tool is versioned
 
 ### Unreleased
 
+- Planning only: a [backlog plans](docs/project/backlog-plans.md) page for the open Manifest, Waypoint and documentation issues. No code changed.
 - Tests: the app tests allow 30 seconds each. The test that opens every item in the larger sample took about five seconds on a busy machine, past the 5 second default. No change to the app.
 
 ### 1.0.0 (2026-12-02)
@@ -65,6 +66,10 @@ The last release of the 0.x preview, which stays available while 1.0 settles in.
 - Fictional sample export under `samples/` with its generator, used by tests and the live demo.
 
 ## Wagonmaster Manifest
+
+### Unreleased
+
+- Planning only: [backlog plans](docs/project/backlog-plans.md) for the open Manifest issues, including a gap found in the untested custom role. No code changed.
 
 ### 1.4.0 (2026-12-02)
 

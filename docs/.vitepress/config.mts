@@ -70,6 +70,7 @@ const projectSidebar = [
     items: [
       { text: 'About', link: '/project/about' },
       { text: 'Roadmap', link: '/project/roadmap' },
+      { text: 'Backlog plans', link: '/project/backlog-plans' },
       { text: 'Changelog', link: '/project/changelog' },
       { text: 'License', link: '/project/license' },
     ],
