@@ -4,6 +4,8 @@
 Part of the [Trailboss design](/trailboss/design). Nothing on these pages is built or tested, and nothing was run against Azure or VMware. Last updated 2027-01-01.
 :::
 
+The [full design](/trailboss/full-design/) turns this research into one design. Where the two differ, the full design is the newer recommendation.
+
 Each page says how the work would be done, the options with a recommendation, what it needs, what only a lab test can prove, and the build tasks. Every recommendation is a proposal until the owner accepts it. Many Microsoft and vendor facts were read as search passages rather than full pages: each page's source table says which. Check those again before building on them.
 
 | Page | Issues | Proposal in one line | Lab tests |
