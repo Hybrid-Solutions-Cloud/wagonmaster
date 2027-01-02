@@ -169,7 +169,7 @@ if AZL:
     azl_states = [('Protected', 'Ready to migrate', 'Normal'), ('Protected', 'Ready to migrate', 'Normal'), ('Protected', 'Ready to migrate', 'Normal'),
                   ('InitialReplicationInProgress', 'Initial replication in progress', 'Normal'), ('PlannedFailoverCompleted', 'Migration completed', 'Normal'),
                   ('PlannedFailoverCompleted', 'Migration completed', 'Normal'), ('EnablingFailed', 'Enabling replication failed', 'Critical'),
-                  ('PlannedFailoverInProgress', 'Migration in progress', 'Normal')]
+                  ('PlannedFailoverInitiated', 'Migration in progress', 'Normal')]
     for m, _, _, _ in [x for x in machines if x[1] in ('web', 'api', 'batch', 'app', 'file')][:64]:
         st, desc, health = R.choice(azl_states)
         p = m['properties']
@@ -190,7 +190,7 @@ if AZL:
                                                 'hyperVGeneration': R.choice(['1', '2']), 'osType': 'Windows' if 'windows' in p['operatingSystemDetails']['osType'] else 'Linux',
                                                 'osName': p['operatingSystemDetails']['osName'],
                                                 'storageContainerId': f'/subscriptions/{SUB}/resourceGroups/rg-iic-azl-prd-01/providers/Microsoft.AzureStackHCI/storageContainers/iic-azl-csv01',
-                                                'protectedDisks': [{'sourceDiskId': d['uuid'], 'capacityInBytes': d['maxSizeInBytes'], 'diskFileFormat': 'VHDX'} for d in p['disks']]}}}])
+                                                'protectedDisks': [{'sourceDiskId': d['uuid'], 'capacityInBytes': d['maxSizeInBytes']} for d in p['disks']]}}}])
 else:
     # Assessments
     aproj = f'{BASE}/Microsoft.Migrate/assessmentProjects/iic-migrate-assessment'

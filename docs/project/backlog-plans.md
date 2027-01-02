@@ -2,13 +2,15 @@
 
 Research and planning for the open Manifest, Waypoint and documentation issues. Nothing here is built. Microsoft pages were read on 2027-01-01. Anything that could not be confirmed is marked **NOT VERIFIED**. No Azure resource was created, read or changed while writing this.
 
+**The designs that followed from this page are in [Manifest design](/manifest/design) and [Waypoint design](/waypoint/design), with the status of every issue on [Design coverage](/project/coverage).** Where they differ from this page, the designs are newer. Corrections made since are marked below.
+
 ## Summary
 
 | Issue | Where it stands | What blocks it |
 | --- | --- | --- |
 | [#6](#_6-least-privilege-custom-role) Custom role | Role needs more read actions before it is tested | A test subscription or an identity that can be given only this role, and the owner's go ahead |
 | [#7](#_7-field-mapping-from-a-real-export) Field mapping | Azure target done in 0.3.0 and 1.0.0 | A real Azure Local target export, or a decision to drop that part |
-| [#8](#_8-azure-local-replication-record-shape) Replication record shape | Checked against Microsoft's REST specification | Nothing. Two small sample fixes remain |
+| [#8](#_8-azure-local-replication-record-shape) Replication record shape | Checked against Microsoft's REST specification. Both sample errors fixed | Nothing |
 | [#11](#_11-landing-page-card) Landing page card | Card already names Waypoint | A choice on demo links and wording |
 | [#14](#_14-powershell-gallery) PowerShell Gallery | Metadata is in the script | Owner go or no go, and the API key |
 | [#15](#_15-dependency-export) Dependency export | Opt in POST export shipped in 1.4.0 | A first live run |
@@ -54,7 +56,7 @@ The issue was written for the 0.x dashboard. Version 0.3.0 fixed its mapping fro
 | Report from a real export | Done (0.3.0, 1.0.0) | Nothing |
 | Check for unmapped or missing fields | Done for discovery data | 1.0 reads no assessment or migration datasets yet. Check those when 1.x adds them |
 | Fix paths in `MAP` | Done for 0.x | 1.x work belongs in `fields.ts` |
-| Update the sample generator | Partly | Real exports have dataset types the sample lacks (waves, dependencies, Container Apps assessments). Add them with fictional data as each view is built. Fix the two items under #8 |
+| Update the sample generator | Partly | Real exports have dataset types the sample lacks (waves, dependencies, Container Apps assessments). Add them with fictional data as each view is built. The two items under #8 are fixed |
 | Repeat for an Azure Local target | **Not done** | Needs a real export from a project that replicates to Azure Local |
 
 Options for the last task: obtain an Azure Local export (needs an Azure Local cluster with migration set up), or close it as out of scope because 1.0 did not carry the Azure Local readiness views forward and keep only the #8 specification check. Recommended: the second, with a note that the shape is checked by specification and not by live data.
@@ -64,11 +66,11 @@ Options for the last task: obtain an Azure Local export (needs an Azure Local cl
 The 64 records of `samples/manifest-export-azure-local/json/Migration_DataReplication_ProtectedItems.json` were compared with Microsoft's [REST specification 2024-09-01](https://github.com/Azure/azure-rest-api-specs/tree/main/specification/recoveryservicesdatareplication/resource-manager/Microsoft.DataReplication/DataReplication/stable/2024-09-01), the version Manifest calls, and with the [Protected Item reference](https://learn.microsoft.com/rest/api/datareplication/protected-item/get) (2026-05-01).
 
 - Every property name on the item and in the VMware to Azure Local custom properties exists in the specification, including the target VM name and instance type that the report reads.
-- The sample uses the protection state `PlannedFailoverInProgress`. That value is not in the list. The list has `PlannedFailoverInitiated` and `PlannedFailoverCompleting`.
-- The sample puts `diskFileFormat` on a protected disk. That is an input property. The response disk model does not have it.
+- The sample used the protection state `PlannedFailoverInProgress`. That value is not in the list. The list has `PlannedFailoverInitiated` and `PlannedFailoverCompleting`.
+- The sample put `diskFileFormat` on a protected disk. That is an input property. The protected disk in a response does not have it. It can appear in the list of disks to include, which repeats the input.
 - The sample leaves out many response properties, for example `resyncRequired`, progress percentages and last recovery point. Leaving them out is harmless.
 
-Build steps: in `tools/New-SampleExport.py` replace the invalid state, remove `diskFileFormat`, regenerate the sample and both demos, run the tests. The specification check meets the issue's "Done when". The shape has still not been seen in a live export.
+**Fixed on 2027-01-01** in `tools/New-SampleExport.py`, and the sample was generated again. The specification check meets the issue's "Done when". The shape has still not been seen in a live export.
 
 ## #11 Landing page card
 
@@ -151,7 +153,7 @@ Build steps: allow a second source; build both models; add a diff module with un
 
 Data: Manifest's `Project_Waves`, `Project_Tasks`, `Project_MigrationEntities` and `Project_MigrationEntityGroups`, the Resource Graph type `microsoft.migrate/migrateprojects/waves/workloads`, and later Trailboss plan files.
 
-Wave planning and execution are in preview. Waves created on or after 2026-11-11 use a new experience, and older waves the classic one ([wave migrations](https://learn.microsoft.com/azure/migrate/wave-migrations-overview)). Wave statuses are Pending configuration, Not Started, In progress, Needs action and Completed; workloads also have Failed ([reference](https://learn.microsoft.com/azure/migrate/reference-wave-migrations)). Whether new waves still appear in `migrateProjects/waves` is **NOT VERIFIED**. The newest template versions listed are `2026-06-01-preview` ([template reference](https://learn.microsoft.com/azure/templates/microsoft.migrate/allversions)).
+Wave planning and execution are in preview. Waves created on or after 2026-11-11 use a new experience, and older waves the classic one ([wave migrations](https://learn.microsoft.com/azure/migrate/wave-migrations-overview)). Wave statuses are Pending configuration, Not Started, In progress, Needs action and Completed; workloads also have Failed ([reference](https://learn.microsoft.com/azure/migrate/reference-wave-migrations)). Whether new waves still appear in `migrateProjects/waves` is **NOT VERIFIED**. The newest template versions listed are `2026-06-01-preview` ([template reference](https://learn.microsoft.com/azure/templates/microsoft.migrate/allversions)). **Correction:** the REST specification has a newer one, `2026-08-01-preview`, with runbooks and their runs, and the `az migrate` extension has commands for them. See [the waves API](/project/azure-catalyst-facts#the-waves-api).
 
 | Step | Content | Source |
 | --- | --- | --- |
@@ -170,7 +172,7 @@ Blocked by: a real export from a project with waves, to learn the record shapes.
 | --- | --- |
 | Applications: grouping, criticality, complexity, managed by, confidence, members | Built in 1.0.0 |
 | PostgreSQL, MongoDB, Oracle, file shares | Built in 1.0.0 |
-| MySQL | Not read today: the model looks for `applicationmigration/mysqlsites` datasets, and Learn lists no such type, only `microsoft.mysqldiscovery/mysqlsites/mysqlservers`. Map that type. Record shape **NOT VERIFIED** |
+| MySQL | Not read today: the model looks for `applicationmigration/mysqlsites` datasets, and Learn lists no such type, only `microsoft.mysqldiscovery/mysqlsites/mysqlservers`. Map that type. **Correction:** the record shape is in the specification, see the [Waypoint design](/waypoint/design#applications-code-insights-and-mysql-30) |
 | Code insights per web app or application | **Not built** |
 
 The issue's mention of `MAP` in `template/waypoint.html` predates 1.0.
@@ -183,7 +185,7 @@ Blocked by: that export. Option: close #30 as delivered and open a smaller issue
 
 ## #31 Web app targets side by side
 
-One assessment can evaluate App Service, AKS and Container Apps together, with recommended target, readiness, sizing and monthly cost ([web app assessment](https://learn.microsoft.com/azure/migrate/create-web-app-assessment)). Container Apps assessments are read at `assessmentProjects/containerAppsAssessments`, `2025-09-09-preview` only. No separate resource type for an App Service managed instance assessment is listed in the [template reference](https://learn.microsoft.com/azure/templates/microsoft.migrate/allversions). [Managed Instance on App Service](https://learn.microsoft.com/azure/app-service/overview-managed-instance) exists as a hosting plan; whether assessments report it as a target is **NOT VERIFIED**.
+One assessment can evaluate App Service, AKS and Container Apps together, with recommended target, readiness, sizing and monthly cost ([web app assessment](https://learn.microsoft.com/azure/migrate/create-web-app-assessment)). Container Apps assessments are read at `assessmentProjects/containerAppsAssessments`, `2025-09-09-preview` only. No separate resource type for an App Service managed instance assessment is listed in the [template reference](https://learn.microsoft.com/azure/templates/microsoft.migrate/allversions). [Managed Instance on App Service](https://learn.microsoft.com/azure/app-service/overview-managed-instance) exists as a hosting plan; whether assessments report it as a target was open. **Correction:** it is not among the target values in the specification, so no column is planned.
 
 #27, which this depends on, is closed.
 

@@ -38,23 +38,19 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C29fa4f0322",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      },
      {
       "sourceDiskId": "6000C295aa77273",
-      "capacityInBytes": 274877906944,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 274877906944
      },
      {
       "sourceDiskId": "6000C29f71f2f1d",
-      "capacityInBytes": 274877906944,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 274877906944
      },
      {
       "sourceDiskId": "6000C296ffb2a5f",
-      "capacityInBytes": 549755813888,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 549755813888
      }
     ]
    }
@@ -100,13 +96,11 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C296bafe98c",
-      "capacityInBytes": 549755813888,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 549755813888
      },
      {
       "sourceDiskId": "6000C29d8cb8fab",
-      "capacityInBytes": 274877906944,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 274877906944
      }
     ]
    }
@@ -152,18 +146,15 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C299f2fa560",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      },
      {
       "sourceDiskId": "6000C29d9abab80",
-      "capacityInBytes": 1099511627776,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 1099511627776
      },
      {
       "sourceDiskId": "6000C29f20cd912",
-      "capacityInBytes": 549755813888,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 549755813888
      }
     ]
    }
@@ -209,13 +200,11 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C295c770392",
-      "capacityInBytes": 549755813888,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 549755813888
      },
      {
       "sourceDiskId": "6000C2962cfa6ec",
-      "capacityInBytes": 274877906944,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 274877906944
      }
     ]
    }
@@ -260,18 +249,15 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C2981faa226",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      },
      {
       "sourceDiskId": "6000C2908e5fcde",
-      "capacityInBytes": 274877906944,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 274877906944
      },
      {
       "sourceDiskId": "6000C290b539321",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      }
     ]
    }
@@ -316,8 +302,7 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C2942f05465",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      }
     ]
    }
@@ -363,8 +348,7 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C29e980322a",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      }
     ]
    }
@@ -410,13 +394,11 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C29f8aca150",
-      "capacityInBytes": 274877906944,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 274877906944
      },
      {
       "sourceDiskId": "6000C2989bd38ca",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      }
     ]
    }
@@ -467,8 +449,7 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C29ac438b44",
-      "capacityInBytes": 274877906944,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 274877906944
      }
     ]
    }
@@ -519,23 +500,19 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C29aa785dd4",
-      "capacityInBytes": 549755813888,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 549755813888
      },
      {
       "sourceDiskId": "6000C29146e1744",
-      "capacityInBytes": 549755813888,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 549755813888
      },
      {
       "sourceDiskId": "6000C29b2ad5e0b",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      },
      {
       "sourceDiskId": "6000C2933c9aa6a",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      }
     ]
    }
@@ -550,7 +527,7 @@
   "properties": {
    "policyName": "iic-azl-replicationvaultVMwareToAzStackHCIpolicy",
    "provisioningState": "Succeeded",
-   "protectionState": "PlannedFailoverInProgress",
+   "protectionState": "PlannedFailoverInitiated",
    "protectionStateDescription": "Migration in progress",
    "replicationHealth": "Normal",
    "testFailoverState": "None",
@@ -580,8 +557,7 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C295bbba506",
-      "capacityInBytes": 1099511627776,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 1099511627776
      }
     ]
    }
@@ -627,18 +603,15 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C29fce862c6",
-      "capacityInBytes": 549755813888,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 549755813888
      },
      {
       "sourceDiskId": "6000C29ec747e34",
-      "capacityInBytes": 274877906944,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 274877906944
      },
      {
       "sourceDiskId": "6000C29129a95d6",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      }
     ]
    }
@@ -683,18 +656,15 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C293b7d65ba",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      },
      {
       "sourceDiskId": "6000C29d42678de",
-      "capacityInBytes": 549755813888,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 549755813888
      },
      {
       "sourceDiskId": "6000C295f619bac",
-      "capacityInBytes": 549755813888,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 549755813888
      }
     ]
    }
@@ -739,13 +709,11 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C2965c048ff",
-      "capacityInBytes": 274877906944,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 274877906944
      },
      {
       "sourceDiskId": "6000C296a3406b9",
-      "capacityInBytes": 68719476736,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 68719476736
      }
     ]
    }
@@ -760,7 +728,7 @@
   "properties": {
    "policyName": "iic-azl-replicationvaultVMwareToAzStackHCIpolicy",
    "provisioningState": "Succeeded",
-   "protectionState": "PlannedFailoverInProgress",
+   "protectionState": "PlannedFailoverInitiated",
    "protectionStateDescription": "Migration in progress",
    "replicationHealth": "Normal",
    "testFailoverState": "None",
@@ -790,18 +758,15 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C29a99c8648",
-      "capacityInBytes": 68719476736,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 68719476736
      },
      {
       "sourceDiskId": "6000C29bd7a195a",
-      "capacityInBytes": 68719476736,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 68719476736
      },
      {
       "sourceDiskId": "6000C29ebafd30b",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      }
     ]
    }
@@ -852,23 +817,19 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C293360f402",
-      "capacityInBytes": 68719476736,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 68719476736
      },
      {
       "sourceDiskId": "6000C29bc9697d8",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      },
      {
       "sourceDiskId": "6000C29b0263b6d",
-      "capacityInBytes": 274877906944,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 274877906944
      },
      {
       "sourceDiskId": "6000C298481567c",
-      "capacityInBytes": 1099511627776,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 1099511627776
      }
     ]
    }
@@ -883,7 +844,7 @@
   "properties": {
    "policyName": "iic-azl-replicationvaultVMwareToAzStackHCIpolicy",
    "provisioningState": "Succeeded",
-   "protectionState": "PlannedFailoverInProgress",
+   "protectionState": "PlannedFailoverInitiated",
    "protectionStateDescription": "Migration in progress",
    "replicationHealth": "Normal",
    "testFailoverState": "None",
@@ -913,18 +874,15 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C295549fb9a",
-      "capacityInBytes": 549755813888,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 549755813888
      },
      {
       "sourceDiskId": "6000C299015d970",
-      "capacityInBytes": 1099511627776,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 1099511627776
      },
      {
       "sourceDiskId": "6000C29e0cd49a1",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      }
     ]
    }
@@ -970,18 +928,15 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C29b8329f88",
-      "capacityInBytes": 549755813888,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 549755813888
      },
      {
       "sourceDiskId": "6000C299c80a0b8",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      },
      {
       "sourceDiskId": "6000C2962c5efd9",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      }
     ]
    }
@@ -996,7 +951,7 @@
   "properties": {
    "policyName": "iic-azl-replicationvaultVMwareToAzStackHCIpolicy",
    "provisioningState": "Succeeded",
-   "protectionState": "PlannedFailoverInProgress",
+   "protectionState": "PlannedFailoverInitiated",
    "protectionStateDescription": "Migration in progress",
    "replicationHealth": "Normal",
    "testFailoverState": "None",
@@ -1026,13 +981,11 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C2911bda101",
-      "capacityInBytes": 68719476736,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 68719476736
      },
      {
       "sourceDiskId": "6000C297f80f566",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      }
     ]
    }
@@ -1078,8 +1031,7 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C290c0c8f48",
-      "capacityInBytes": 549755813888,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 549755813888
      }
     ]
    }
@@ -1094,7 +1046,7 @@
   "properties": {
    "policyName": "iic-azl-replicationvaultVMwareToAzStackHCIpolicy",
    "provisioningState": "Succeeded",
-   "protectionState": "PlannedFailoverInProgress",
+   "protectionState": "PlannedFailoverInitiated",
    "protectionStateDescription": "Migration in progress",
    "replicationHealth": "Normal",
    "testFailoverState": "None",
@@ -1124,13 +1076,11 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C296a4dfc5d",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      },
      {
       "sourceDiskId": "6000C299c2bb7de",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      }
     ]
    }
@@ -1181,23 +1131,19 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C2998a71c59",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      },
      {
       "sourceDiskId": "6000C2929d3fc47",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      },
      {
       "sourceDiskId": "6000C29c2205494",
-      "capacityInBytes": 68719476736,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 68719476736
      },
      {
       "sourceDiskId": "6000C299d147041",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      }
     ]
    }
@@ -1242,13 +1188,11 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C29c50bb383",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      },
      {
       "sourceDiskId": "6000C296acbe26f",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      }
     ]
    }
@@ -1293,18 +1237,15 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C290a2877ae",
-      "capacityInBytes": 1099511627776,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 1099511627776
      },
      {
       "sourceDiskId": "6000C29709f6b73",
-      "capacityInBytes": 68719476736,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 68719476736
      },
      {
       "sourceDiskId": "6000C2947a7d90f",
-      "capacityInBytes": 274877906944,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 274877906944
      }
     ]
    }
@@ -1355,13 +1296,11 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C2950a755f9",
-      "capacityInBytes": 274877906944,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 274877906944
      },
      {
       "sourceDiskId": "6000C29f595c464",
-      "capacityInBytes": 68719476736,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 68719476736
      }
     ]
    }
@@ -1407,23 +1346,19 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C29c951c8bd",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      },
      {
       "sourceDiskId": "6000C2986a900e1",
-      "capacityInBytes": 274877906944,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 274877906944
      },
      {
       "sourceDiskId": "6000C29d78b1cc7",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      },
      {
       "sourceDiskId": "6000C293d0aca73",
-      "capacityInBytes": 68719476736,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 68719476736
      }
     ]
    }
@@ -1474,18 +1409,15 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C293f2fa54a",
-      "capacityInBytes": 274877906944,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 274877906944
      },
      {
       "sourceDiskId": "6000C299ffff228",
-      "capacityInBytes": 549755813888,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 549755813888
      },
      {
       "sourceDiskId": "6000C29a878769d",
-      "capacityInBytes": 1099511627776,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 1099511627776
      }
     ]
    }
@@ -1530,13 +1462,11 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C29d0f57f15",
-      "capacityInBytes": 274877906944,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 274877906944
      },
      {
       "sourceDiskId": "6000C29d1741a89",
-      "capacityInBytes": 1099511627776,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 1099511627776
      }
     ]
    }
@@ -1551,7 +1481,7 @@
   "properties": {
    "policyName": "iic-azl-replicationvaultVMwareToAzStackHCIpolicy",
    "provisioningState": "Succeeded",
-   "protectionState": "PlannedFailoverInProgress",
+   "protectionState": "PlannedFailoverInitiated",
    "protectionStateDescription": "Migration in progress",
    "replicationHealth": "Normal",
    "testFailoverState": "None",
@@ -1581,13 +1511,11 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C29530c2406",
-      "capacityInBytes": 274877906944,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 274877906944
      },
      {
       "sourceDiskId": "6000C29b3711c69",
-      "capacityInBytes": 549755813888,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 549755813888
      }
     ]
    }
@@ -1633,8 +1561,7 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C29054001f2",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      }
     ]
    }
@@ -1680,23 +1607,19 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C290cceb8da",
-      "capacityInBytes": 549755813888,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 549755813888
      },
      {
       "sourceDiskId": "6000C2938560469",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      },
      {
       "sourceDiskId": "6000C295369ffba",
-      "capacityInBytes": 549755813888,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 549755813888
      },
      {
       "sourceDiskId": "6000C29df323161",
-      "capacityInBytes": 68719476736,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 68719476736
      }
     ]
    }
@@ -1711,7 +1634,7 @@
   "properties": {
    "policyName": "iic-azl-replicationvaultVMwareToAzStackHCIpolicy",
    "provisioningState": "Succeeded",
-   "protectionState": "PlannedFailoverInProgress",
+   "protectionState": "PlannedFailoverInitiated",
    "protectionStateDescription": "Migration in progress",
    "replicationHealth": "Normal",
    "testFailoverState": "None",
@@ -1741,23 +1664,19 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C298faf3a0a",
-      "capacityInBytes": 1099511627776,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 1099511627776
      },
      {
       "sourceDiskId": "6000C29e034c525",
-      "capacityInBytes": 1099511627776,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 1099511627776
      },
      {
       "sourceDiskId": "6000C2921377494",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      },
      {
       "sourceDiskId": "6000C29e88cab33",
-      "capacityInBytes": 68719476736,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 68719476736
      }
     ]
    }
@@ -1803,18 +1722,15 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C29b7e0bb60",
-      "capacityInBytes": 68719476736,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 68719476736
      },
      {
       "sourceDiskId": "6000C29a967310f",
-      "capacityInBytes": 68719476736,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 68719476736
      },
      {
       "sourceDiskId": "6000C2934dcd0f0",
-      "capacityInBytes": 68719476736,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 68719476736
      }
     ]
    }
@@ -1829,7 +1745,7 @@
   "properties": {
    "policyName": "iic-azl-replicationvaultVMwareToAzStackHCIpolicy",
    "provisioningState": "Succeeded",
-   "protectionState": "PlannedFailoverInProgress",
+   "protectionState": "PlannedFailoverInitiated",
    "protectionStateDescription": "Migration in progress",
    "replicationHealth": "Normal",
    "testFailoverState": "None",
@@ -1859,18 +1775,15 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C297419560a",
-      "capacityInBytes": 549755813888,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 549755813888
      },
      {
       "sourceDiskId": "6000C29dd109079",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      },
      {
       "sourceDiskId": "6000C2916f90a75",
-      "capacityInBytes": 68719476736,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 68719476736
      }
     ]
    }
@@ -1885,7 +1798,7 @@
   "properties": {
    "policyName": "iic-azl-replicationvaultVMwareToAzStackHCIpolicy",
    "provisioningState": "Succeeded",
-   "protectionState": "PlannedFailoverInProgress",
+   "protectionState": "PlannedFailoverInitiated",
    "protectionStateDescription": "Migration in progress",
    "replicationHealth": "Normal",
    "testFailoverState": "None",
@@ -1915,13 +1828,11 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C2978733d62",
-      "capacityInBytes": 549755813888,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 549755813888
      },
      {
       "sourceDiskId": "6000C29abe501ec",
-      "capacityInBytes": 1099511627776,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 1099511627776
      }
     ]
    }
@@ -1967,23 +1878,19 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C298360c986",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      },
      {
       "sourceDiskId": "6000C29087b6cc6",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      },
      {
       "sourceDiskId": "6000C29244f4290",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      },
      {
       "sourceDiskId": "6000C29bfa34cf7",
-      "capacityInBytes": 274877906944,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 274877906944
      }
     ]
    }
@@ -2028,13 +1935,11 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C29e1b090ad",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      },
      {
       "sourceDiskId": "6000C29b8c3e99b",
-      "capacityInBytes": 1099511627776,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 1099511627776
      }
     ]
    }
@@ -2080,18 +1985,15 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C2977cdb39e",
-      "capacityInBytes": 549755813888,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 549755813888
      },
      {
       "sourceDiskId": "6000C2911700516",
-      "capacityInBytes": 68719476736,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 68719476736
      },
      {
       "sourceDiskId": "6000C292576a1e3",
-      "capacityInBytes": 1099511627776,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 1099511627776
      }
     ]
    }
@@ -2136,18 +2038,15 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C2922274cd6",
-      "capacityInBytes": 274877906944,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 274877906944
      },
      {
       "sourceDiskId": "6000C29708c91d0",
-      "capacityInBytes": 549755813888,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 549755813888
      },
      {
       "sourceDiskId": "6000C29ebcc3aae",
-      "capacityInBytes": 68719476736,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 68719476736
      }
     ]
    }
@@ -2192,13 +2091,11 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C292200fc24",
-      "capacityInBytes": 68719476736,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 68719476736
      },
      {
       "sourceDiskId": "6000C294c56362e",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      }
     ]
    }
@@ -2244,13 +2141,11 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C294b461bcb",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      },
      {
       "sourceDiskId": "6000C295aadfcf2",
-      "capacityInBytes": 68719476736,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 68719476736
      }
     ]
    }
@@ -2296,13 +2191,11 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C292b9fd688",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      },
      {
       "sourceDiskId": "6000C293da1442d",
-      "capacityInBytes": 274877906944,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 274877906944
      }
     ]
    }
@@ -2347,13 +2240,11 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C29090bb1c5",
-      "capacityInBytes": 274877906944,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 274877906944
      },
      {
       "sourceDiskId": "6000C295a9ef6d9",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      }
     ]
    }
@@ -2398,23 +2289,19 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C29fb92f933",
-      "capacityInBytes": 549755813888,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 549755813888
      },
      {
       "sourceDiskId": "6000C29a6572fcf",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      },
      {
       "sourceDiskId": "6000C292c4d543b",
-      "capacityInBytes": 274877906944,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 274877906944
      },
      {
       "sourceDiskId": "6000C29a2b4e287",
-      "capacityInBytes": 68719476736,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 68719476736
      }
     ]
    }
@@ -2459,13 +2346,11 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C2942601f5f",
-      "capacityInBytes": 1099511627776,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 1099511627776
      },
      {
       "sourceDiskId": "6000C29d6261ea2",
-      "capacityInBytes": 1099511627776,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 1099511627776
      }
     ]
    }
@@ -2510,23 +2395,19 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C299ee03a20",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      },
      {
       "sourceDiskId": "6000C29608b5879",
-      "capacityInBytes": 274877906944,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 274877906944
      },
      {
       "sourceDiskId": "6000C2991b3546e",
-      "capacityInBytes": 1099511627776,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 1099511627776
      },
      {
       "sourceDiskId": "6000C29e113351d",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      }
     ]
    }
@@ -2572,13 +2453,11 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C2984b846c1",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      },
      {
       "sourceDiskId": "6000C2905c488e3",
-      "capacityInBytes": 549755813888,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 549755813888
      }
     ]
    }
@@ -2593,7 +2472,7 @@
   "properties": {
    "policyName": "iic-azl-replicationvaultVMwareToAzStackHCIpolicy",
    "provisioningState": "Succeeded",
-   "protectionState": "PlannedFailoverInProgress",
+   "protectionState": "PlannedFailoverInitiated",
    "protectionStateDescription": "Migration in progress",
    "replicationHealth": "Normal",
    "testFailoverState": "None",
@@ -2623,23 +2502,19 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C29f1347cc6",
-      "capacityInBytes": 274877906944,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 274877906944
      },
      {
       "sourceDiskId": "6000C29241fa36a",
-      "capacityInBytes": 549755813888,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 549755813888
      },
      {
       "sourceDiskId": "6000C296e994348",
-      "capacityInBytes": 1099511627776,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 1099511627776
      },
      {
       "sourceDiskId": "6000C2906d0d194",
-      "capacityInBytes": 549755813888,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 549755813888
      }
     ]
    }
@@ -2685,18 +2560,15 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C29be3352bc",
-      "capacityInBytes": 274877906944,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 274877906944
      },
      {
       "sourceDiskId": "6000C2961b5688a",
-      "capacityInBytes": 549755813888,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 549755813888
      },
      {
       "sourceDiskId": "6000C295547c0d3",
-      "capacityInBytes": 549755813888,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 549755813888
      }
     ]
    }
@@ -2747,8 +2619,7 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C297799d36b",
-      "capacityInBytes": 549755813888,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 549755813888
      }
     ]
    }
@@ -2799,13 +2670,11 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C293752b09d",
-      "capacityInBytes": 68719476736,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 68719476736
      },
      {
       "sourceDiskId": "6000C299e4caf02",
-      "capacityInBytes": 274877906944,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 274877906944
      }
     ]
    }
@@ -2820,7 +2689,7 @@
   "properties": {
    "policyName": "iic-azl-replicationvaultVMwareToAzStackHCIpolicy",
    "provisioningState": "Succeeded",
-   "protectionState": "PlannedFailoverInProgress",
+   "protectionState": "PlannedFailoverInitiated",
    "protectionStateDescription": "Migration in progress",
    "replicationHealth": "Normal",
    "testFailoverState": "None",
@@ -2850,23 +2719,19 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C29b2fc1427",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      },
      {
       "sourceDiskId": "6000C29fc5f739c",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      },
      {
       "sourceDiskId": "6000C29f25d7d22",
-      "capacityInBytes": 68719476736,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 68719476736
      },
      {
       "sourceDiskId": "6000C29445b8a8c",
-      "capacityInBytes": 68719476736,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 68719476736
      }
     ]
    }
@@ -2912,23 +2777,19 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C29cbcf337e",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      },
      {
       "sourceDiskId": "6000C297eb22eb6",
-      "capacityInBytes": 549755813888,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 549755813888
      },
      {
       "sourceDiskId": "6000C299533b1cf",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      },
      {
       "sourceDiskId": "6000C2973ef777b",
-      "capacityInBytes": 549755813888,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 549755813888
      }
     ]
    }
@@ -2973,18 +2834,15 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C2939e16d31",
-      "capacityInBytes": 68719476736,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 68719476736
      },
      {
       "sourceDiskId": "6000C29d7e9ad13",
-      "capacityInBytes": 549755813888,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 549755813888
      },
      {
       "sourceDiskId": "6000C29cf49d803",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      }
     ]
    }
@@ -2999,7 +2857,7 @@
   "properties": {
    "policyName": "iic-azl-replicationvaultVMwareToAzStackHCIpolicy",
    "provisioningState": "Succeeded",
-   "protectionState": "PlannedFailoverInProgress",
+   "protectionState": "PlannedFailoverInitiated",
    "protectionStateDescription": "Migration in progress",
    "replicationHealth": "Normal",
    "testFailoverState": "None",
@@ -3029,8 +2887,7 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C29a68b8554",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      }
     ]
    }
@@ -3081,8 +2938,7 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C299183abaf",
-      "capacityInBytes": 549755813888,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 549755813888
      }
     ]
    }
@@ -3128,13 +2984,11 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C29170145c4",
-      "capacityInBytes": 549755813888,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 549755813888
      },
      {
       "sourceDiskId": "6000C298e4a3463",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      }
     ]
    }
@@ -3180,13 +3034,11 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C294598b9c5",
-      "capacityInBytes": 68719476736,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 68719476736
      },
      {
       "sourceDiskId": "6000C2960a98325",
-      "capacityInBytes": 549755813888,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 549755813888
      }
     ]
    }
@@ -3232,13 +3084,11 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C2920cfc337",
-      "capacityInBytes": 68719476736,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 68719476736
      },
      {
       "sourceDiskId": "6000C29958f49e6",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      }
     ]
    }
@@ -3283,13 +3133,11 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C291ed7a376",
-      "capacityInBytes": 1099511627776,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 1099511627776
      },
      {
       "sourceDiskId": "6000C29c042b718",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      }
     ]
    }
@@ -3335,8 +3183,7 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C29ef0e2e5a",
-      "capacityInBytes": 1099511627776,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 1099511627776
      }
     ]
    }
@@ -3387,18 +3234,15 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C291c77be31",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      },
      {
       "sourceDiskId": "6000C290d368baa",
-      "capacityInBytes": 68719476736,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 68719476736
      },
      {
       "sourceDiskId": "6000C2914fd016d",
-      "capacityInBytes": 1099511627776,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 1099511627776
      }
     ]
    }
@@ -3444,13 +3288,11 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C29c722113a",
-      "capacityInBytes": 137438953472,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 137438953472
      },
      {
       "sourceDiskId": "6000C2916f8b417",
-      "capacityInBytes": 549755813888,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 549755813888
      }
     ]
    }
@@ -3496,18 +3338,15 @@
     "protectedDisks": [
      {
       "sourceDiskId": "6000C2971526362",
-      "capacityInBytes": 1099511627776,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 1099511627776
      },
      {
       "sourceDiskId": "6000C29343117a9",
-      "capacityInBytes": 274877906944,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 274877906944
      },
      {
       "sourceDiskId": "6000C2934c0ba48",
-      "capacityInBytes": 549755813888,
-      "diskFileFormat": "VHDX"
+      "capacityInBytes": 549755813888
      }
     ]
    }

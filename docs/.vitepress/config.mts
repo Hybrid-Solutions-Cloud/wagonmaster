@@ -19,6 +19,7 @@ const manifestSidebar = [
       { text: 'How to use', link: '/manifest/usage' },
       { text: 'Security and access', link: '/manifest/security' },
       { text: 'API reference', link: '/manifest/api-reference' },
+      { text: 'Design for open items', link: '/manifest/design' },
     ],
   },
   {
@@ -38,6 +39,7 @@ const waypointSidebar = [
     items: [
       { text: 'Overview', link: '/waypoint/' },
       { text: 'Waypoint 1.0 plan', link: '/waypoint/plan' },
+      { text: 'Design for open items', link: '/waypoint/design' },
       { text: 'Live demo (1.0)', link: '/waypoint-1-demo/index.html', target: '_blank' },
       { text: 'Open Waypoint 1.0', link: '/waypoint-1/index.html', target: '_blank' },
       { text: '0.x demo: migrating to Azure', link: '/waypoint-demo/index.html', target: '_blank' },
@@ -114,6 +116,8 @@ const projectSidebar = [
       { text: 'About', link: '/project/about' },
       { text: 'Roadmap', link: '/project/roadmap' },
       { text: 'Backlog plans', link: '/project/backlog-plans' },
+      { text: 'Design coverage', link: '/project/coverage' },
+      { text: 'Azure Catalyst facts', link: '/project/azure-catalyst-facts' },
       { text: 'Changelog', link: '/project/changelog' },
       { text: 'License', link: '/project/license' },
     ],
