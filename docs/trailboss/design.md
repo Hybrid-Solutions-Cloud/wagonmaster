@@ -186,7 +186,7 @@ Plan, Monitor and Run work without these. Until they exist, people use Teams, th
 | A console of its own, not Waypoint | Waypoint needs no server and no rights. A front end that acts needs both | `src/trailboss/console/`, reusing Waypoint's React components so the two look like one product |
 | The API works on the same files | The controller does not change, and approvals by file keep working | `src/trailboss/api/`, with a version number on every format |
 | Sign in with Microsoft Entra ID | An approval then records a signed in person, not a typed name | Roles to read, to approve and to stop |
-| Hosted in the customer's network, apart from the controller | Code on a VM can use every identity on it [M12] | The hosting service is still to be researched |
+| Runs in the customer's network, apart from the controller, and only for the migration. No hosted service | Trailboss is not an always running service. Code on a VM can use every identity on it [M12] | Proposed: on the monitor VM ([research](/trailboss/research/api-hosting-and-sign-in)) |
 
 **One place for the server and its data.** For each server, one view and one API answer show the server move and the data copy side by side: state, progress, errors and what is waited for. This holds for any copy tool, so a file module has to report its status and take start and stop through the engine.
 

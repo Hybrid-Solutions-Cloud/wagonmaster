@@ -53,7 +53,7 @@ Record a set of made up blobs (plan, journal, approvals, status). The router is 
 2. Router and read handlers in `src/trailboss/api/`, with Pester tests on the recorded set.
 3. Token and role check in front of every handler (from #120).
 4. Problem answers, `ETag` and paging.
-5. Lab test of the whole path through the private endpoint.
+5. Lab test of the whole path from the private network to the monitor VM.
 
 ## Open
 

@@ -9,7 +9,7 @@ Everything here is a recommendation. Nothing is decided until the owner says so.
 | Page | Issues | Recommendation in one line |
 | --- | --- | --- |
 | [File versions](/trailboss/research/file-versions) | #119 | A whole number `schema` in every file and line. Each reader says what refusing means, and it fails closed |
-| [API hosting and sign in](/trailboss/research/api-hosting-and-sign-in) | #120 | Azure Functions (PowerShell) on a private endpoint. Entra ID app roles. Writes go to storage as the signed in person |
+| [API hosting and sign in](/trailboss/research/api-hosting-and-sign-in) | #120 | On the monitor VM, for the length of the migration. No hosted service. Entra ID app roles. Writes go to storage as the signed in person |
 | [API calls](/trailboss/research/api-calls) | #121 | A small HTTP API over the files, reusing the readers the monitor has |
 | [Console, approvals and stop switch](/trailboss/research/console-and-approvals) | #122, #123 | A second React app that imports Waypoint components. Approvals are the same files as today |
 | [Start, pause and retry](/trailboss/research/control-requests) | #134 | Requests are files the controller can read and cannot write. "Hold" and "pause replication" are two different things |

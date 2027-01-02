@@ -1,26 +1,25 @@
 # Research: where the API runs and how people sign in (#120)
 
-Written 2027-01-01. Done when, from the issue: "The choice and its sources are in the decision record". This page is the research and a proposed record. The owner accepts it before it goes into the [decision record](/trailboss/decisions). Needs #119.
+Written 2027-01-01. Done when, from the issue: "The choice and its sources are in the decision record". This page is the research and a proposed record. The owner has ruled one point: Trailboss is not an always running service, so no hosted service is built for the API. The owner accepts the rest before it goes into the [decision record](/trailboss/decisions). Needs #119.
 
 ## Requirements taken from the design
 
-Private to the customer's network. Apart from the controller and monitor VMs, because code on a VM can use every identity on it ([design](/trailboss/design#console-and-api-later-stage)). Sign in with Entra ID. Roles to read, approve and stop. PowerShell 7. Reuse of the checks that already exist (`Test-HCSApprovalContent`, the readers). Nothing needs it for a migration to run (R18).
+Private to the customer's network. It lasts as long as the migration and no longer, as the two VMs do. Apart from the controller, because code on a VM can use every identity on it ([design](/trailboss/design#console-and-api-later-stage)). Sign in with Entra ID. Roles to read, approve and stop. PowerShell 7. Reuse of the checks that already exist (`Test-HCSApprovalContent`, the readers). Nothing needs it for a migration to run (R18).
 
 ## Hosting options
 
 | Option | For | Against |
 | --- | --- | --- |
-| **A. Azure Functions, PowerShell, Flex Consumption. Recommended** | PowerShell is a supported language, so the existing code runs as it is [H1][H2]. Inbound private endpoint and outbound virtual network integration [H3][H4]. Built in sign in [H6]. No server to patch | Modules must be shipped with the app, managed dependencies are not supported [H2]. Needs its own host storage account [H5]. Not in every region (check before choosing). Delay on first call after idle: NOT VERIFIED, not measured |
-| B. Azure Functions, Premium plan | Same code, warm instances, also has private endpoints [H3] | A plan that is paid for when idle. Take it if A is not in the region or the first call delay is not acceptable |
-| C. App Service web app | Private endpoint and virtual network integration, Basic plan and up [H7][H8] | We have found no built in PowerShell stack, so it would mean our own container image to build and patch. NOT VERIFIED that none exists |
-| D. Container Apps | Private endpoints, managed identity, built in sign in [H9][H10] | Our own image with our own PowerShell web server. An image to patch and a registry to run |
-| E. A third small VM | Same tools as the controller | An operating system and a web server to look after. TLS certificate by hand |
-| F. On the monitor or controller VM | Nothing new | **Rejected.** A fault in the web code would have that VM's identity |
-| G. No server: the console is static files and the browser reads and writes Blob storage with the person's token | Nothing to host but files, no API identity at all. Storage has CORS rules for browsers [H11] | Breaks "one API for both" (R20): scripts and ticket tools get no API. Every rule is written again in TypeScript. This is the honest alternative if R20 is dropped |
+| **On the monitor VM. Recommended** | Already built, always installed and removed with the migration. Its identity only reads Azure, so a fault in the web code cannot move or delete a server. Nothing new to pay for | The VM needs a small PowerShell web service (which one is picked at build), a TLS certificate and an inbound port. Sign in tokens are checked by our own code |
+| On the controller VM | Already built | **Rejected.** Run is optional, and a fault in the web code would have the right to move servers |
+| A third small VM | Keeps the web code away from both identities | One more machine to build, patch and remove |
+| Azure Functions [H1][H3][H6] | No server to patch, built in sign in | **Rejected by the owner's ruling:** a hosted service of its own, beside a solution that runs only for a migration |
+| App Service or Container Apps [H7][H9] | Built in sign in | Rejected for the same reason, and each needs a web app or image to look after |
+| No server: the browser reads and writes Blob storage with the person's token [H11] | Nothing to host but files | Breaks "one API for both" (R20): scripts and ticket tools get no API |
 
-**Proposed shape for A.** One function app in its own resource group. Private endpoint in, public access off. Virtual network integration out, to the storage private endpoint. It serves both the API and the console's built files, so there is one address and no CORS. Host storage is a separate account, reached with a managed identity, shared key off [H5]. PowerShell 7.6: 7.4 reached end of support on 10 November 2026 [H12] and Functions lists 7.6 [H1]. The integration subnet is delegated to `Microsoft.App/environments`, and Microsoft strongly recommends /27 or larger [H4].
+**Shape.** One web service on the monitor VM serves the API and the console's built files, so there is one address and no CORS. It listens on the private network only. It runs as its own operating system user. It reaches storage through the private endpoint the monitor already uses.
 
-The controller's identity gets no role on this resource group, for the same reason it has none on the storage account's group: whoever can change the API's code can act as its users.
+**What this costs.** A fault in the web code has the monitor's identity: it can read the project, read the alert address and write `status`, including the monitor's time stamp that the controller checks before a move. It cannot write an approval. If only one VM is allowed, both run there; the API is then not installed, because it would share the controller's identity.
 
 ## Sign in
 
@@ -43,7 +42,8 @@ The controller's identity gets no role on this resource group, for the same reas
 | The API writes with its own identity that may add to `approvals` | Any approval, in any name, at any time | Rejected |
 
 - The on behalf of flow works for users, not for apps, and uses delegated permissions only [S8].
-- The API needs no secret: a user assigned managed identity can be the app registration's federated credential [S9].
+- The API needs no secret: a user assigned managed identity on the VM can be the app registration's federated credential [S9].
+- A fault in the web code could also misuse the tokens of the people signed in at that moment.
 - The person needs the storage role as well as the app role. The design's approvers group already has add rights on `approvals`.
 - With `StorageBlobLogs` turned on, storage records the object ID of whoever wrote each blob [S10]. That is a record of who wrote each approval, which [specification 5.4](/trailboss/specification#_5-4-the-limit-of-this-method) says is missing. It is not a signature, and logging is best effort [S11], so an entry can be missing. It also needs a Log Analytics workspace, which the design does not otherwise need, so it stays optional.
 - Reading uses the API's own identity with read on `plan`, `status`, `journal`, `approvals` and `control`. Not on `evidence`, which holds file names.
@@ -56,17 +56,17 @@ The plan holds approver names, and `New-WagonmasterApproval.ps1` writes the sign
 
 ## Proposed decision record text
 
-> **Where does the API run and how do people sign in?** Azure Functions (PowerShell 7.6) with a private endpoint, serving the API and the console. Entra ID sign in, app roles Read, Approve and Stop. Writes are made on behalf of the signed in person, so the API's identity cannot add an approval. What would change the answer: the region has no Flex Consumption (use Premium), or the customer forbids PaaS (use a third VM).
+> **Where does the API run and how do people sign in?** On the monitor VM, serving the API and the console on the private network, for the length of the migration. Entra ID sign in, app roles Read, Approve and Stop. Writes are made on behalf of the signed in person, so the API's own identity cannot add an approval. What would change the answer: a security review finds the web code should not share a VM with the monitor (use a third VM).
 
 ## What it needs from a customer
 
-A subnet for the private endpoint and one for integration, private DNS, two app registrations with admin consent, a function app, a host storage account, and someone to assign roles. Nothing in this list is needed to run a migration.
+An inbound rule to the monitor VM, a name for it in private DNS, a TLS certificate, two app registrations with admin consent, and someone to assign roles. Nothing in this list is needed to run a migration.
 
 ## Build tasks
 
 1. Owner accepts the record text.
-2. `src/trailboss/api/`: function app skeleton, token and role check in one place, with tests on made up claims.
-3. Bicep for app, host storage, private endpoints, identity. Rights added to `rights.json`.
+2. `src/trailboss/api/`: web service skeleton, token and role check in one place, with tests on made up claims.
+3. Install steps for the service on the monitor VM, Linux and Windows. Rights added to `rights.json`.
 4. Script that creates the two app registrations and roles, run by the customer. It signs in to Entra, so it is confirmed with the owner before it is run.
 5. Lab test: on behalf of write with a person who has, and one who lacks, each role.
 6. Security page entries (see [Guide and security page](/trailboss/research/guide-and-security-page)).
