@@ -303,7 +303,7 @@ The [full Trailboss design](/trailboss/full-design/) would add the rights below.
 | Controller | Add on each worker's `work` container and read on its `results` container. With managed disks as a data target: attach and detach of data disks, on the copy worker and the new VM only |
 | Monitor | Read on each worker's `results` container |
 | Tool worker, one identity each | Read on `plan`, `approvals` and its own `work` container. Write on its own `results` container. Read on one secret in Key Vault |
-| API | None. It would read and write as the person who signed in |
+| API | It would read and write storage as the person who signed in. It runs on the monitor VM and can use that VM's identity as its proof to Entra ID, so a hole in the web code would also get the Monitor's rights: read in Azure, write of the status file, and the alert address |
 | Viewers, a new group | Read on `plan`, `approvals`, `journal`, `status` and `control` |
 | Approvers | Read on `approvals`, beside the add they have |
 
