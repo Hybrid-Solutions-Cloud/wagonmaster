@@ -292,6 +292,21 @@ The roles, the calls and what only a live test can prove are on [Trailboss secur
 
 Trailboss Plan needs no rights in Azure. The full list is in [Trailboss design, identities and rights](/trailboss/design#identities-and-rights).
 
+### Recommended and not built
+
+The [full Trailboss design](/trailboss/full-design/) would add the rights below. **None of them exists in any template, script or role today**, the owner has not accepted them, and none has been tried. Manifest and Waypoint need nothing new.
+
+| Identity | Rights it would add |
+| --- | --- |
+| Controller | Add on each worker's `work` container and read on its `results` container. With managed disks as a data target: attach and detach of data disks, on the copy worker and the new VM only |
+| Monitor | Read on each worker's `results` container |
+| Tool worker, one identity each | Read on `plan`, `approvals` and its own `work` container. Write on its own `results` container. Read on one secret in Key Vault |
+| API | None. It would read and write as the person who signed in |
+| Viewers, a new group | Read on `plan`, `approvals`, `journal`, `status` and `control` |
+| Approvers | Read on `approvals`, beside the add they have |
+
+The reasons are on [Core, identities](/trailboss/full-design/core#identities). The Azure Local, database and file modules would need rights of their own in the target, listed on the page of each module. This page is updated again when any of it is built.
+
 ## Handling the exported data
 
 The export is customer confidential. It holds server names, IP addresses, operating system versions, installed software, SQL Server instance and database names, and cost estimates.

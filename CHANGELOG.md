@@ -6,6 +6,8 @@ All notable changes to this repository are recorded here. Each tool is versioned
 
 ### Unreleased
 
+- Full design of everything Trailboss is meant to become, recommended and not built: core, data modules, API and console, checks, report, tickets, MCP, planning, Azure VMware Solution, Azure Local, Hyper-V and databases, with diagrams, the lab tests, a build plan and a page that covers every open Trailboss issue. Pages in `docs/trailboss/full-design/`. Nothing was run in a lab or against Azure.
+- The docs site now draws Mermaid diagrams.
 - Owner's answers recorded in the research: approvals through the API, no ticket tool ever opens a gate, and as much automation as possible for Azure VMware Solution and Hyper-V targets. Nothing built.
 - Trailboss API, not built: no hosted service, because Trailboss runs only for a migration. The research now proposes the monitor VM instead of Azure Functions.
 - Research, nothing built or tested: how Trailboss would do VMware to Azure and target choice (#81, #39), Azure VMware Solution (#124, #82), Azure Local with readiness and the Surveyor file (#125, #37, #38), Hyper-V (#126, #83), databases (#127) and more file modules (#118, #135, #128). Options, proposals, lab tests and build tasks in `docs/trailboss/research/`.

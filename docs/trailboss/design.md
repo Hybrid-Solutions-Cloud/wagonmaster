@@ -4,7 +4,7 @@
 [Trailboss Plan](/trailboss/plan), [Trailboss Monitor](/trailboss/monitor), and [Trailboss Run](/trailboss/run) with its VMware server module, are built, not released, and tested on stand-ins and recorded answers only. Nothing else on this page is built, and nothing has run against Azure. The owner accepted it on 2027-01-01, with a console and an API as a later stage. The older wording elsewhere [has been changed](#wording-changed-when-this-was-accepted) to match. Last updated 2027-01-01.
 :::
 
-Related pages: [Migration modules](/trailboss/modules), [Specification](/trailboss/specification), [Decision record](/trailboss/decisions).
+Related pages: [Full design, recommended](/trailboss/full-design/), [Migration modules](/trailboss/modules), [Specification](/trailboss/specification), [Decision record](/trailboss/decisions).
 
 Marks such as **[M1]** point to the sources at the end. **NOT VERIFIED** means no page read confirms it, and a lab test has to. Every name, address and ID in an example is made up.
 

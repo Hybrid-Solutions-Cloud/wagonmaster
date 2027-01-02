@@ -52,6 +52,25 @@ const trailbossSidebar = [
     items: [
       { text: 'Overview (planned)', link: '/trailboss/' },
       { text: 'Design (accepted)', link: '/trailboss/design' },
+      {
+        text: 'Full design (recommended)',
+        collapsed: false,
+        items: [
+          { text: 'Overview', link: '/trailboss/full-design/' },
+          { text: 'Core: plan, monitor, run', link: '/trailboss/full-design/core' },
+          { text: 'Files and other data', link: '/trailboss/full-design/data-modules' },
+          { text: 'API, console and control', link: '/trailboss/full-design/api-and-console' },
+          { text: 'Checks, report, tickets, MCP', link: '/trailboss/full-design/checks-report-tickets-mcp' },
+          { text: 'Planning solutions', link: '/trailboss/full-design/planning' },
+          { text: 'Azure VMware Solution', link: '/trailboss/full-design/azure-vmware-solution' },
+          { text: 'Azure Local', link: '/trailboss/full-design/azure-local' },
+          { text: 'Hyper-V', link: '/trailboss/full-design/hyper-v' },
+          { text: 'Databases', link: '/trailboss/full-design/databases' },
+          { text: 'Lab tests', link: '/trailboss/full-design/lab' },
+          { text: 'Build plan', link: '/trailboss/full-design/build-plan' },
+          { text: 'Issue coverage', link: '/trailboss/full-design/coverage' },
+        ],
+      },
       { text: 'Plan builder and check', link: '/trailboss/plan' },
       { text: 'Monitor', link: '/trailboss/monitor' },
       { text: 'Run', link: '/trailboss/run' },
@@ -108,6 +127,18 @@ export default defineConfig({
   lang: 'en-US',
   cleanUrls: true,
   lastUpdated: true,
+
+  markdown: {
+    // A ```mermaid block becomes a diagram, drawn in the browser by theme/Mermaid.vue.
+    config: (md) => {
+      const fence = md.renderer.rules.fence!
+      md.renderer.rules.fence = (tokens, index, options, env, self) => {
+        if (tokens[index].info.trim() !== 'mermaid') return fence(tokens, index, options, env, self)
+        const code = encodeURIComponent(tokens[index].content).replace(/'/g, '%27')
+        return `<Mermaid id="mermaid-${index}" code="${code}" />`
+      }
+    },
+  },
 
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}favicon.svg` }],

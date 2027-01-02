@@ -60,7 +60,7 @@ The [Trailboss design](/trailboss/design) goes further: Trailboss also monitors 
 
 ## Later: more for Trailboss
 
-Not started. Each is designed before any code. The [targets and modules](/trailboss/research/) have been researched, and so have [application checks, the sign off report, the ticket and change tools, the console and the API](/trailboss/research/later-stage-overview). Nothing in that research is accepted or built.
+Not started. Each is designed before any code. The [targets and modules](/trailboss/research/) have been researched, and so have [application checks, the sign off report, the ticket and change tools, the console and the API](/trailboss/research/later-stage-overview). The [full design](/trailboss/full-design/) brings it together, with the lab tests and the build order. Nothing in the research or the full design is accepted or built.
 
 - **More targets for Trailboss Run:** Azure VMware Solution, Azure Local and Hyper-V
 - **More modules:** databases, more kinds of file share, and application checks after cutover
