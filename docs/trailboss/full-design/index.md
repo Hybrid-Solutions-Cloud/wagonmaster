@@ -22,6 +22,7 @@ Every name, address and ID in an example is made up. Microsoft renamed Azure Mig
 | --- | --- |
 | [Core](/trailboss/full-design/core) | Plan, Monitor, Run, the tool worker, storage, identities, network, states, gates, server move, server plus data move, failures |
 | [Files and other data](/trailboss/full-design/data-modules) | One contract for every copy tool, the kinds of data target, drive setup on the new VM, each file module, copy tool shortlist |
+| [A server and its file data, one control](/trailboss/full-design/coupled-copy) | The pair of a server move and its data copy: the copy agent, ready to cut over, the window, rehearsal, going back, and what Manifest and Waypoint gain |
 | [API, console and control](/trailboss/full-design/api-and-console) | Where it runs, sign in, calls, approvals, hold, start, pause, retry |
 | [Checks, report, tickets, MCP](/trailboss/full-design/checks-report-tickets-mcp) | Application checks, sign off report, ticket events, model access |
 | [Planning solutions](/trailboss/full-design/planning) | Target choice, readiness, and the report for each migration path |

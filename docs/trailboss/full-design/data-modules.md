@@ -1,7 +1,7 @@
 # Full design: files and other data
 
 ::: info Recommended, not built
-Part of the [full design](/trailboss/full-design/). Only the [copy check and the path script](/trailboss/file-servers) exist, tested on stand-ins. The copy tool is **not chosen**: the owner prefers a free or open source tool that an API or PowerShell can drive, with robocopy as the last resort. Last updated 2027-01-01.
+Part of the [full design](/trailboss/full-design/). Only the [copy check and the path script](/trailboss/file-servers) exist, tested on stand-ins. The copy tool is **not chosen**: the owner prefers a free or open source tool that an API or PowerShell can drive, with robocopy as the last resort. For a Windows file server moved together with its VM, the page [a server and its file data, one control](/trailboss/full-design/coupled-copy) now designs the robocopy adapter in full. Last updated 2027-01-02.
 :::
 
 ## The idea
