@@ -173,7 +173,7 @@ The agent checks hold, gate and plan hash itself before a verb that is gated, wi
 | Direction | Switches |
 | --- | --- |
 | Forward, `seed` and `watch` | `/E /B /IT /COPY:DATSO /DCOPY:DAT /MT:<threads> /R:2 /W:1 /XJ /XF "<marker>" /XD "System Volume Information" "$RECYCLE.BIN" "DfsrPrivate" "~snapshot" /NP /NDL /BYTES /UNILOG:<log>`. **Nothing is removed** |
-| Forward, `finalPass` | The same with `/MIR` in place of `/E` |
+| Forward, `finalPass` | The same with `/MIR` in place of `/E`, and `/SECFIX`, so that a change of permissions or owner alone is carried: robocopy otherwise skips a file whose data, times and attributes are unchanged |
 | Reverse, target to source | `/E /B /IT /COPY:DATSO /DCOPY:DAT /MT:<threads> /R:2 /W:1 /XJ` and the same exclusions and log. **No `/MIR` and no `/PURGE`** |
 | List | The same as the direction asked for, with `/L` |
 
@@ -470,8 +470,8 @@ C is the controller, A the copy agent, H a person who confirms.
 | Step | By | 2 | 3 | 4 |
 | --- | --- | --- | --- | --- |
 | B1 Hold on the item. GF from both sides, naming the kind | H | Yes | Yes | Yes |
-| B2 `list` of the share against the cutover list | A | Must be equal | Must differ | Must differ |
-| B3 Users off the share: DFS target offline, **write access to the share removed and open sessions closed** (a DFS change alone leaves them, and direct paths, working), `usersOffShare`. The storage owner then takes a snapshot of the volume, `shareSnapshot` | H | | | Yes |
+| B2 `list` of the share against the cutover list. **Kind 2: after B3**, so that nobody can write between the check and the switch | A | Must be equal | Must differ | Must differ |
+| B3 Users off the share: DFS target offline, **write access to the share removed and open sessions closed** (a DFS change alone leaves them, and direct paths, working), `usersOffShare`. **Kind 2 needs this too**, and the write fence stays until the old target serves again. For kind 4 the storage owner then takes a snapshot of the volume, `shareSnapshot` | H | Yes | | Yes |
 | B4 New VM: services stopped, then stopped and deallocated. The controller reads the power state | C or H | Yes | Yes | Yes |
 | B5 Source protected: snapshot or backup of the source VM, `sourceProtected`. Source untouched since the move, `sourceUntouched` | H | Yes | Yes | Yes |
 | B6 Source started in vCenter, `sourceStarted`. The agent must see it answer, and the new VM must still be deallocated | H, A, C | Yes | Yes | Yes |
@@ -633,7 +633,7 @@ P1 to P7 give the coupled move. P8 and P9 make it safe to use. P11 is last on pu
 | CC-1 | The disk ID that `Get-Disk` shows on the server against the ID in discovery | They match for every disk, or the mapping rule is written down |
 | CC-2 | Replication with the operating system disk only, then migration | The item shows one protected disk. The new VM starts with one disk and its services on manual |
 | CC-3 | `seed` and `watch` on a real data set | Percentages are right against a hand count. Permissions and owners pass the copy check |
-| CC-4 | Every guard: wrong direction, no marker, empty source, too many deletes, `~snapshot` shown, the source cut off in the middle of a watch pass and of a final pass, the marker after a final pass | Each one refuses, and nothing is deleted |
+| CC-4 | Every guard: wrong direction, no marker, empty source, too many deletes, `~snapshot` shown, the source cut off in the middle of a watch pass and of a final pass, the marker after a final pass, a permission change alone | Each one refuses, and nothing is deleted |
 | CC-5 | Pause, resume and stop in the middle of a copy. Service restart. Power off in a pass | The copy carries on or runs again. No file is half written at the end |
 | CC-6 | Break each condition of ready in turn | Not ready, with the right reason |
 | CC-7 | One full coupled move | The order holds. Every time is recorded: final pass, check, migration, path script |
