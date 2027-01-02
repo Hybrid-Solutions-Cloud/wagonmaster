@@ -38,7 +38,7 @@ Written 2027-01-01. The issue: open, update and close tickets and change records
 
 ## Decisions for the owner
 
-Which tool first. Whether an event should be allowed to carry server names outside the tenant. Whether a ticket may ever open a gate (recommended: no).
+Which tool first. Whether an event should be allowed to carry server names outside the tenant. The owner has answered that a ticket tool never opens a gate.
 
 ## Sources
 

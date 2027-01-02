@@ -44,16 +44,24 @@ Everything here is a recommendation. Nothing is decided until the owner says so.
 | The journal is folded into a state in two places (`Read-HCSJournal` and `Get-HCSServerState`) | A third copy in the API would drift | [API calls](/trailboss/research/api-calls) |
 | PowerShell 7.4 reached end of support on 10 November 2026 | The API should target 7.6, and the scripts' stated minimum should be checked | [Hosting](/trailboss/research/api-hosting-and-sign-in) |
 
+## Owner's answers, 2027-01-01
+
+| Question | Answer |
+| --- | --- |
+| May approvals be given through the API? | **Yes**, now that there is an API. As the signed in person, and after the security review in #123 |
+| May a ticket tool open a gate? | **No** |
+| Should the first version for Azure VMware Solution and Hyper-V targets only track steps a person does? | **No. Include as much automation as possible now.** A person's step, checked by Trailboss, stays only where no tool can be driven |
+
 ## Decisions only the owner can make
 
 Each page explains its own. The recommendation is in brackets.
 
 1. Accept the hosting and sign in choice, or drop the "one API for both" requirement and let the console read storage directly. (Accept.)
 2. Add approver object IDs to the plan file, as plan schema 2. (Yes.)
-3. May the API offer approvals at all, given that the security review in #123 is a condition? (Yes, as the signed in person only.)
+3. May the API offer approvals? **Answered: yes**, as the signed in person, after the security review in #123.
 4. Offer real replication pause as well as hold. (Yes, after a lab test.)
 5. Where application checks are written: in the plan file or in their own file. (Own file.)
 6. Which ticket tool gets the first direct adapter. (The owner names it. None before that.)
-7. May a ticket tool ever open a gate? (No.)
+7. May a ticket tool ever open a gate? **Answered: no.**
 8. Which of the three parts of #101 is built first. (The MCP server.)
 9. Is there any recorded Trailboss data that must stay readable when versions are added? (No, nothing is released.)

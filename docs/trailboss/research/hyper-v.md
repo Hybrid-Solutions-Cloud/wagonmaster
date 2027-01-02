@@ -8,7 +8,7 @@ Nothing here is built or tested. This is desk research from public pages, last u
 
 - **Planning (#83)** can be built from discovery data. It finds blockers and work to do. It cannot prove that a VM will boot.
 - **Run (#126)** has three usable converters: System Center Virtual Machine Manager (VMM), Veeam, and the Windows Admin Center (WAC) VM Conversion extension.
-- **Recommendation:** an operator mode first (a person runs the converter, Trailboss gates it and verifies the result), then a Veeam or VMM adapter, chosen by what the owner's users already have.
+- **Owner's ruling, 2027-01-01:** include as much automation as possible now. So both the Veeam and the VMM adapters are in scope from the start, with operator mode (a person runs the converter, Trailboss gates it and verifies the result) for what cannot be driven, such as the WAC extension.
 - Azure Catalyst (formerly Azure Migrate) migrates to Azure and to Azure Local [HV13] [HV14]. No page read offers Windows Server Hyper-V as a target.
 
 ## Ways to move a VM (#126)
@@ -168,7 +168,7 @@ Its own report, not a Waypoint tab:
 | 4 | Operator mode for Run: request, gates, record | Task 3, Trailboss engine | Dry run passes; nothing changes without approval |
 | 5 | Read only Hyper-V verifier (`Test-Done`) | Hyper-V lab | Detects a wrong generation, missing disk and wrong VLAN |
 | 6 | Lab tests HV-1 to HV-6 | VMware, Hyper-V, VMM or Veeam | Results recorded |
-| 7 | One converter adapter (Veeam or VMM) | Task 6, owner choice | One Windows and one Linux VM moved through all gates |
+| 7 | Both converter adapters, Veeam and VMM | Task 6, owner choice | One Windows and one Linux VM moved through all gates |
 | 8 | Guest preparation scripts and guide | Task 6 | IP and disks restored in the lab |
 
 ## Sources
@@ -208,8 +208,8 @@ All read 2027-01-01. "Fetched" means the page text was read; "search" means only
 
 ## Open questions for the owner
 
-1. Which converters do your users have: VMM, Veeam, neither? This decides the first adapter.
-2. Is operator mode (a person converts, Trailboss gates and verifies) an acceptable first release?
+1. Which converters do your users have: VMM, Veeam, neither? This decides which adapter is proved first.
+2. Is operator mode an acceptable first release? **Answered: no.** Both adapters are in scope.
 3. May Run use a preview tool at all?
 4. Where does Trailboss keep its state for a move with no Azure: an Azure storage account as now, or a file share?
 5. Should planning ever size the target cluster, or only show totals?
