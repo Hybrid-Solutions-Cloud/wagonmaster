@@ -6,45 +6,43 @@ Part of the [full design](/trailboss/full-design/). The owner has ruled that the
 
 The research behind this page: [hosting and sign in](/trailboss/research/api-hosting-and-sign-in), [calls](/trailboss/research/api-calls), [console and approvals](/trailboss/research/console-and-approvals), [control](/trailboss/research/control-requests). Where this page differs, it says so.
 
-## Where it runs
+## Install
+
+One script, on a Linux or a Windows Azure VM. It installs the monitor, and with `-Api` the API and console as well. Nothing else has to be installed first for the API: the release carries it as a ready built single file for each operating system, with .NET inside [[A1]](#sources).
 
 ```mermaid
 flowchart TB
   person["Person in a browser, or a script"] -->|"TCP 443, private network"| web
-  subgraph monvm["Monitor VM"]
-    subgraph webuser["User: trailboss-web"]
-      web["Web service: API and console files"]
-    end
-    subgraph proof["User: trailboss-proof"]
-      helper["Proof helper, every 30 minutes"]
-    end
-    subgraph monuser["User: trailboss-monitor"]
-      mon["Monitor"]
-    end
-    file["Proof file in memory, readable by the web user"]
-    imds["Azure metadata address"]
+  subgraph monvm["Monitor VM, Linux or Windows"]
+    web["API and console: one file, one service"]
+    mon["Monitor"]
   end
-  helper --> imds
-  mon --> imds
-  web -. "blocked" .-x imds
-  helper --> file --> web
-  web -->|"person's token and proof"| entra["Microsoft Entra ID"]
+  web -->|"proves it is the API with the VM's managed identity"| entra["Microsoft Entra ID"]
   entra -->|"storage token for that person"| web
   web -->|"as that person"| storage[("Storage account")]
 ```
 
+| Step of the script | Linux | Windows |
+| --- | --- | --- |
+| Put the file and the console in place | One folder | One folder |
+| Run it at start | A systemd service | A Windows service |
+| Open the port | TCP 443, private network | TCP 443, private network |
+| Identity | The VM's managed identity | The same |
+
 | Choice | Why this is our choice | How it gets done | Alternatives, and why not | What would change it |
 | --- | --- | --- | --- | --- |
-| **On the monitor VM, as its own user** | That VM exists for the whole migration and no longer. Its identity cannot move a server | An install option of the monitor. Console files are served from the same address, so the browser needs no cross origin rule | Controller VM: rejected, a fault would sit beside the migration rights. Hosted service: ruled out. Third VM: one more machine | The security review asks for a VM of its own. The install then goes there unchanged |
-| **The web user cannot reach the metadata address** | Microsoft: code on a VM can get a token for any identity on it. Without this block, a fault in the web code has the monitor's identity | Linux: `IPAddressDeny=169.254.169.254` in the service unit [[A1]](#sources). Windows: an outbound firewall rule for the service. Microsoft describes such local rules: "only allowing the specific process(es) to access" [[A2]](#sources) | Metadata Security Protocol: does this for each process, but it "is in preview" and lists Azure Backup as not compatible [[A3]](#sources) | That protocol leaves preview. The rule can then be enforced by Azure |
-| **Not installed when only one VM is allowed** | It would share a machine with the controller | The installer refuses | | Nothing |
+| **On the monitor VM** | That VM exists for the whole migration and no longer. Its identity cannot move a server | The install script | Controller VM: rejected, a fault would sit beside the migration rights. Hosted service: ruled out. Third VM: one more machine | The security review asks for a VM of its own. The same script installs it there |
+| **The API uses the VM's identity** | One identity, no helper program, no extra user accounts, no firewall rule | Microsoft's library does it from configuration: `SignedAssertionFromManagedIdentity` [[A2]](#sources) | Keeping the web service away from that identity with a helper and a block on the metadata address: safer, but more parts to install and to break, on two operating systems | The security review asks for the separation |
+| **Not installed when only one VM is allowed** | It would share a machine with the controller | The script refuses | | Nothing |
+
+**What the simpler install costs.** A hole in the web code would also get the monitor's identity: it can read Azure, write the status file and send alerts. It cannot move a server or give an approval.
 
 ### The web service
 
 | Option | For | Against | Verdict |
 | --- | --- | --- | --- |
-| **ASP.NET Core 10 with Microsoft.Identity.Web** | Microsoft's own library checks signature, issuer, audience and expiry, and does the exchange for a storage token. .NET 10 is supported until 2028-11-14 [[A4]](#sources), the same day as PowerShell 7.6. It can host PowerShell, so the approval check is the same code the controller runs | C# in a repository that is PowerShell and TypeScript. It has to be built and signed | **Recommended,** for this one part |
-| Pode, a web server for PowerShell | One language. MIT licence, Linux and Windows | Its sign in token check supports only `NONE`, `HS256`, `HS384` and `HS512` [[A5]](#sources). Entra ID signs with RS256, so the check would be ours to write | Fallback, with Microsoft's token library loaded into it |
+| **ASP.NET Core 10 with Microsoft.Identity.Web**, shipped as one file | Microsoft's own library checks signature, issuer, audience and expiry, and does the exchange for a storage token. .NET 10 is supported until 2028-11-14 [[A3]](#sources), the same day as PowerShell 7.6. It can host PowerShell, so the approval check is the same code the controller runs | C# in a repository that is PowerShell and TypeScript. The release has to build and sign it for each operating system. Whoever installs it builds nothing | **Recommended,** for this one part |
+| Pode, a web server for PowerShell | One language. MIT licence, Linux and Windows | Its sign in token check supports only `NONE`, `HS256`, `HS384` and `HS512` [[A4]](#sources). Entra ID signs with RS256, so the check would be ours to write | Fallback, with Microsoft's token library loaded into it |
 | Node.js | The console is TypeScript already | The approval check would be written a second time | Not chosen |
 
 **What would change it:** the owner keeps the repository to PowerShell and TypeScript. Then Pode, with a second person reviewing the token check line by line.
@@ -80,8 +78,8 @@ sequenceDiagram
 
 | Choice | Why this is our choice | How it gets done | Alternatives, and why not | What would change it |
 | --- | --- | --- | --- | --- |
-| **Every read and write is made as the signed in person. The API holds no storage right** | The research let the API read with its own identity. With none at all, a break in gives only what the people signed in at that moment can do. Storage is then a second check on every call | On behalf of flow for `https://storage.azure.com/user_impersonation`, the one delegated permission of storage [[A6]](#sources) | Own read identity: simpler and can cache for everyone, but it reads all waves for anyone who breaks in | The exchange is too slow or fails in AP-3 |
-| **The API proves itself with a managed identity that has no role** | No client secret and no certificate to renew | A user assigned identity as federated credential of the app registration. A helper under its own user gets the proof and writes it to memory for the web service to read | A certificate in Key Vault: works, and is the fallback | The combination fails in AP-3. Microsoft documents the file form for Kubernetes [[A7]](#sources), so its use here is **NOT VERIFIED** |
+| **Every read and write is made as the signed in person. The API holds no storage right** | The research let the API read with its own identity. With none at all, a break in gives only what the people signed in at that moment can do. Storage is then a second check on every call | On behalf of flow for `https://storage.azure.com/user_impersonation`, the one delegated permission of storage [[A5]](#sources) | Own read identity: simpler and can cache for everyone, but it reads all waves for anyone who breaks in | The exchange is too slow or fails in AP-3 |
+| **The API proves itself with the VM's managed identity** | No client secret and no certificate to renew. The app registration trusts that identity | A federated credential on the app registration, made by the same script that registers the apps | A certificate in Key Vault: works, and is the fallback | The exchange fails in AP-3 |
 | **People only. No app sign in** | "the OBO flow only works for user principals" ([research](/trailboss/research/api-hosting-and-sign-in#how-the-api-writes)) | A script signs in as the person who runs it. Ticket tools get [events](/trailboss/full-design/checks-report-tickets-mcp#ticket-and-change-tools) | App roles for programs: would need a right of its own in storage | A real need for a program that reads |
 | **Match on tenant and object ID** | Names can change and be reused | `approvers[].objectId` in plan schema 2, written to `byId` | Match on the sign in name: not to be used for authorization | Nothing |
 
@@ -199,7 +197,7 @@ stateDiagram-v2
 
 - The research used a folder `_start`. It is called `_requests` here, because pause uses it too.
 - **Hold and pause are not the same.** A hold stops Trailboss. A pause stops a tool. The console shows both words.
-- **Pausing replication has Azure actions of its own**: `replicationMigrationItems/pauseReplication/action` and `resumeReplication/action` [[A8]](#sources). The controller's role holds `Microsoft.RecoveryServices/vaults/*`, which covers them by its wording. That it works is lab AP-9.
+- **Pausing replication has Azure actions of its own**: `replicationMigrationItems/pauseReplication/action` and `resumeReplication/action` [[A6]](#sources). The controller's role holds `Microsoft.RecoveryServices/vaults/*`, which covers them by its wording. That it works is lab AP-9.
 - The API offers a request only when the controller's heartbeat says that it understands that kind.
 
 ## Console
@@ -218,10 +216,9 @@ It is a second React app in `src/trailboss/console/` that reuses Waypoint's tabl
 
 | Who breaks into | Gets | Does not get |
 | --- | --- | --- |
-| The web service | The tokens of people signed in at that time, and what those people may do until the tokens end. Entra ID gives access tokens 60 to 90 minutes [[A9]](#sources) | The monitor's or controller's identity, any right to move a server |
+| The web service | The tokens of people signed in at that time, what those people may do until the tokens end (Entra ID gives access tokens 60 to 90 minutes [[A7]](#sources)), and the monitor's identity | The controller's identity, any right to move a server |
 | The monitor VM as administrator | Everything above, and the monitor's identity: read, the status file, the alert address | An approval, unless an approver is signed in |
 | An approver's account | That person's gates | The other side's gates |
-| The proof file | Proof that it is the API. Useless without a person's token | Any data |
 
 **The weak point that stays.** If an approver is signed in while the web service is broken into, a gate in that person's name can be forged. Two things limit it: G2 needs both sides, and every approval is posted to Teams. Customers who do not accept this leave `Trailboss.Approve` unassigned and use the script.
 
@@ -230,7 +227,7 @@ It is a second React app in `src/trailboss/console/` that reuses Waypoint's tabl
 | Failure | What happens |
 | --- | --- |
 | The service is down | Use the scripts. The guide says so on the cutover page |
-| No fresh proof file | Answers 503 and alerts. Nothing else is affected |
+| The identity exchange fails | Answers 503 and alerts. Nothing else is affected |
 | Status file is old | Shown with its age. Approvals still work |
 | Two people approve at once | Two files. Both count, as today |
 | The plan changed while the page was open | Refused, and the page is drawn again |
@@ -241,7 +238,7 @@ It is a second React app in `src/trailboss/console/` that reuses Waypoint's tabl
 | --- | --- | --- |
 | A1 | OpenAPI file and recorded answers | Every route is in it |
 | A2 | Read calls with sign in checks | Same answers as the files, on the recorded set. Every wrong token is refused |
-| A3 | Proof helper and metadata block, both operating systems | AP-1, AP-2, AP-3, AP-10 |
+| A3 | Release build of the single file, and the install script, both operating systems | AP-1, AP-3, AP-10 |
 | A4 | Console, read only | Works on the sample |
 | A5 | Hold and requests in engine and monitor | AP-8, AP-9 |
 | A6 | Approvals and stop switch | AP-4 to AP-7 |
@@ -250,16 +247,14 @@ It is a second React app in `src/trailboss/console/` that reuses Waypoint's tabl
 
 ## Sources
 
-Read 2027-01-01, whole page unless marked.
+A2 was read 2027-01-02, A1 as a search passage the same day, the rest 2027-01-01.
 
 | # | Page | Passage |
 | --- | --- | --- |
-| A1 | [systemd.resource-control](https://www.freedesktop.org/software/systemd/man/latest/systemd.resource-control.html) | `IPAddressAllow=`, `IPAddressDeny=` (section read) |
-| A2 | [Instance Metadata Service](https://learn.microsoft.com/azure/virtual-machines/instance-metadata-service) | "you can set local firewall rules to limit the access" (section read) |
-| A3 | [Metadata Security Protocol](https://learn.microsoft.com/azure/virtual-machines/metadata-security-protocol/overview) | "MSP is in preview" |
-| A4 | [.NET support policy](https://dotnet.microsoft.com/platform/support/policy/dotnet-core) | .NET 10, LTS, November 14, 2028 |
-| A5 | [Pode, JWT](https://pode.readthedocs.io/en/latest/Tutorials/Authentication/Methods/JWT/) | The list of algorithms |
-| A6 | [Authorize Azure Storage with Entra ID](https://learn.microsoft.com/rest/api/storageservices/authorize-with-azure-active-directory) | "a single delegation scope named `user_impersonation`" (section read) |
-| A7 | [CredentialSource](https://learn.microsoft.com/dotnet/api/microsoft.identity.abstractions.credentialsource) | `SignedAssertionFilePath`: "workload identity federation with Azure Kubernetes Services (AKS)" |
-| A8 | [Azure permissions, management and governance](https://learn.microsoft.com/azure/role-based-access-control/permissions/management-and-governance) | The two actions, with an empty description (section read) |
-| A9 | [Access tokens](https://learn.microsoft.com/entra/identity-platform/access-tokens) | Lifetime between 60 and 90 minutes, and validate signature, issuer and audience |
+| A1 | [Single file deployment](https://learn.microsoft.com/dotnet/core/deploying/single-file/overview) | Available for self contained applications; one build for each operating system |
+| A2 | [Certificateless authentication](https://learn.microsoft.com/entra/msidweb/authentication/certificateless) | "uses a Federated Identity Credential (FIC) backed by an Azure Managed Identity" (passage read) |
+| A3 | [.NET support policy](https://dotnet.microsoft.com/platform/support/policy/dotnet-core) | .NET 10, LTS, November 14, 2028 |
+| A4 | [Pode, JWT](https://pode.readthedocs.io/en/latest/Tutorials/Authentication/Methods/JWT/) | The list of algorithms |
+| A5 | [Authorize Azure Storage with Entra ID](https://learn.microsoft.com/rest/api/storageservices/authorize-with-azure-active-directory) | "a single delegation scope named `user_impersonation`" (section read) |
+| A6 | [Azure permissions, management and governance](https://learn.microsoft.com/azure/role-based-access-control/permissions/management-and-governance) | The two actions, with an empty description (section read) |
+| A7 | [Access tokens](https://learn.microsoft.com/entra/identity-platform/access-tokens) | Lifetime between 60 and 90 minutes, and validate signature, issuer and audience |
