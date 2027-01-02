@@ -16,6 +16,8 @@ Reporting comes in three tiers. Waypoint covers the first two; Trailboss is the 
 | 2. Azure Catalyst results | What did Azure already calculate? | Waypoint 1.x |
 | 3. Migration solutions | Where should each workload go, and is it ready? | Trailboss |
 
+How each open item could be done, and what blocks it, is in the [backlog plans](/project/backlog-plans).
+
 ## Done: Manifest
 
 Manifest 1.4.0 is released. It has run against a real project, exports every documented read only dataset, has unit tests with CI green, and has current docs and Word downloads. It also has an opt in dependency export, which has not yet been run against a real project.
@@ -58,7 +60,7 @@ The [Trailboss design](/trailboss/design) goes further: Trailboss also monitors 
 
 ## Later: more for Trailboss
 
-Not built. The targets and modules are [researched](/trailboss/research/), with proposals the owner has not accepted yet. The other items are not researched. Each is designed before any code.
+Not started. Each is designed before any code. The [targets and modules](/trailboss/research/) have been researched, and so have [application checks, the sign off report, the ticket and change tools, the console and the API](/trailboss/research/later-stage-overview). Nothing in that research is accepted or built.
 
 - **More targets for Trailboss Run:** Azure VMware Solution, Azure Local and Hyper-V
 - **More modules:** databases, more kinds of file share, and application checks after cutover
@@ -67,7 +69,7 @@ Not built. The targets and modules are [researched](/trailboss/research/), with 
 
 ## Later: bring your own intelligence
 
-Not started, and designed before any code ([#101](https://github.com/Hybrid-Solutions-Cloud/wagonmaster/issues/101)). The idea is to let people connect the language model or MCP server of their choice to Waypoint, Trailboss or both, to add intelligence the tools do not have on their own.
+Not started, and designed before any code ([#101](https://github.com/Hybrid-Solutions-Cloud/wagonmaster/issues/101)). A proposed design is [researched](/trailboss/research/own-model-and-mcp) and not yet accepted. The idea is to let people connect the language model or MCP server of their choice to Waypoint, Trailboss or both, to add intelligence the tools do not have on their own.
 
 - **Waypoint as an MCP server.** A read only server that exposes an export, so a person's own client can search servers, follow links and summarise sections.
 - **A model connection in the app.** The person adds the endpoint of a model they choose, including a local one, for help in context such as explaining a server or drafting a report's narrative.
