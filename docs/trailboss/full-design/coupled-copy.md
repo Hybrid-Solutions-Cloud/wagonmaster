@@ -127,6 +127,7 @@ A pair is one plan item of type `fileServer`. Its name is the item name, and it 
 | Every job is named by one drive | A job that copies something the plan does not know |
 | No two jobs share a target, and no target lies inside another | One copy removing the files of another |
 | The worker is in `workers[]` and may run `copy-robocopy` | A request to a machine that was not planned |
+| The share scan found no junction, symbolic link or mount point, and no folder of its own with an excluded name, that has not been given a decision | A tree that a pass would leave out while still reporting a clean result |
 
 The same rule is checked again against Azure before G2 and before the migration: the `protectedDisks` of the replication item must be exactly the disks with `replicate: true` [[research]](/trailboss/research/azure-catalyst-control#what-one-item-tells-you). If somebody adds a disk to the source, or replication was started by hand with other disks, the pair shows **drift** and cannot go on.
 
@@ -152,10 +153,10 @@ A request names an item, a job, a verb, the plan hash and an expiry. It holds no
 | Verb | Does | May run again by itself |
 | --- | --- | --- |
 | `seed` | First copy of a job | Yes |
-| `watch` | A pass every `intervalMinutes`, until told otherwise | Yes |
+| `watch` | A copying pass every `intervalMinutes`, until told otherwise. It removes nothing | Yes |
 | `pause`, `resume` | Pauses or resumes the running copy | Yes |
 | `quiesce` | Ends the running pass and starts no more | Yes |
-| `finalPass` | One pass, only after G3 | Yes |
+| `finalPass` | One mirroring pass, only after G3. The only forward verb that removes files | Yes |
 | `securityPass` | Permissions only, if the plan asks for it | Yes |
 | `saveList` | Lists the target, list only, and saves the list with its hash: the **cutover list** | Yes |
 | `freeze` | From now on the job refuses every pass that writes to the target | Yes |
@@ -171,19 +172,20 @@ The agent checks hold, gate and plan hash itself before a verb that is gated, wi
 
 | Direction | Switches |
 | --- | --- |
-| Forward, source to target | `/MIR /B /IT /COPY:DATSO /DCOPY:DAT /MT:<threads> /R:2 /W:1 /XJ /XD "System Volume Information" "$RECYCLE.BIN" "DfsrPrivate" "~snapshot" /NP /NDL /BYTES /UNILOG:<log>` |
-| Reverse, target to source | `/E /B /IT /COPY:DATSO /DCOPY:DAT /XO /MT:<threads> /R:2 /W:1 /XJ` and the same exclusions and log. **No `/MIR` and no `/PURGE`** |
+| Forward, `seed` and `watch` | `/E /B /IT /COPY:DATSO /DCOPY:DAT /MT:<threads> /R:2 /W:1 /XJ /XF "<marker>" /XD "System Volume Information" "$RECYCLE.BIN" "DfsrPrivate" "~snapshot" /NP /NDL /BYTES /UNILOG:<log>`. **Nothing is removed** |
+| Forward, `finalPass` | The same with `/MIR` in place of `/E` |
+| Reverse, target to source | `/E /B /IT /COPY:DATSO /DCOPY:DAT /MT:<threads> /R:2 /W:1 /XJ` and the same exclusions and log. **No `/MIR` and no `/PURGE`** |
 | List | The same as the direction asked for, with `/L` |
 
-The plan can set only the threads, the I/O rate, the minutes between passes and more exclusions. A forward pass has to remove from the target what was deleted at the source, or deleted files come back on the night of the move. That is what the mirror does, and it is also the most dangerous switch there is: "When source and target are mismatched, using `/MIR` will lead to large-scale deletions and recopies." [[research]](/trailboss/research/azure-catalyst-control#facts-about-the-parts-around-it) So it is fenced in:
+The plan can set only the threads, the I/O rate, the minutes between passes and more exclusions. Deleted files must be gone from the target on the night of the move, so the final pass mirrors. Repeating passes do not: a source that drops away in the middle of a pass must not be able to empty the target, and a check made before a pass cannot see that. The mirror is the most dangerous switch there is: "When source and target are mismatched, using `/MIR` will lead to large-scale deletions and recopies." [[research]](/trailboss/research/azure-catalyst-control#facts-about-the-parts-around-it) So it runs once, with the source quiet, and is fenced in:
 
 | Guard | Stops |
 | --- | --- |
-| **Marker.** `seed` writes a small file with the job ID into the root of the target. Every later pass needs it there, and needs it to be absent at the source | A mirror onto the wrong share, or in the wrong direction |
+| **Marker.** `seed` writes a small file with the job ID into the root of the target. Every later pass needs it there, and needs it to be absent at the source. Every pass excludes its name with `/XF`, or the mirror would remove it as an extra file | A mirror onto the wrong share, or in the wrong direction |
 | **Direction.** The purge switch exists in one function, and that function takes the source and target from the plan, never from a request | A mirror from the target to the source |
 | **Empty source.** No pass if the source root cannot be listed or lists nothing | A source that is off or unmounted emptying the target |
-| **Delete limit.** A list only run comes first. If it would remove more than `maxDeletePercent` of the target's files, the pass stops for a person | A renamed top folder, or a wrong level |
-| **Freeze.** After the cutover the job refuses every forward pass | A pass that removes what users wrote on the new share |
+| **Delete limit.** A list only run comes before the final pass. If it would remove more than `maxDeletePercent` of the target's files, the pass stops for a person | A renamed top folder, or a wrong level |
+| **Freeze.** After the cutover the job refuses every forward pass | A pass that overwrites or removes what users wrote on the new share |
 | **Snapshot folder.** `~snapshot` is always excluded | Scanning, or trying to purge, the read only snapshots of a volume |
 
 The copy check keeps its own rule that it holds no purge switch at all. The agent is other code, with a test that the switch appears in that one function only.
@@ -207,7 +209,7 @@ Every minute, one file for each job in `results-<worker>`, and a heartbeat for t
 | Number | Worked out as | Says |
 | --- | --- | --- |
 | `seedPercent` | Bytes copied so far, over the bytes of a list only run made first | How far the first copy is |
-| `syncPercent` | Of everything the last pass saw, the share that needed no copy, no removal and did not fail. By files and by bytes, and the lower of the two | How close the target was to the source when the pass began |
+| `syncPercent` | Of everything the last pass saw, the share that needed no copy, did not fail. Files that only the target holds are counted apart: the final pass removes them. By files and by bytes, and the lower of the two | How close the target was to the source when the pass began |
 | A clean pass | Exit code below 8 and no failed file. "Any value equal to or greater than **8** indicates that there was at least one failure" [[research]](/trailboss/research/azure-catalyst-control#facts-about-the-parts-around-it) | |
 | `sourceAnswers` | The source server answers on TCP 445 | Used to notice a source that runs when it must not |
 
@@ -422,7 +424,7 @@ The simple idea is: if the move goes wrong, copy the changes from the new share 
 | **Direction** | The forward copy is a mirror. Run towards the source, or at the wrong moment, it deletes | The reverse copy has no purge switch. It is other code with other switches |
 | **Deleted files** | A file a user deleted on the new share is still on the old drive. A copy without purge brings it back to life. A copy with purge is the danger above | Deletes come from a list: in the cutover list and no longer on the share. People read it, a limit caps it, and the agent deletes by name |
 | **Renamed and moved folders** | Robocopy sees a delete and a new folder. Without the delete, both exist afterwards | The same list. A large count stops for a person |
-| **Two writers** | If anybody wrote to the old drives after the cutover, both sides changed | The source must equal the cutover list before any reverse pass. `/XO` never overwrites a newer file at the source, and such a file is listed as a conflict |
+| **Two writers** | If anybody wrote to the old drives after the cutover, both sides changed | The source must equal the cutover list before any reverse pass, so every difference on the share is a change to bring back. `/XO` is not used: it would leave behind a file that a user put back to an older version |
 | **Open files** | Users still working on the new share while it is copied back | Users are taken off first: DFS target offline, the referral time waited out. A share on a volume gives Trailboss no list of open files, so this rests on a confirmation. **Weak** |
 | **What the share could not keep** | Audit entries, alternate streams, and whatever else the target does not store, are missing on files that were changed there | The scan before the move lists such files. They are named again in the reverse list |
 | **The server itself** | Only files go back. Anything changed on the new VM since the move stays there: settings, patches, data on `C:` | Said in the GF text, so nobody expects more |
@@ -469,16 +471,16 @@ C is the controller, A the copy agent, H a person who confirms.
 | --- | --- | --- | --- | --- |
 | B1 Hold on the item. GF from both sides, naming the kind | H | Yes | Yes | Yes |
 | B2 `list` of the share against the cutover list | A | Must be equal | Must differ | Must differ |
-| B3 Users off the share: DFS target offline, referral time waited out, `usersOffShare` | H | | | Yes |
+| B3 Users off the share: DFS target offline, **write access to the share removed and open sessions closed** (a DFS change alone leaves them, and direct paths, working), `usersOffShare`. The storage owner then takes a snapshot of the volume, `shareSnapshot` | H | | | Yes |
 | B4 New VM: services stopped, then stopped and deallocated. The controller reads the power state | C or H | Yes | Yes | Yes |
 | B5 Source protected: snapshot or backup of the source VM, `sourceProtected`. Source untouched since the move, `sourceUntouched` | H | Yes | Yes | Yes |
 | B6 Source started in vCenter, `sourceStarted`. The agent must see it answer, and the new VM must still be deallocated | H, A, C | Yes | Yes | Yes |
 | B7 Source signs in to the domain, `domainSignIn`. If not, the secure channel is reset by a domain administrator | H | Yes | Yes | Yes |
 | B8 Path script on the source, by hand, mode `apply`: its services and shares point at the new shares | H | | Yes | |
 | B9 Source equals the cutover list, checked by `list` | A | | | Yes |
-| B10 Reverse list: new, changed, conflicts, deletes. `reverseListReviewed` for its hash | A, H | | | Yes |
-| B11 `thaw`, `reversePass`, then `applyDeletes` within `maxReverseDeletes` | A | | | Yes |
-| B12 Copy check, share against source | C | | | Yes |
+| B10 Reverse list: new, changed, deletes, read from that snapshot. `reverseListReviewed` for its hash | A, H | | | Yes |
+| B11 `thaw`, `reversePass` from the snapshot, then `applyDeletes` within `maxReverseDeletes` | A | | | Yes |
+| B12 Copy check, snapshot against source, comparing file content | C | | | Yes |
 | B13 DFS: old target online, new target offline | H | Yes | | Yes |
 | B14 DNS record and address as before the move, where they were changed | H | Yes | Yes | Yes |
 | B15 Writes and services on the source as before the window, `writesRestored` | H | Yes | Yes | Yes |
@@ -486,7 +488,7 @@ C is the controller, A the copy agent, H a person who confirms.
 | B17 The stopped new VM is removed by its owner, `targetVmRemoved`. Replication is started again. `thaw` and forward passes for kinds 2 and 4 | H, C, A | Yes | Server only | Yes |
 | B18 `clear` by delivery. State **Watching** | H | Yes | Yes | Yes |
 
-After kind 3 the item is half moved on purpose: its data is at the target and finished, and only the server side goes through the window again.
+After kind 3 the item is half moved on purpose: its data is at the target and finished. The copy jobs stay frozen for good, and the next window runs the server side only, with no copy pass in either direction. A forward pass there would overwrite what users wrote.
 
 ### The password guard
 
@@ -631,7 +633,7 @@ P1 to P7 give the coupled move. P8 and P9 make it safe to use. P11 is last on pu
 | CC-1 | The disk ID that `Get-Disk` shows on the server against the ID in discovery | They match for every disk, or the mapping rule is written down |
 | CC-2 | Replication with the operating system disk only, then migration | The item shows one protected disk. The new VM starts with one disk and its services on manual |
 | CC-3 | `seed` and `watch` on a real data set | Percentages are right against a hand count. Permissions and owners pass the copy check |
-| CC-4 | Every guard: wrong direction, no marker, empty source, too many deletes, `~snapshot` shown | Each one refuses, and nothing is deleted |
+| CC-4 | Every guard: wrong direction, no marker, empty source, too many deletes, `~snapshot` shown, the source cut off in the middle of a watch pass and of a final pass, the marker after a final pass | Each one refuses, and nothing is deleted |
 | CC-5 | Pause, resume and stop in the middle of a copy. Service restart. Power off in a pass | The copy carries on or runs again. No file is half written at the end |
 | CC-6 | Break each condition of ready in turn | Not ready, with the right reason |
 | CC-7 | One full coupled move | The order holds. Every time is recorded: final pass, check, migration, path script |
@@ -660,6 +662,9 @@ P1 to P7 give the coupled move. P8 and P9 make it safe to use. P11 is last on pu
 | **Pause through `Az.Migrate`** | The REST call exists. No command was found |
 | **Events** | None found, so everything is polled. A state that lasts less than five minutes outside the window can be missed. Inside the window the controller reads every 30 seconds |
 | **The percentage** | A measure of closeness, easy to read as proof. The console says "not proof" beside it |
+| **A source that fails during the final pass** | The guards run before the pass. What robocopy does when the source drops away inside a mirroring pass is not relied on until CC-4 shows it |
+| **Writers the window does not stop** | Removing share writes and stopping services does not stop a local process or an administrator. It rests on a confirmation, and the copy check shows only what had changed by then |
+| **Target capacity** | Because repeating passes remove nothing, files deleted or renamed at the source stay on the target until the final pass |
 | **Robocopy** | No change journal. Every pass walks the whole tree, so a pass over millions of files takes its time even when nothing changed. The final pass can be no shorter than that walk |
 | **RoboSharp** | A community library. Its names were read from its front page, not from its code |
 | **The source while it is off** | Trailboss cannot see vCenter. That the source is untouched is a promise by people |
