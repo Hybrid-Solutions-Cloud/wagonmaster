@@ -60,7 +60,7 @@ The [Trailboss design](/trailboss/design) goes further: Trailboss also monitors 
 
 ## Later: more for Trailboss
 
-Not started and not researched. Each is designed before any code.
+Not started. Each is designed before any code. Application checks, the sign off report and the ticket and change tools have been [researched](/trailboss/research/later-stage-overview), as have the console and API; nothing in that research is accepted or built. The targets and other modules are not researched yet.
 
 - **More targets for Trailboss Run:** Azure VMware Solution, Azure Local and Hyper-V
 - **More modules:** databases, more kinds of file share, and application checks after cutover
@@ -69,7 +69,7 @@ Not started and not researched. Each is designed before any code.
 
 ## Later: bring your own intelligence
 
-Not started, and designed before any code ([#101](https://github.com/Hybrid-Solutions-Cloud/wagonmaster/issues/101)). The idea is to let people connect the language model or MCP server of their choice to Waypoint, Trailboss or both, to add intelligence the tools do not have on their own.
+Not started, and designed before any code ([#101](https://github.com/Hybrid-Solutions-Cloud/wagonmaster/issues/101)). A proposed design is [researched](/trailboss/research/own-model-and-mcp) and not yet accepted. The idea is to let people connect the language model or MCP server of their choice to Waypoint, Trailboss or both, to add intelligence the tools do not have on their own.
 
 - **Waypoint as an MCP server.** A read only server that exposes an export, so a person's own client can search servers, follow links and summarise sections.
 - **A model connection in the app.** The person adds the endpoint of a model they choose, including a local one, for help in context such as explaining a server or drafting a report's narrative.
