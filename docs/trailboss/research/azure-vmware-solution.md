@@ -55,7 +55,7 @@ These dates change whether AVS is the right target at all.
 | --- | --- |
 | **PowerCLI module `VMware.VimAutomation.Hcx`** | **Chosen for create, check and start.** `New-HCXMigration`, `Test-HCXMigration`, `Start-HCXMigration`, `Get-HCXMigration`, `Set-HCXMigration` [AV16]. Types vMotion, Cold, RAV, Bulk, OS assisted, with a schedule for Bulk [AV17]. Version 13.5.2, PowerShell 5.1 or later [AV18]. The page calls it a Windows PowerShell module, so Linux is **NOT VERIFIED** (AV-2) |
 | HCX REST API | **Chosen for query and cancel.** Sessions, migration query and `mobility/migrations/cancel` [AV19] [AV21]. The cmdlet index shows no cancel for a single migration [AV16]. The older create and start calls are deprecated, and so are the newer `mobility/migrations` create and start calls [AV19], so starting by API is not a safe base |
-| A person in the HCX screens | **First release.** No write credential in Trailboss. The same "operator mode" as the [file modules](/trailboss/modules#operator-mode): Trailboss does not take the person's word |
+| A person in the HCX screens | **Fallback**, for a step that cannot be driven, and until AV-1 to AV-4 pass. The same "operator mode" as the [file modules](/trailboss/modules#operator-mode): Trailboss does not take the person's word |
 
 Site pairing, network profiles, compute profile, Service Mesh and network extension also have cmdlets [AV16]. Trailboss does not use them: the platform team builds them once.
 
@@ -168,7 +168,7 @@ Only a lab with a source vCenter and a real private cloud can run these. Stand i
 | R3 | Plan and decision file fields, new `schema` | [Plan](/trailboss/plan) | Good and bad samples behave |
 | R4 | Engine changes: platform state, secrets, monitor read rule | R2 | Existing server module tests still pass |
 | R5 | `Test-Done` and `Test-Ready` (read only vCenter) | R3, AV-7 | Recorded answers pass and fail correctly |
-| R6 | Operator mode for the steps above | R4, R5 | A false "done" is refused (AV-8) |
+| R6 | Operator mode for the steps above, as the fallback. Ships with R8, not instead of it | R4, R5 | A false "done" is refused (AV-8) |
 | R7 | AV-5, AV-6, AV-9 | R1 | Method for holding switchover decided |
 | R8 | Drive HCX: create, start, schedule, cancel | R6, R7 | Dry run correct, then lab wave passes |
 | R9 | Security page: accounts, roles, calls | R4 | Reviewed before release |
@@ -250,8 +250,8 @@ Planning needs no Azure rights and no network path. Run order: P1 to P6 first, b
 
 ## Open questions for the owner
 
-1. Is a lab with a real private cloud affordable? Without it, Run stays operator mode and unproved.
-2. Accept operator mode as the first release of the AVS module?
+1. Is a lab with a real private cloud affordable? Without it, driving HCX cannot be built or proved.
+2. Accept operator mode as the first release of the AVS module? **Answered: no.** The first release drives HCX (R8) as far as the lab proves it.
 3. May the engine hold vCenter and HCX passwords (in Key Vault), which the Azure module does not need?
 4. May the monitor send named read only POST requests to HCX, or should it read vCenter and the journal only?
 5. Which comes first for AVS: Gen 2, Gen 1, or both?

@@ -9,9 +9,9 @@ Each page says how the work would be done, the options with a recommendation, wh
 | Page | Issues | Proposal in one line | Lab tests |
 | --- | --- | --- | --- |
 | [VMware to Azure and target choice](./vmware-to-azure-and-target-choice) | #81, #39 | One offline target choice part that uses Microsoft's assessment results and never picks silently | TC |
-| [Azure VMware Solution](./azure-vmware-solution) | #124, #82 | VMware HCX, operator mode first; planning report from the AVS assessments | AV |
+| [Azure VMware Solution](./azure-vmware-solution) | #124, #82 | VMware HCX driven by Trailboss, operator mode as fallback; planning report from the AVS assessments | AV |
 | [Azure Local](./azure-local) | #125, #37, #38 | Readiness and the Surveyor files first; the Run module later on the `Az.Migrate` local commands | AL |
-| [Hyper-V](./hyper-v) | #126, #83 | Planning from discovery data; Run in operator mode first | HV |
+| [Hyper-V](./hyper-v) | #126, #83 | Planning from discovery data; Run with Veeam and VMM adapters | HV |
 | [Databases](./databases) | #127 | SQL Server first through Database Migration Service, after a lab test | DB |
 | [More file modules](./file-modules) | #118, #135, #128 | Azure Files and managed disk as sources of the Windows module; SMB to Azure Files next | FM |
 
